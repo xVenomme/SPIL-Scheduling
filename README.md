@@ -1,8 +1,11 @@
-# Dispense Scheduling SPIL
+# Dispense SPIL
 
-Pagina interattiva per esercitarsi sugli algoritmi di scheduling del corso di Simulazione dei Processi Industriali e Logistici (SPIL).
+Pagina interattiva per prepararsi all'esame di Simulazione dei Processi Industriali e Logistici (SPIL): gli algoritmi di scheduling e la teoria del corso.
 
-Per ognuno dei 13 algoritmi: idea in parole semplici, ricetta, esercizio modificabile risolto passo per passo con Gantt, alberi di enumerazione, piano dei tempi e curva di Pareto.
+- **13 algoritmi di scheduling**: idea in parole semplici, ricetta, esercizio modificabile risolto passo per passo con Gantt, alberi di enumerazione, piano dei tempi e curva di Pareto. Per ognuno anche una scheda "Spiegato semplice": come riconoscerlo nel testo, come fare l'esercizio, domande di teoria con la risposta.
+- **15 schede di teoria** prese dalle slide del corso, con domande d'esame e, dove c'è un esercizio, un calcolatore passo per passo.
+- **Come è fatto l'esame**: struttura dello scritto, metodo in 5 passi, tabella "dal testo all'algoritmo", il problema dei due contratti.
+- **Conto alla rovescia** agli appelli del 25 gennaio 2027 e del 16 febbraio 2027 (le date sono nell'array `EXAMS` in `index.html`).
 
 | # | Algoritmo | Problema |
 |---|-----------|----------|
@@ -19,6 +22,24 @@ Per ognuno dei 13 algoritmi: idea in parole semplici, ricetta, esercizio modific
 | 11 | Piano dei tempi + A* | J2 \| utensili \| Cmax |
 | 12 | Shifting bottleneck | Jm \|\| Cmax |
 | 13 | Visita in profondità | Fm \|\| Cmax · F |
+
+| # | Teoria | Esercizio |
+|---|--------|-----------|
+| T1 | Sistemi e modelli | |
+| T2 | Sistemi ad eventi discreti | |
+| T3 | La simulazione: quando e come | |
+| T4 | Simulazione di una coda | simulazione event-oriented con LEA, N(i), T(i) |
+| T5 | Probabilità e variabili aleatorie | tavole di normale, t e χ² |
+| T6 | Stimatori e massima verosimiglianza | media, varianza, stime ML |
+| T7 | Intervalli di confidenza | varianza nota (z) o non nota (t) |
+| T8 | Test delle ipotesi e test del χ² | test del χ² |
+| T9 | Test di Kolmogorov-Smirnov | test K-S con grafico |
+| T10 | Analisi dei dati di input | istogramma e distribuzione empirica |
+| T11 | Generare numeri casuali | generatore congruenziale, periodo, uniformità |
+| T12 | Generare variabili aleatorie | trasformazione inversa, accettazione-reiezione, composizione |
+| T13 | Analisi degli output | repliche, medie batch, warm-up |
+| T14 | Introduzione allo scheduling | |
+| T15 | Modelli di processi produttivi | |
 
 ## Come aprirla
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dispense Scheduling SPIL</title>
+<title>Dispense SPIL: scheduling e simulazione</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -207,6 +207,42 @@ svg .fc-l { font-family: var(--font-body); font-size: 11.5px; fill: var(--muted)
 .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--muted); }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--ink); }
 footer { max-width: 780px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 0.82rem; }
+
+/* conto alla rovescia */
+.cdchip { white-space: nowrap; text-decoration: none; font-size: 0.85rem; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 6px 11px; font-variant-numeric: tabular-nums; }
+.cdchip:empty { display: none; }
+.cd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.cd-box { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: var(--paper); }
+.cd-box.next { border: 2px solid var(--accent); background: var(--accent-soft); }
+.cd-box.past { opacity: 0.5; }
+.cd-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cd-when { font-size: 0.88rem; color: var(--muted); }
+.cd-when::first-letter { text-transform: uppercase; }
+.cd-t { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.cd-t b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cd-t span { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 560px) { .cdchip .long { display: none; } .brand { font-size: 0.9rem; } }
+
+/* spiegazioni semplici, domande, schede di teoria */
+.simple { border-top: 4px solid var(--accent); }
+.simple h3 { color: var(--accent); margin-top: 4px; }
+.kwlist li::marker { content: "✓  "; color: var(--accent); font-weight: 700; }
+.qa { display: grid; gap: 8px; }
+.qa details { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.qa summary { cursor: pointer; padding: 9px 12px 9px 34px; font-weight: 600; list-style: none; position: relative; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::before { content: "?"; position: absolute; left: 10px; top: 8px; width: 17px; height: 17px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; display: grid; place-items: center; }
+.qa details[open] summary { border-bottom: 1px dashed var(--line); }
+.qa details[open] summary::before { content: "−"; }
+.qa .ans { padding: 10px 12px; display: grid; gap: 6px; }
+.formula { font-family: var(--font-mono); font-size: 0.86rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.fgrid .full { grid-column: 1 / -1; }
+.field select, .field textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); font-family: var(--font-mono); font-size: 0.88rem; color: inherit; }
+.field textarea { resize: vertical; line-height: 1.45; }
+.num.tnum { font-size: 1.05rem; }
+.algo-link .n.tn { font-size: 0.95rem; width: 2.3em; }
+.home-grid.wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 @media (max-width: 420px) { body { font-size: 16px; } h1 { font-size: 1.6rem; } .card { padding: 13px; } }
 @media (prefers-reduced-motion: no-preference) { .step { animation: fade 0.18s ease-out; } @keyframes fade { from { opacity: 0.4; transform: translateY(3px); } to { opacity: 1; transform: none; } } }
 </style>
@@ -214,7 +250,8 @@ footer { max-width: 780px; margin: 0 auto; padding: 0 16px 40px; color: var(--mu
 <body>
 <header class="topbar"><div class="in">
   <a class="brand" href="#home">SPIL<span>·</span>Scheduling</a>
-  <select id="pick" aria-label="Scegli l'algoritmo"></select>
+  <select id="pick" aria-label="Scegli la scheda"></select>
+  <a class="cdchip" id="cdchip" href="#home"></a>
 </div></header>
 <main id="app"></main>
 <script>
@@ -1931,6 +1968,1448 @@ ALGOS.forEach((a) => { a.fc = FLOW[a.slug]; });
 
 </script>
 <script>
+// ===================== EXTRA: statistica, grafici, countdown, motore schede di teoria =====================
+const uerr = (m) => { const e = new Error(m); e.user = true; return e; };
+// numero con d decimali, virgola italiana
+const f4 = (x, d = 4) => {
+  if (x === Infinity) return '∞';
+  if (x === -Infinity) return '−∞';
+  if (x === null || x === undefined || Number.isNaN(x)) return '–';
+  const p = 10 ** d;
+  let r = Math.round(x * p) / p;
+  if (Object.is(r, -0)) r = 0;
+  return String(r).replace('.', ',').replace('-', '−');
+};
+// lista di numeri: separati da spazi, ";" oppure ", " (la virgola attaccata è decimale: 0,4)
+function numList(s, name) {
+  const raw = String(s ?? '').replace(/,\s+/g, ' ').trim();
+  if (!raw) return [];
+  const out = [];
+  raw.split(/[\s;]+/).forEach((tok) => {
+    if (!tok) return;
+    const parts = (tok.match(/,/g) || []).length > 1 ? tok.split(',') : [tok];
+    parts.forEach((p) => {
+      if (p === '') return;
+      const v = num(p);
+      if (Number.isNaN(v)) throw uerr(`${name}: "${p}" non è un numero.`);
+      out.push(v);
+    });
+  });
+  return out;
+}
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+const ssq = (a, m) => a.reduce((s, x) => s + (x - m) ** 2, 0);
+
+// ---------- distribuzioni ----------
+function lgamma(x) {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+  x -= 1;
+  let a = c[0];
+  const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function erf(x) {
+  const s = Math.sign(x); x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x));
+}
+const normCdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+function normInv(p) {
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+  const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+  const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+  const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+  const tail = (q) => (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  if (p < 0.02425) return tail(Math.sqrt(-2 * Math.log(p)));
+  if (p > 1 - 0.02425) return -tail(Math.sqrt(-2 * Math.log(1 - p)));
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+function betacf(a, b, x) {
+  const FP = 1e-300;
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FP) d = FP;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= 300; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP;
+    c = 1 + aa / c; if (Math.abs(c) < FP) c = FP;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP;
+    c = 1 + aa / c; if (Math.abs(c) < FP) c = FP;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 3e-14) break;
+  }
+  return h;
+}
+function betai(a, b, x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+const tCdf = (t, n) => { const p = 0.5 * betai(n / 2, 0.5, n / (n + t * t)); return t >= 0 ? 1 - p : p; };
+function gammaP(a, x) {
+  if (x <= 0) return 0;
+  const gln = lgamma(a);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum;
+    for (let n = 0; n < 1000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-15) break; }
+    return sum * Math.exp(-x + a * Math.log(x) - gln);
+  }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+  for (let i = 1; i < 1000; i++) {
+    const an = -i * (i - a);
+    b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return 1 - Math.exp(-x + a * Math.log(x) - gln) * h;
+}
+const chi2Cdf = (x, k) => gammaP(k / 2, x / 2);
+function invert(cdf, p, lo, hi) {
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (cdf(mid) < p) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+const tInv = (p, n) => invert((t) => tCdf(t, n), p, -1e3, 1e3);
+const chi2Inv = (p, k) => invert((x) => chi2Cdf(x, k), p, 0, 1e5);
+// tabella di Kolmogorov-Smirnov (due code): alpha = 0,20 0,10 0,05 0,02 0,01
+const KS_A = [0.2, 0.1, 0.05, 0.02, 0.01];
+const KS_C = [1.07, 1.22, 1.36, 1.52, 1.63];
+const KS_TAB = [null,
+  [0.900, 0.950, 0.975, 0.990, 0.995], [0.684, 0.776, 0.842, 0.900, 0.929], [0.565, 0.636, 0.708, 0.785, 0.829], [0.493, 0.565, 0.624, 0.689, 0.734],
+  [0.447, 0.509, 0.563, 0.627, 0.669], [0.410, 0.468, 0.519, 0.577, 0.617], [0.381, 0.436, 0.483, 0.538, 0.576], [0.358, 0.410, 0.454, 0.507, 0.542],
+  [0.339, 0.387, 0.430, 0.480, 0.513], [0.323, 0.369, 0.409, 0.457, 0.489], [0.308, 0.352, 0.391, 0.437, 0.468], [0.296, 0.338, 0.375, 0.419, 0.449],
+  [0.285, 0.325, 0.361, 0.404, 0.432], [0.275, 0.314, 0.349, 0.390, 0.418], [0.266, 0.304, 0.338, 0.377, 0.404], [0.258, 0.295, 0.327, 0.366, 0.392],
+  [0.250, 0.286, 0.318, 0.355, 0.381], [0.244, 0.279, 0.309, 0.346, 0.371], [0.237, 0.271, 0.301, 0.337, 0.361], [0.232, 0.265, 0.294, 0.329, 0.352]];
+function ksCrit(n, alpha) {
+  const j = KS_A.findIndex((a) => Math.abs(a - alpha) < 1e-9);
+  if (j < 0) return null;
+  return n <= 20 ? { d: KS_TAB[n][j], how: 'tabella' } : { d: KS_C[j] / Math.sqrt(n), how: `formula ${f4(KS_C[j], 2)}/√N (per N &gt; 20)` };
+}
+
+// ---------- grafico x-y (istogrammi, funzioni di distribuzione, andamenti) ----------
+function niceTicks(a, b, n) {
+  if (!(b > a)) return [a];
+  const raw = (b - a) / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const st = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= raw - 1e-12) || raw;
+  const out = [];
+  for (let v = Math.ceil(a / st - 1e-9) * st; v <= b + 1e-9; v += st) out.push(Math.round(v / st) * st);
+  return out;
+}
+function xyChart(o) {
+  const W = 420, H = 220, L = 44, Rr = 14, T = 14, B = 34;
+  const xmin = o.xmin ?? 0, xmax = o.xmax, ymin = o.ymin ?? 0, ymax = o.ymax;
+  const sx = (x) => L + (x - xmin) / ((xmax - xmin) || 1) * (W - L - Rr);
+  const sy = (y) => H - B - (y - ymin) / ((ymax - ymin) || 1) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.aria || 'grafico')}">`;
+  (o.yticks || niceTicks(ymin, ymax, 4)).forEach((y) => { s += `<line x1="${L}" x2="${W - Rr}" y1="${sy(y)}" y2="${sy(y)}" class="pl-grid"/><text x="${L - 5}" y="${sy(y) + 3}" text-anchor="end" class="ax-lbl">${f4(y, 2)}</text>`; });
+  (o.xticks || niceTicks(xmin, xmax, 6)).forEach((x) => { s += `<text x="${sx(x)}" y="${H - B + 13}" text-anchor="middle" class="ax-lbl">${f4(x, 2)}</text>`; });
+  (o.bars || []).forEach((b) => {
+    s += `<rect x="${sx(b.x0)}" y="${sy(b.y)}" width="${Math.max(0.5, sx(b.x1) - sx(b.x0))}" height="${Math.max(0, sy(ymin) - sy(b.y))}" class="g-seg" style="fill:var(--j1)"/>`;
+    if (b.lbl !== undefined) s += `<text x="${(sx(b.x0) + sx(b.x1)) / 2}" y="${sy(b.y) - 3}" text-anchor="middle" class="ax-lbl">${b.lbl}</text>`;
+  });
+  (o.lines || []).forEach((ln) => {
+    let d = '';
+    ln.pts.forEach((p, i) => { d += i === 0 ? `M${sx(p[0])},${sy(p[1])}` : ln.step ? `H${sx(p[0])}V${sy(p[1])}` : `L${sx(p[0])},${sy(p[1])}`; });
+    s += `<path d="${d}" class="${ln.cls || 'pl-path'}"/>`;
+    if (ln.dots) ln.pts.forEach((p) => { s += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="2.6" class="pl-pt"/>`; });
+  });
+  (o.marks || []).forEach((m) => {
+    s += `<line x1="${sx(m.x)}" x2="${sx(m.x)}" y1="${sy(m.y0)}" y2="${sy(m.y1)}" class="g-dueline"/>`;
+    if (m.txt) s += `<text x="${sx(m.x) + 4}" y="${(sy(m.y0) + sy(m.y1)) / 2 + 3}" class="g-due">${esc(m.txt)}</text>`;
+  });
+  s += `<line x1="${L}" x2="${W - Rr}" y1="${sy(ymin)}" y2="${sy(ymin)}" class="pl-axis"/><line x1="${L}" x2="${L}" y1="${T - 4}" y2="${sy(ymin)}" class="pl-axis"/>`;
+  if (o.xlab) s += `<text x="${W - Rr}" y="${H - 4}" text-anchor="end" class="ax-lbl">${esc(o.xlab)}</text>`;
+  if (o.ylab) s += `<text x="${L + 5}" y="${T + 2}" class="ax-lbl">${esc(o.ylab)}</text>`;
+  if (o.legend) s += o.legend.map((g, i) => `<text x="${L + 8}" y="${T + 6 + (o.ylab ? 13 : 0) + i * 13}" class="ax-lbl">${esc(g)}</text>`).join('');
+  return s + '</svg>';
+}
+
+// ---------- countdown agli appelli ----------
+const EXAMS = [
+  { label: 'Appello di gennaio', when: new Date(2027, 0, 25, 9, 0, 0) },
+  { label: 'Appello di febbraio', when: new Date(2027, 1, 16, 9, 0, 0) },
+];
+const cdParts = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return { g: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 }; };
+const nextExam = () => EXAMS.find((e) => e.when - Date.now() > 0) || null;
+const longDate = (d) => d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function countdownHTML() {
+  const nx = nextExam();
+  const boxes = EXAMS.map((e, i) => `<div class="cd-box${e === nx ? ' next' : ''}${e.when <= Date.now() ? ' past' : ''}" data-cd="${i}">
+    <div class="cd-head"><b>${e.label}</b>${e === nx ? '<span class="pill acc">il prossimo</span>' : ''}</div>
+    <div class="cd-when">${longDate(e.when)}</div>
+    <div class="cd-t" aria-live="off"><div><b data-u="g">–</b><span>giorni</span></div><div><b data-u="h">–</b><span>ore</span></div><div><b data-u="m">–</b><span>min</span></div><div><b data-u="s">–</b><span>sec</span></div></div>
+  </div>`).join('');
+  let plan = '';
+  if (nx) {
+    const days = cdParts(nx.when - Date.now()).g;
+    const total = ALGOS.length + TOPICS.length;
+    const useful = Math.max(1, days - 7);
+    plan = `<p class="small">${days >= 1 ? `Mancano <b>${days} ${days === 1 ? 'giorno' : 'giorni'}</b>` : 'Manca <b>meno di un giorno</b>'} al prossimo appello. Le schede sono ${total} (${ALGOS.length} algoritmi + ${TOPICS.length} di teoria): con <b>${Math.max(1, Math.ceil(total / useful))} ${Math.ceil(total / useful) === 1 ? 'scheda' : 'schede'} al giorno</b> le finisci una settimana prima, e l'ultima settimana la usi per i <a href="#esame">vecchi esami</a>.</p>`;
+  } else plan = '<p class="small">Gli appelli in elenco sono passati: aggiorna le date nel file.</p>';
+  return `<section class="card cd"><span class="eyebrow">Conto alla rovescia</span><h2>Esame di SPIL</h2><div class="cd-grid">${boxes}</div>${plan}<p class="small muted">Orario indicato: 9:00, solo per il conto alla rovescia. Controlla aula e orario ufficiali sul portale d'ateneo.</p></section>`;
+}
+function tickCountdown() {
+  const now = Date.now();
+  document.querySelectorAll('[data-cd]').forEach((box) => {
+    const p = cdParts(EXAMS[+box.dataset.cd].when - now);
+    box.querySelectorAll('[data-u]').forEach((el) => { el.textContent = String(p[el.dataset.u]).padStart(el.dataset.u === 'g' ? 1 : 2, '0'); });
+  });
+  const chip = document.getElementById('cdchip');
+  if (chip) {
+    const nx = nextExam();
+    if (!nx) { chip.textContent = 'Appelli passati'; return; }
+    const p = cdParts(nx.when - now);
+    chip.innerHTML = `Esame tra <b>${p.g}</b> g<span class="long"> ${p.h} h ${String(p.m).padStart(2, '0')} min</span>`;
+    chip.title = `${nx.label}: ${longDate(nx.when)}`;
+  }
+}
+
+// ---------- motore delle schede di teoria ----------
+const TOPICS = [];
+const TDATA = {};
+function tdataOf(t) {
+  if (!TDATA[t.slug]) { const ex = t.lab.examples[0]; TDATA[t.slug] = { vals: clone(ex.vals), ex: 0, note: ex.note }; }
+  return TDATA[t.slug];
+}
+function labFieldsHTML(t, d) {
+  return '<div class="fgrid">' + t.lab.fields.filter((f) => !f.show || f.show(d.vals)).map((f) => {
+    const v = d.vals[f.k] ?? '';
+    const id = `tf-${f.k}`;
+    let inp;
+    if (f.type === 'select') inp = `<select id="${id}" data-tf="${f.k}">${f.opts.map((o) => `<option value="${esc(o[0])}"${String(v) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+    else if (f.type === 'area') inp = `<textarea id="${id}" data-tf="${f.k}" rows="${f.rows || 3}" placeholder="${esc(f.ph || '')}" spellcheck="false">${esc(v)}</textarea>`;
+    else inp = `<input type="text" id="${id}" data-tf="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph || '')}" autocomplete="off" spellcheck="false">`;
+    return `<div class="field${f.full ? ' full' : ''}"><label for="${id}">${f.l}</label>${inp}</div>`;
+  }).join('') + '</div>' + (t.lab.help ? `<p class="small muted">${t.lab.help}</p>` : '');
+}
+const qaHTML = (list, title = 'Domande d\'esame') => `<section class="card qa"><h2>${title}</h2><p class="small muted">Prova a rispondere a voce, poi apri la risposta.</p>${list.map((x) => `<details><summary>${x.q}</summary><div class="ans">${x.a}</div></details>`).join('')}</section>`;
+function topicNav(t) {
+  const i = TOPICS.indexOf(t);
+  const prev = TOPICS[i - 1], next = TOPICS[i + 1];
+  const last = ALGOS[ALGOS.length - 1];
+  return `<nav class="btnrow" aria-label="Altre schede">${prev ? `<a class="btn" href="#${prev.slug}">◀ ${prev.num} · ${prev.name}</a>` : `<a class="btn" href="#${last.slug}">◀ ${last.num} · ${last.name}</a>`}${next ? `<a class="btn" href="#${next.slug}">${next.num} · ${next.name} ▶</a>` : '<a class="btn" href="#esame">Come è fatto l\'esame ▶</a>'}</nav>`;
+}
+function renderTopic(t) {
+  const head = `<article class="card"><div class="algohead"><div class="num tnum">${t.num}</div><h1>${t.name}</h1><p class="muted">${t.sub}</p></div><p><span class="eyebrow">Cosa devi saper fare</span> ${t.goal}</p><div class="idea"><p>${t.idea}</p>${t.analog ? `<p class="analog">${t.analog}</p>` : ''}</div></article>`;
+  const secs = (t.sections || []).map((s) => `<section class="card"><h2>${s.h}</h2>${s.html}</section>`).join('');
+  const recipe = t.recipe ? `<section class="card"><h2>Come si fa l'esercizio</h2><ol class="recipe">${t.recipe.map((r) => `<li>${r}</li>`).join('')}</ol></section>` : '';
+  const lab = t.lab ? `<section class="card" id="lab"><h2>${t.lab.title || 'Prova con i numeri'}</h2><div class="exrow" id="exrow"></div><p class="small muted" id="exnote"></p><div id="editor"></div><div class="err" id="err" hidden></div></section><section class="card"><h2>Passo per passo</h2><div id="steps" class="stepper"></div></section><div id="exam"></div>` : '';
+  const qa = t.qa ? qaHTML(t.qa) : '';
+  const traps = t.traps ? `<section class="card"><h2>Occhio a</h2><ul class="traps">${t.traps.map((r) => `<li>${r}</li>`).join('')}</ul></section>` : '';
+  app.innerHTML = head + secs + recipe + lab + qa + traps + topicNav(t);
+  if (t.lab) mountLab(t);
+}
+function mountLab(t) {
+  const d = tdataOf(t);
+  const key = 'T-' + t.slug;
+  const exrow = document.getElementById('exrow'), exnote = document.getElementById('exnote'), editor = document.getElementById('editor');
+  const drawChips = () => {
+    exrow.innerHTML = t.lab.examples.map((ex, i) => `<button type="button" class="chip" data-ex="${i}" aria-pressed="${d.ex === i}">${esc(ex.name)}</button>`).join('');
+    exnote.innerHTML = d.note || '';
+  };
+  const drawEditor = () => { editor.innerHTML = labFieldsHTML(t, d); };
+  const run = () => {
+    const err = document.getElementById('err');
+    try {
+      const out = t.lab.solve(d.vals);
+      err.hidden = true;
+      stepper(document.getElementById('steps'), out.steps, key);
+      document.getElementById('exam').innerHTML = out.exam || '';
+    } catch (e) {
+      err.hidden = false;
+      err.textContent = e.message || String(e);
+      if (!e.user) console.error(e);
+    }
+  };
+  exrow.onclick = (e) => {
+    const b = e.target.closest('[data-ex]');
+    if (!b) return;
+    const ex = t.lab.examples[+b.dataset.ex];
+    d.vals = clone(ex.vals); d.ex = +b.dataset.ex; d.note = ex.note;
+    stepper.state[key] = { i: 0, all: false };
+    drawChips(); drawEditor(); run();
+  };
+  let timer = null;
+  const onEdit = (e) => {
+    const k = e.target.dataset.tf;
+    if (!k) return;
+    d.vals[k] = e.target.value;
+    if (e.target.tagName === 'SELECT') { stepper.state[key] = { i: 0, all: false }; drawEditor(); run(); return; }
+    clearTimeout(timer);
+    timer = setTimeout(run, 350);
+  };
+  editor.oninput = onEdit;
+  drawChips(); drawEditor(); run();
+}
+</script>
+<script>
+// ===================== SPIEGAZIONI SEMPLICI per i 13 algoritmi =====================
+const EXPLAIN = {
+  spt: {
+    riconosci: [`Una sola risorsa: una macchina, una stampante, un operaio, un centro di lavoro.`, `Tutti i lavori sono pronti subito (nessuna data di arrivo r<sub>i</sub>).`, `Chiedono di minimizzare il tempo <b>medio</b> (o totale) di completamento, di attraversamento, di attesa, oppure ΣL, oppure un costo proporzionale all'attesa ("un buono da 5 € per ogni ora di attesa").`],
+    parole: [`Pensa alla coda alla cassa: ogni minuto che il primo cliente tiene occupata la cassa lo "pagano" tutti quelli dietro. Il job in prima posizione viene pagato n volte, il secondo n − 1 volte, e così via. Per questo in testa vuoi le durate più piccole.`, `All'esame scrivi la tabella con i job già ordinati per p crescente; sotto, la riga dei C cumulati (ogni C è il C del precedente più la sua p); disegna il Gantt e somma i C. Se chiedono la media dividi per n; per l'attesa togli Σp (con i rilasci togli anche Σr); per ΣL togli Σd.`, `Controllo che ti salva i conti: l'ultimo C deve essere uguale alla somma di tutte le p.`],
+    teoria: [
+      { q: `Dimostra che SPT minimizza ΣC<sub>i</sub>.`, a: `<p>Scambio di due job adiacenti. Prendi una sequenza in cui i precede subito j con p<sub>i</sub> &gt; p<sub>j</sub>, e i parte all'istante t. Gli altri job non cambiano C con lo scambio.</p><p>Prima: C<sub>i</sub> + C<sub>j</sub> = (t + p<sub>i</sub>) + (t + p<sub>i</sub> + p<sub>j</sub>) = 2t + 2p<sub>i</sub> + p<sub>j</sub>. Dopo: 2t + 2p<sub>j</sub> + p<sub>i</sub>. La somma cala di p<sub>i</sub> − p<sub>j</sub> &gt; 0.</p><p>Quindi ogni sequenza non SPT si può migliorare: l'ottimo è SPT.</p>` },
+      { q: `Perché la stessa sequenza minimizza anche ΣF, ΣL e l'attesa totale?`, a: `<p>Equivalenza tra misure: ΣF = ΣC − Σr, ΣL = ΣC − Σd, attesa = ΣC − Σp (− Σr). Differiscono da ΣC per costanti che non dipendono dall'ordine dei job, quindi hanno lo stesso ottimo.</p>` },
+      { q: `Scrivi ΣC in funzione delle posizioni.`, a: `<p>ΣC = Σ<sub>k</sub> (n − k + 1)·p<sub>[k]</sub>: il job in posizione k pesa n − k + 1 volte. I coefficienti più grandi stanno in testa, quindi conviene metterci le p più piccole.</p>` },
+    ],
+  },
+  wspt: {
+    riconosci: [`I job hanno un'importanza diversa: "priorità", "peso", "costo orario", "valore del cliente".`, `L'obiettivo è una somma pesata: Σw<sub>i</sub>C<sub>i</sub>, costo totale di attesa, Σw<sub>i</sub>F<sub>i</sub>.`, `Una macchina e tutti i job pronti a t = 0.`],
+    parole: [`È SPT quando i lavori non valgono tutti uguale. Per ogni job calcoli p/w: quante ore di macchina "spendi" per ogni punto di importanza. Il job più conveniente (p/w più piccolo) va per primo.`, `All'esame: tabella con p, w e p/w; ordini per p/w crescente (è lo stesso che w/p decrescente); cumuli i C; aggiungi la riga w·C e la sommi.`, `Se due job hanno lo stesso rapporto, il loro ordine non cambia il risultato. Se tutti i pesi sono uguali, ritrovi SPT.`],
+    teoria: [
+      { q: `Dimostra che WSPT è ottima per 1 || Σw<sub>j</sub>C<sub>j</sub> (Teorema 1.1).`, a: `<p>Per assurdo. Sia S ottima ma non WSPT: allora contiene due job adiacenti, j seguito da k, con w<sub>j</sub>/p<sub>j</sub> &lt; w<sub>k</sub>/p<sub>k</sub>. Sia t l'istante in cui parte j. Scambio j e k e ottengo S'.</p><p>Gli altri job non cambiano. Il contributo della coppia è (t + p<sub>j</sub>)w<sub>j</sub> + (t + p<sub>j</sub> + p<sub>k</sub>)w<sub>k</sub> in S e (t + p<sub>k</sub>)w<sub>k</sub> + (t + p<sub>k</sub> + p<sub>j</sub>)w<sub>j</sub> in S'. Tolti i termini uguali resta p<sub>j</sub>w<sub>k</sub> in S e p<sub>k</sub>w<sub>j</sub> in S'.</p><p>Da w<sub>j</sub>/p<sub>j</sub> &lt; w<sub>k</sub>/p<sub>k</sub> segue p<sub>k</sub>w<sub>j</sub> &lt; p<sub>j</sub>w<sub>k</sub>: S' è strettamente migliore di S, contraddizione.</p>` },
+      { q: `Che differenza c'è tra ordinare per w/p e per p/w?`, a: `<p>Nessuna: w/p non crescente equivale a p/w non decrescente. Le slide scrivono WSPT come "ordina per w<sub>j</sub>/p<sub>j</sub> non crescente".</p>` },
+    ],
+  },
+  edd: {
+    riconosci: [`Ogni lavoro ha una data di consegna d<sub>i</sub>.`, `Chiedono di contenere il ritardo <b>massimo</b>: "il danno d'immagine del lotto più in ritardo", "il cliente più scontento", L<sub>max</sub> o T<sub>max</sub>.`, `Tutti i lavori disponibili subito.`],
+    parole: [`Come con i compiti: prima quello che scade domani, poi quello di venerdì. Così nessun lavoro urgente viene scavalcato da uno che ha più margine.`, `All'esame: ordina per d crescente, cumula i C, scrivi la riga L = C − d. L<sub>max</sub> è il valore più grande, T<sub>max</sub> = max(0, L<sub>max</sub>). Evidenzia i job in ritardo.`, `EDD serve anche come test: se T<sub>max</sub> di EDD è 0 esiste una sequenza senza ritardi (serve per Smith); se è Δ, nessuna sequenza può avere un ritardo massimo minore di Δ (serve per Smith modificato).`],
+    teoria: [
+      { q: `Perché EDD minimizza L<sub>max</sub>?`, a: `<p>Scambio: prendi due job adiacenti i → j con d<sub>i</sub> &gt; d<sub>j</sub>, che occupano l'intervallo [t, t + p<sub>i</sub> + p<sub>j</sub>]. Prima dello scambio il peggiore della coppia è j: L<sub>j</sub> = t + p<sub>i</sub> + p<sub>j</sub> − d<sub>j</sub>.</p><p>Dopo lo scambio: L'<sub>j</sub> = t + p<sub>j</sub> − d<sub>j</sub> &lt; L<sub>j</sub> e L'<sub>i</sub> = t + p<sub>i</sub> + p<sub>j</sub> − d<sub>i</sub> &lt; L<sub>j</sub>. Il massimo non peggiora, quindi si arriva all'ordine EDD senza mai peggiorare.</p>` },
+      { q: `Minimizzare L<sub>max</sub> minimizza anche T<sub>max</sub>? E il viceversa?`, a: `<p>Sì: T<sub>max</sub> = max(L<sub>max</sub>, 0), che è non decrescente in L<sub>max</sub>. Il viceversa in generale no: se più sequenze hanno T<sub>max</sub> = 0, non tutte hanno L<sub>max</sub> minimo.</p>` },
+      { q: `Che legame c'è tra EDD e Lawler?`, a: `<p>Lawler con h<sub>j</sub> = T<sub>j</sub> (o L<sub>j</sub>) e senza precedenze si riduce alla regola EDD.</p>` },
+    ],
+  },
+  moore: {
+    riconosci: [`"Minimizzare il numero di lotti (clienti, ordini) in ritardo".`, `Una penale fissa per ogni lavoro in ritardo, qualunque sia il ritardo.`, `Contratti a scaglioni: "penale di 4 milioni se 1 o 2 lotti in ritardo, 7 se 3 o 4…".`],
+    parole: [`Qui conta solo <i>quanti</i> sono in ritardo, non di quanto. Vai in ordine EDD e aggiungi un job alla volta. Appena l'ultimo aggiunto finisce oltre la sua scadenza, togli il job più lungo tra quelli in fila (può essere anche quello appena aggiunto): così liberi più tempo possibile pagando un solo ritardatario.`, `All'esame scrivi una riga per iterazione: job in fila, C dell'ultimo, confronto con la sua d, chi esce. Alla fine la sequenza è: puntuali in ordine EDD, poi i ritardatari in coda in qualsiasi ordine. ΣU = quanti job hai tolto.`, `Se c'è un contratto a scaglioni, con ΣU trovi subito la penale minima.`],
+    teoria: [
+      { q: `Com'è fatta una soluzione ottima di 1 || ΣU<sub>j</sub>?`, a: `<p>È composta da un insieme di job in tempo, sequenziati in EDD (così il loro L<sub>max</sub> è ≤ 0), seguito dall'insieme dei job in ritardo, in un ordine qualsiasi: l'ordine dei ritardatari non cambia la funzione obiettivo.</p>` },
+      { q: `Perché l'algoritmo di Moore è ottimo?`, a: `<p>Per induzione, con i job numerati per d crescente. Sia J<sub>k</sub> l'insieme che (1) ha il massimo numero di job in tempo tra {1, …, k} e (2) tra questi ha la minima somma delle p.</p><p>Se il job k + 1 entra e finisce in tempo, non si può fare di meglio e le proprietà valgono. Se finisce in ritardo, il numero di job in tempo non può crescere; togliendo il job più lungo di J<sub>k</sub> ∪ {k + 1} il numero resta lo stesso e il tempo totale è il minimo possibile. Quindi J<sub>n</sub> è ottimo.</p>` },
+    ],
+  },
+  lawler: {
+    riconosci: [`Ogni job ha una sua funzione di costo h<sub>j</sub>(C<sub>j</sub>): per esempio 10, 1 + C, 1,5·C, 2<sup>C/5</sup>, w·T.`, `Si minimizza il costo <b>massimo</b> (h<sub>max</sub>), non la somma.`, `Ci sono vincoli di precedenza: "A deve essere completato prima di B" (grafo).`],
+    parole: [`Costruisci la sequenza dal fondo. Sai già quando finirà l'ultimo job: a Σp, qualunque sia l'ordine. Tra i job che possono stare in fondo (quelli che non devono precedere nessun job ancora da piazzare) metti all'ultimo posto quello a cui costa meno finire a Σp.`, `Poi sposti indietro l'istante di fine (τ = τ − p del job piazzato) e ripeti con i job rimasti.`, `All'esame, per ogni iterazione: τ, l'insieme dei candidati, la tabella h<sub>j</sub>(τ), il job scelto. Alla fine il valore ottimo è il massimo degli h<sub>j</sub>(C<sub>j</sub>) della sequenza trovata.`],
+    teoria: [
+      { q: `Descrivi l'algoritmo di Lawler e dimostra che è ottimo.`, a: `<p>J = job già schedulati (in fondo), J<sup>c</sup> = gli altri, J' = job di J<sup>c</sup> con tutti i successori in J. Ad ogni passo metti in ultima posizione il job j* di J' con h<sub>j*</sub>(Σ<sub>J<sup>c</sup></sub> p) minimo.</p><p>Per assurdo: se l'ottimo S mettesse prima j* e dopo un altro j**, sposto j** subito prima di j*. L'unico job che peggiora è j*, che però finisce dove finiva j** e per scelta h<sub>j*</sub> ≤ h<sub>j**</sub> in quell'istante. Il massimo non cresce: anche la sequenza di Lawler è ottima.</p>` },
+      { q: `Che complessità ha?`, a: `<p>O(n²): n passi, ognuno con al più n confronti (se calcolare un h<sub>j</sub> costa tempo costante).</p>` },
+      { q: `Perché si parte dal fondo e non dall'inizio?`, a: `<p>Perché le soluzioni ottime sono senza tempi morti: l'ultimo job finisce sempre a Σp, e lo so senza conoscere l'ordine. Dall'inizio, invece, non so quale costo massimo mi aspetta più avanti.</p>` },
+    ],
+  },
+  bnb: {
+    riconosci: [`I job arrivano in istanti diversi: date di rilascio r<sub>i</sub>.`, `Si minimizza il ritardo massimo L<sub>max</sub>.`, `Lo ritrovi dentro lo shifting bottleneck: ogni macchina diventa un problema 1 | r<sub>j</sub> | L<sub>max</sub>.`],
+    parole: [`Senza interruzioni il problema è difficile. Allora ne risolvi uno più facile: fai finta di poter interrompere i lavori (EDD con preemption: in ogni istante lavori il job già arrivato con la scadenza più vicina). Quel risultato non si può battere, quindi è un limite inferiore (LB).`, `Poi costruisci un albero: al primo livello decidi chi va per primo, al secondo chi va per secondo, ecc. Per ogni nodo il LB è: parte fissata + EDD con interruzioni sul resto. Non generi i figli dominati (un altro job farebbe in tempo a finire tutto prima che arrivi quello) e chiudi i nodi con LB ≥ della migliore soluzione già trovata. Apri sempre il nodo con LB più basso.`, `All'esame: disegna l'albero, scrivi accanto a ogni nodo il LB e il Gantt con interruzioni, indica i nodi potati e il motivo (dominanza o bound).`],
+    teoria: [
+      { q: `Cos'è il branch and bound?`, a: `<p>Un'enumerazione implicita: invece di provare tutte le n! soluzioni, divide l'insieme delle soluzioni in sottoinsiemi disgiunti (<b>branching</b>) e per ognuno calcola un limite inferiore risolvendo un rilassamento (<b>bounding</b>). Se il LB è ≥ della migliore soluzione ammissibile nota, scarta tutto il sottoinsieme (<b>pruning</b>). Si ferma quando la lista dei nodi candidati è vuota.</p>` },
+      { q: `Cos'è un rilassamento? Perché 1 | r<sub>j</sub>, prmp | L<sub>max</sub> lo è?`, a: `<p>RP = (w, Σ) è un rilassamento di P = (z, S) se S ⊆ Σ e w(x) ≤ z(x) per ogni x ∈ S. Permettendo le interruzioni, ogni sequenza senza interruzioni resta ammissibile, quindi l'ottimo con prmp è ≤ dell'ottimo vero. In più si risolve esattamente con EDD preemptive (PEDD), quindi è veloce.</p>` },
+      { q: `Qual è la regola di dominanza?`, a: `<p>A livello k, con t = fine della parte fissata, il figlio che mette j<sub>k</sub> in posizione k si genera solo se r<sub>j<sub>k</sub></sub> &lt; min<sub>l</sub>(max(t, r<sub>l</sub>) + p<sub>l</sub>) sui job l non fissati. Altrimenti un altro job l finirebbe per intero prima dell'arrivo di j<sub>k</sub>, e metterlo prima non peggiora nulla.</p>` },
+      { q: `Quali scelte servono per implementare un B&B?`, a: `<p>Regola di branching, rilassamento, regole di dominanza, regola di scelta del nodo da aprire (es. LB minimo), euristiche (in particolare per avere subito una buona soluzione al nodo radice).</p>` },
+    ],
+  },
+  smith: {
+    riconosci: [`"Nessun lotto deve essere consegnato in ritardo" e insieme minimizzare il tempo medio di completamento (o di attraversamento).`, `Vincolo T<sub>max</sub> = 0, oppure "ritardo massimo non superiore a Δ giorni".`, `Le scadenze sono un vincolo duro, non l'obiettivo.`],
+    parole: [`Vorresti SPT (corti davanti, lunghi in fondo) ma senza far tardare nessuno. Allora riempi dal fondo: all'ultimo posto metti il job più lungo tra quelli che, finendo all'istante τ, sono ancora in tempo (d ≥ τ). Poi τ scende della sua durata e ripeti.`, `Prima di tutto fai EDD: se EDD ha un ritardo, il vincolo è impossibile e nessuna sequenza lo rispetta.`, `All'esame, per ogni passo: τ, candidati (d ≥ τ), job scelto (p massimo), nuova τ. Poi la tabella finale con C, ΣC o F̄, e il controllo che tutti siano in tempo.`],
+    teoria: [
+      { q: `Descrivi l'algoritmo che minimizza la somma dei tempi di completamento rispettando le date di consegna.`, a: `<p>È l'algoritmo di Smith per 1 | T<sub>max</sub> = 0 | ΣC. Costruisce la sequenza dall'ultima posizione: τ = Σp; tra i job con d<sub>j</sub> ≥ τ sceglie quello con p massimo, lo mette in fondo, pone τ = τ − p e ripete. Una soluzione esiste solo se EDD ha T<sub>max</sub> = 0. Mette in coda i job più "pesanti" (lunghi) che possono stare lì senza ritardo.</p>` },
+      { q: `Perché in fondo si mette il job più lungo?`, a: `<p>Per lo stesso motivo di SPT: il job in ultima posizione non fa aspettare nessuno. Tra quelli che possono finire a τ senza ritardo conviene metterci il più lungo, così gli altri finiscono prima.</p>` },
+      { q: `Come si tratta il vincolo T<sub>max</sub> ≤ Δ?`, a: `<p>Si sostituiscono le scadenze con d' = d + Δ e si applica Smith con le d'.</p>` },
+    ],
+  },
+  smithmod: {
+    riconosci: [`"Curva di Pareto", "soluzioni efficienti" o "non dominate" tra flusso medio e ritardo massimo.`, `Una funzione obiettivo con due pezzi: a·ΣF + b·T<sub>max</sub> (es. "700 € per ogni giorno di permanenza e 1200 € per il ritardo massimo").`, `Contratti da confrontare in cui contano sia il flusso sia il ritardo massimo.`],
+    parole: [`SPT dà il flusso minimo ma un ritardo massimo alto; EDD dà il ritardo minimo ma un flusso più alto. Le sequenze interessanti stanno in mezzo.`, `Fissi un ritardo massimo tollerato Δ, sposti tutte le scadenze avanti di Δ (d' = d + Δ) e applichi Smith: ottieni la sequenza con il flusso minimo che non supera Δ. Poi abbassi Δ sotto il T<sub>max</sub> appena trovato e ripeti, fino al T<sub>max</sub> di EDD.`, `All'esame: tabella dei punti (Δ, sequenza, ΣF o F̄, T<sub>max</sub>), grafico con T<sub>max</sub> in ascissa e flusso in ordinata, punti dominati cancellati. Se c'è una F.O. pesata, la calcoli per ogni punto e scegli il minimo.`],
+    teoria: [
+      { q: `Cos'è una curva Pareto-efficiente? Descrivi un algoritmo che ne trova i punti.`, a: `<p>Una soluzione è Pareto-efficiente (non dominata) se non esiste un'altra soluzione almeno altrettanto buona in tutti i criteri e strettamente migliore in almeno uno. La curva unisce questi punti: lungo la curva migliorare un criterio peggiora l'altro.</p><p>Per (ΣF, T<sub>max</sub>) su una macchina si usa Smith modificato: si parte da SPT (Δ = T<sub>max</sub> di SPT); ad ogni passo Δ = T<sub>max</sub> trovato − 1, d' = d + Δ, Smith; ci si ferma quando Δ scende sotto il T<sub>max</sub> di EDD (Smith non trova più soluzioni).</p>` },
+      { q: `Perché non serve provare tutti i Δ uno per uno?`, a: `<p>Tutti i Δ compresi tra due T<sub>max</sub> consecutivi danno la stessa sequenza. Quindi basta saltare a "T<sub>max</sub> trovato − 1".</p>` },
+    ],
+  },
+  gg: {
+    riconosci: [`"Tempi di set-up (attrezzaggio) che dipendono dalla sequenza".`, `Ogni job lascia la macchina in uno stato b (temperatura, colore, regolazione) e il successivo ne richiede uno a: il set-up costa |a − b|.`, `Flow shop a 2 macchine senza attese (no-wait): si riduce allo stesso problema.`],
+    parole: [`Ogni job entra chiedendo uno stato a ed esce lasciando uno stato b; passare da un job all'altro costa la distanza tra i due stati. Primo passo: abbini in ordine (il b più piccolo con l'a più piccola, e così via). È il costo più basso possibile (LB), ma può formare più giri separati invece di un'unica sequenza.`, `Secondo passo: unisci i giri con gli scambi tra vicini (k, k + 1) che costano meno, finché resta un solo giro.`, `All'esame: tabella ordinata per b con a e φ, calcolo del LB, disegno dei cicli, costi degli scambi, scambi scelti, ordine di applicazione (tipo 1 / tipo 2), sequenza finale e controllo costo = LB + costi degli scambi.`],
+    teoria: [
+      { q: `Che problema risolve Gilmore e Gomory e perché è "facile"?`, a: `<p>1 | s<sub>ij</sub> | C<sub>max</sub> con set-up dipendenti dalla sequenza è un problema del commesso viaggiatore (TSP), in generale NP-hard. Quando il set-up vale |a<sub>k</sub> − b<sub>j</sub>| (stati su una retta) il problema ha una struttura speciale e Gilmore-Gomory lo risolve all'ottimo in tempo polinomiale.</p>` },
+      { q: `Che cosa rappresentano i cicli e perché si uniscono con scambi tra cicli diversi?`, a: `<p>L'abbinamento k → φ(k) è una permutazione: se forma più cicli non è una sequenza unica. Uno scambio tra due elementi dello stesso ciclo lo spezzerebbe; uno scambio tra cicli diversi li fonde in uno. Si scelgono gli scambi più economici che collegano tutti i cicli.</p>` },
+    ],
+  },
+  johnson: {
+    riconosci: [`Due macchine in serie: ogni lotto passa prima da M1 e poi da M2 (es. levigatura e poi taglio).`, `"Tempo minimo di completamento di tutti i lotti" (C<sub>max</sub>).`, `Tra le due macchine c'è un buffer: un pezzo può aspettare.`],
+    parole: [`Vuoi che M2 cominci il prima possibile e finisca subito dopo M1. Quindi in testa vanno i job velocissimi su M1 (M2 parte subito) e in coda quelli velocissimi su M2 (la linea chiude presto).`, `Cerchi il tempo più piccolo di tutta la tabella: se è su M1 il job va al primo posto libero da sinistra, se è su M2 al primo posto libero da destra. Lo cancelli e ripeti.`, `All'esame: tabella dei passi (minimo, macchina, posizione), sequenza e Gantt a due righe; su M2 ogni job parte a max(fine su M1, fine del precedente su M2). Se un lotto fa una sola lavorazione, metti 0 sull'altra macchina.`],
+    teoria: [
+      { q: `Qual è la regola di Johnson e perché funziona?`, a: `<p>Job con p<sub>1</sub> ≤ p<sub>2</sub> in testa per p<sub>1</sub> crescente, job con p<sub>1</sub> &gt; p<sub>2</sub> in coda per p<sub>2</sub> decrescente. All'inizio M2 resta ferma finché M1 non finisce il primo job, quindi conviene un primo job corto su M1; alla fine M1 è ferma mentre M2 lavora l'ultimo job, quindi conviene un ultimo job corto su M2. È ottima per F2 || C<sub>max</sub>.</p>` },
+      { q: `Flow shop con più di due macchine: cosa si può fare?`, a: `<p>Con m ≥ 3 macchine minimizzare C<sub>max</sub> è NP-hard: Johnson non garantisce più l'ottimo. Nel corso, per linee con struttura ad albero di assiematura si usa la visita in profondità sul pettine (scheda 13). Estensione classica: con 3 macchine, se min p<sub>1</sub> ≥ max p<sub>2</sub> oppure min p<sub>3</sub> ≥ max p<sub>2</sub>, Johnson applicato ai tempi (p<sub>1</sub> + p<sub>2</sub>, p<sub>2</sub> + p<sub>3</sub>) dà l'ottimo.</p>` },
+    ],
+  },
+  piano: {
+    riconosci: [`Due job (A e B), ognuno con una sequenza di operazioni.`, `Alcune operazioni usano lo stesso utensile o la stessa risorsa, che non si può interrompere né condividere.`, `"Minimizzare il tempo di completamento di entrambi", e a volte: "conviene comprare un secondo utensile?".`],
+    parole: [`Disegni un piano: il tempo di A in verticale, quello di B in orizzontale. Se A e B lavorano insieme ti muovi a 45°. Dove vorrebbero lo stesso utensile c'è un rettangolo proibito: lo aggiri da sopra (A passa prima, B aspetta) o da destra (B passa prima, A aspetta). Il tempo di un tratto è il lato più lungo del rettangolo che ha come estremi i suoi due punti.`, `Per scegliere i giri usi A*: per ogni nodo f = g (tempo già speso) + h (stima del resto = max(residuo di A, residuo di B)). Apri sempre il nodo con f più piccolo. Siccome h non sovrastima mai, la prima soluzione completa con costo ≤ di tutti gli f aperti è ottima.`, `All'esame: piano con rettangoli e percorso, albero A* con g, h, f per nodo, Gantt finale. Per l'utensile duplicato: togli i suoi rettangoli e confronta il tempo risparmiato con il costo.`],
+    teoria: [
+      { q: `Descrivi l'algoritmo che minimizza il tempo di completamento di due job che condividono risorse non interrompibili.`, a: `<p>Piano dei tempi + branch and bound con criterio A*. Si fanno avanzare i due job a 45° finché entrambi richiedono la stessa risorsa (un rettangolo). Lì si ramifica: aggirare da sopra o da destra.</p><p>Il costo di un nodo è f = percorso già fatto + percorso appena fatto + stima del percorso che manca; ogni percorso costa il lato più lungo del rettangolo che ha per estremi il nodo di partenza e quello di arrivo. Con A* si chiudono i nodi che si allontanano molto dalla diagonale a 45° (quella in cui i job lavorano in parallelo).</p>` },
+      { q: `Perché h = max(residuo A, residuo B) va bene?`, a: `<p>Anche senza altri conflitti serve almeno il tempo del job con più lavoro residuo: h non sovrastima mai il costo vero (è ammissibile), quindi A* trova l'ottimo.</p>` },
+    ],
+  },
+  sb: {
+    riconosci: [`Job shop: ogni job ha la sua sequenza di macchine (es. job 1: M3, M1, M2).`, `"Minimizzare il tempo di completamento" con 3 o 4 macchine.`, `Spesso una macchina ha già la sequenza fissata dal testo ("M3 deve lavorare nell'ordine 3, 1, 2").`],
+    parole: [`Le combinazioni sono troppe per provarle tutte, quindi sistemi una macchina alla volta. Disegni il grafo (un nodo per operazione, archi lungo ogni job). Per ogni macchina non ancora fissata crei un problema a una macchina 1 | r<sub>j</sub> | L<sub>max</sub>: r = quando l'operazione può partire al più presto (percorso più lungo per arrivarci), d = entro quando deve finire per non allungare C<sub>max</sub> (C<sub>max</sub> meno il percorso più lungo dopo di lei).`, `Risolvi ogni sottoproblema (EDD o B&B). La macchina con L<sub>max</sub> più alto è il collo di bottiglia: fissi la sua sequenza (aggiungi gli archi), C<sub>max</sub> = C<sub>max</sub> + L<sub>max</sub>, e ricominci con le altre.`, `All'esame: grafo, tabelle r, p, d per macchina, L<sub>max</sub> di ognuna, collo di bottiglia scelto, grafo aggiornato e alla fine sempre il Gantt di verifica. Una macchina già sequenziata dal testo va subito nel grafo come archi fissi.`],
+    teoria: [
+      { q: `Descrivi lo shifting bottleneck.`, a: `<p>Euristica per Jm || C<sub>max</sub>. M<sub>0</sub> = macchine già sequenziate (all'inizio nessuna). Per ogni macchina non in M<sub>0</sub> si risolve 1 | r<sub>j</sub> | L<sub>max</sub> con r e d ricavati dal grafo disgiuntivo. La macchina con L<sub>max</sub> massimo è il collo di bottiglia: se ne fissa la sequenza aggiungendo gli archi, C<sub>max</sub> cresce di L<sub>max</sub>, la macchina entra in M<sub>0</sub>. Si ripete finché tutte le macchine sono fissate.</p>` },
+      { q: `Perché è un'euristica?`, a: `<p>Le macchine vengono ottimizzate una per volta come se fossero indipendenti; le interazioni passano solo attraverso r e d. Il risultato è in genere buono ma non è garantito ottimo, e il Gantt finale va sempre verificato.</p>` },
+    ],
+  },
+  pettine: {
+    riconosci: [`Una linea che produce q pezzi uguali, con un albero di assiematura a forma di pettine: manico (operazioni principali) e denti (operazioni secondarie).`, `Si chiede come dividere le sezioni tra le macchine (partizione) per minimizzare il tempo di completamento o il flusso medio.`, `Compaiono q = 1 (pezzo singolo) oppure q = ∞ (linea satura).`],
+    parole: [`Ogni sezione è una coppia "operazione principale + sua operazione secondaria", e va tutta sulla stessa macchina. Dividi la linea in blocchi consecutivi di sezioni, uno per macchina.`, `Per valutare un taglio dopo le prime k sezioni guardi il caso peggiore tra le due parti: le prime k sezioni da un lato, il resto del pettine dall'altro. Il resto lo risolvi con la stessa regola (ricorsione), quindi scendi nell'albero fino in fondo prima di confrontare le alternative: è una visita in profondità.`, `All'esame: per ogni k scrivi il valore, scegli il minimo e ricostruisci la partizione seguendo le scelte ottime.`],
+    teoria: [
+      { q: `Cos'è il pettine e cosa si ottimizza?`, a: `<p>È l'albero di assiematura aggregato: un cammino principale di operazioni strettamente ordinate (il manico) e, per ognuna, un'operazione secondaria di predisposizione (il dente). Una sezione S<sub>i</sub> = {h<sub>i</sub>, g<sub>i</sub>} va assegnata a una sola macchina. Si cerca la partizione delle sezioni tra le m macchine, uguale per tutti i q pezzi, che minimizza il tempo di completamento.</p>` },
+      { q: `Che differenza c'è tra q = 1 e q = ∞?`, a: `<p>Con q = 1 conta il percorso critico di un solo pezzo (entra anche il manico). Con q = ∞ la linea è satura: conta il carico della macchina più carica, cioè il flusso; il manico sparisce dalla formula.</p>` },
+    ],
+  },
+};
+function simpleCard(a) {
+  const e = EXPLAIN[a.slug];
+  if (!e) return '';
+  return `<section class="card simple"><span class="eyebrow">Spiegato semplice</span><h2>Come si fa, a parole</h2>
+    <h3>Come lo riconosci nel testo</h3><ul class="kwlist">${e.riconosci.map((r) => `<li>${r}</li>`).join('')}</ul>
+    <h3>Come fare l'esercizio</h3>${e.parole.map((p) => `<p>${p}</p>`).join('')}
+    <h3>Domande di teoria</h3><div class="qa">${e.teoria.map((x) => `<details><summary>${x.q}</summary><div class="ans">${x.a}</div></details>`).join('')}</div>
+  </section>`;
+}
+</script>
+<script>
+// ===================== TEORIA DEL CORSO (dalle slide): T1 – T8 =====================
+const fx = (s) => `<div class="formula">${s}</div>`;
+const ul = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const ol = (a) => `<ol class="recipe">${a.map((x) => `<li>${x}</li>`).join('')}</ol>`;
+
+// ---------------------------------------------------------------- T1 Sistemi e modelli
+TOPICS.push({
+  slug: 'modelli', num: 'T1', name: 'Sistemi e modelli', sub: 'Classificazione di sistemi e modelli · misure o modelli · analitico o simulazione',
+  goal: `spiegare cos'è un sistema e cos'è un modello, classificare un sistema e dire quando serve un modello analitico e quando la simulazione.`,
+  idea: `Un <b>sistema</b> è un insieme di componenti che interagiscono per raggiungere un obiettivo. Un <b>modello</b> è una sua <span class="hl">rappresentazione semplificata</span>: tiene solo le parti e le interazioni che servono allo scopo dello studio (il livello di astrazione).`,
+  analog: `La cartina della metropolitana è un modello della città: non ha le strade, ma per scegliere la linea è perfetta.`,
+  sections: [
+    { h: 'Misurare o costruire un modello?', html: `<p>Le prestazioni di un sistema (indici come tempo di risposta, throughput, utilizzo) si valutano in due modi:</p>${ul([`<b>tecniche di misurazione</b>: misuri gli indici sul sistema vero. Serve che il sistema esista già.`, `<b>tecniche modellistiche</b>: gli indici si <i>calcolano</i> (modello analitico) o si <i>stimano</i> (modello di simulazione).`])}<p>I modelli sono indispensabili in tutto il ciclo di vita: nella <b>progettazione</b> (il sistema non esiste ancora e vuoi confrontare alternative), nel <b>dimensionamento e acquisizione</b> (scegliere tra componenti esistenti) e nell'<b>evoluzione</b> della configurazione e del carico (espandere o migliorare).</p>` },
+    { h: 'Modello analitico o di simulazione?', html: tbl(['', 'modello analitico', 'modello di simulazione'], [[{ h: '<b>com\'è fatto</b>' }, { h: 'componenti = variabili e parametri; interazioni = relazioni matematiche', c: '' }, { h: 'riproduce il comportamento nel tempo con relazioni funzionali', c: '' }], [{ h: '<b>come si usa</b>' }, { h: 'si risolve con metodi analitici o numerici', c: '' }, { h: 'si esegue un programma (run) e si misura', c: '' }], [{ h: '<b>risultato</b>' }, { h: 'esatto, ma servono ipotesi semplificative', c: '' }, { h: 'stime (da trattare con la statistica), ma pochissime ipotesi', c: '' }]]) },
+    { h: 'Come si classifica un sistema', html: tbl(['coppia', 'la domanda da farsi'], [
+      [{ h: '<b>statico</b> / <b>dinamico</b>' }, { h: 'l\'uscita y(t) dipende anche dagli ingressi passati u(τ), τ &lt; t? Se sì è dinamico.', c: '' }],
+      [{ h: '<b>tempo continuo</b> / <b>tempo discreto</b>' }, { h: 'le grandezze esistono per ogni t reale, o solo in istanti equispaziati (passo di campionamento)?', c: '' }],
+      [{ h: '<b>tempo invariante</b> / <b>tempo variante</b>' }, { h: 'lo stesso ingresso dato più tardi dà la stessa uscita traslata?', c: '' }],
+      [{ h: '<b>lineare</b> / <b>non lineare</b>' }, { h: 'tutte le dipendenze sono lineari?', c: '' }],
+      [{ h: '<b>stato continuo</b> / <b>stato discreto</b>' }, { h: 'lo spazio degli stati è continuo (temperatura) o discreto (numero di persone)?', c: '' }],
+      [{ h: '<b>guidato dal tempo</b> / <b>dagli eventi</b>' }, { h: 'lo stato cambia in modo sincrono col tempo, o solo quando accade un evento?', c: '' }],
+      [{ h: '<b>deterministico</b> / <b>stocastico</b>' }, { h: 'almeno una grandezza è una variabile aleatoria? Allora è stocastico.', c: '' }],
+      [{ h: '<b>chiuso</b> / <b>aperto</b>' }, { h: 'esistono variabili esogene (influenzate dall\'ambiente)? Allora è aperto.', c: '' }],
+    ]) + `<p class="small">Variabili <b>endogene</b>: cambiano solo per attività interne. Variabili <b>esogene</b>: influenzate dall'esterno. La natura (stocastica o no, continua o no) non è una proprietà assoluta: dipende dall'osservatore e dallo scopo. Il modello non deve per forza essere dello stesso tipo del sistema.</p>` },
+    { h: 'Vantaggi e limiti dei modelli', html: `<p><b>Vantaggi</b></p>${ul(['<b>aumento delle conoscenze</b>: costruirlo obbliga a capire quali componenti e interazioni contano;', '<b>analisi</b> del sistema più facile;', '<b>modificabilità</b>: si cambiano parametri e alternative senza toccare il sistema;', '<b>diversi obiettivi</b>: modelli diversi dello stesso sistema per domande diverse.'])}<p><b>Limiti</b></p>${ul(['<b>scelta del modello</b>: il livello di astrazione giusto non è ovvio, e un modello inadatto porta a errori;', '<b>uso errato</b>: usarlo fuori dal suo campo di validità, quando le ipotesi non valgono più (estrapolazione).'])}` },
+  ],
+  qa: [
+    { q: `Che differenza c'è tra modello analitico e modello di simulazione?`, a: `<p>Nel modello analitico il sistema è descritto da variabili, parametri e relazioni matematiche, e si <b>risolve</b> (in modo esatto o numerico). Nel modello di simulazione si riproduce l'evoluzione nel tempo con un programma, lo si <b>esegue</b> (run) e si <b>stimano</b> le grandezze di interesse con misure. Il primo è esatto ma richiede ipotesi semplificative; il secondo è più generale ma dà stime da analizzare statisticamente.</p>` },
+    { q: `Classifica lo sportello di un ufficio postale.`, a: `<p>Dinamico, a tempo continuo, a <b>stato discreto</b> (numero di clienti), <b>guidato dagli eventi</b> (arrivi e partenze), <b>stocastico</b> (tempi casuali), <b>aperto</b> (gli arrivi vengono dall'esterno). È un sistema ad eventi discreti stocastico.</p>` },
+    { q: `Quando sono indispensabili i modelli?`, a: `<p>Quando il sistema non esiste ancora (progettazione), e in particolare nelle prime fasi, quando bisogna scegliere tra alternative senza scendere nei dettagli e senza poter misurare.</p>` },
+  ],
+  traps: [`Stato discreto (che valori assume lo stato) e guidato dagli eventi (quando cambia) sono due cose diverse.`, `Un sistema stocastico si può descrivere con un modello deterministico e viceversa: dipende dallo scopo.`],
+});
+
+// ---------------------------------------------------------------- T2 SED
+TOPICS.push({
+  slug: 'sed', num: 'T2', name: 'Sistemi ad eventi discreti', sub: 'Stato, eventi, transizioni · entità, parametri, variabili · modelli logici e temporizzati',
+  goal: `riconoscere un SED, descriverlo con stato, eventi e funzione di transizione, e impostarne il modello (entità, parametri, variabili di stato, eventi).`,
+  idea: `In un SED lo stato è discreto e <span class="hl">cambia solo quando accade un evento</span> (un arrivo, una partenza, un guasto, la fine di una lavorazione), in istanti irregolari e non noti a priori. Tra un evento e l'altro lo stato non cambia.`,
+  analog: `Il numero di persone in una stanza: resta fermo finché qualcuno non entra o esce.`,
+  sections: [
+    { h: 'Definizione', html: `<p>Un SED è un sistema dinamico con:</p>${ul(['un insieme <b>E</b> di eventi che possono accadere;', 'uno spazio di stato <b>X</b> discreto (valori numerici discreti o simboli: "libera", "occupata", "guasta");', 'evoluzione <b>event-driven</b>: lo stato cambia solo all\'accadere di eventi asincroni di E.'])}${fx('x<sub>k+1</sub> = f(x<sub>k</sub>, e<sub>k</sub>)   con   f : X × E → X  (funzione di transizione di stato)')}<p>x<sub>k+1</sub> è lo stato dopo il k-esimo evento e<sub>k</sub>. Differenza con i sistemi guidati dal tempo: è come la differenza tra operazioni sincronizzate dal clock e operazioni gestite da interrupt. Un sistema <b>ibrido</b> è guidato sia dal tempo sia dagli eventi.</p>` },
+    { h: 'Esempi tipici', html: ul([
+      `<b>Sistema a coda</b>: clienti, uno o più serventi, una coda. Stato: server libero/occupato, stato di ogni cliente, numero in coda. Eventi E = {a, p}: arrivo e partenza. Va specificato anche capacità della coda e disciplina (es. FIFO).`,
+      `<b>Comunicazione</b>: due utenti A e B su un canale che serve uno alla volta. Canale: I (idle), T (trasmissione), C (collisione); utenti: I, T, W (in attesa). Eventi: arrivi dei messaggi a<sub>A</sub>, a<sub>B</sub>, trasmissioni t<sub>A</sub>, t<sub>B</sub>, fine trasmissione t<sub>CH</sub>. Problema: regole di accesso che evitino collisioni continue.`,
+      `<b>Trasporto</b>: incrocio con semaforo. Stato: lunghezza delle 4 code e colore del semaforo. Eventi: a<sub>ij</sub> (arrivo da i verso j), p<sub>ij</sub> (partenza), r, v (rosso, verde).`,
+      `<b>Sistemi manifatturieri</b> e <b>sistemi di elaborazione</b>.`])
+    },
+    { h: 'Come si imposta il modello', html: `${ul([`<b>entità</b>: i componenti che vanno rappresentati esplicitamente;`, `per ogni entità i <b>parametri</b> (grandezze statiche: caratteristiche fisiche o operative) e le <b>variabili di stato</b> (grandezze dinamiche che cambiano con gli eventi);`, `gli <b>eventi</b>: condizioni asincrone che fanno cambiare almeno una variabile di stato; per ognuno la sua <b>transizione di stato</b>;`, `le variabili <b>esogene</b> (ingressi: controllabili e deterministiche, oppure non controllabili e stocastiche) e <b>endogene</b> (generate dal modello, servono per le uscite).`])}<p><b>Esempio: coda FIFO con un server</b></p>${tbl(['entità', 'parametri', 'variabili di stato'], [['cliente', 'tempo di interarrivo ~ U(0; 2)', 'posizione ∈ {assente, in coda, in servizio}'], ['server', 'tempo di servizio ~ U(0; 2)', 'stato ∈ {libero, occupato}; n° clienti presenti; lunghezza della coda']])}<p>Eventi: <b>arrivo cliente</b> (tipo 1) e <b>partenza cliente</b> (tipo 2).</p>` },
+    { h: 'Analisi longitudinale e trasversale', html: `${ul([`<b>Longitudinale</b> (per processi): segui le <b>entità transienti</b> (i pezzi, i clienti) e le azioni che subiscono. Quando finisce un'attività, gli attributi dell'entità transiente stabiliscono gli eventi futuri e cambiano lo stato delle risorse.`, `<b>Trasversale</b> (per attività): segui le <b>entità residenti</b> (le macchine, i server) e i cicli che eseguono. Quando finisce un ciclo, gli attributi della risorsa stabiliscono gli eventi futuri e cambiano lo stato delle entità transienti.`])}<p>Conviene farle entrambe: è laborioso ma mostra tutte le relazioni causa-effetto.</p>` },
+    { h: 'Modelli logici e temporizzati', html: `${ul([`<b>Logico</b>: conta solo l'<i>ordine</i> degli eventi e<sub>1</sub>, e<sub>2</sub>, e<sub>3</sub>… Serve per le proprietà qualitative: quali sequenze sono ammissibili, se uno stato è raggiungibile e con quali eventi, se il sistema si blocca. Formalismi: <b>automi</b> e <b>reti di Petri</b>. Non serve per le prestazioni.`, `<b>Temporizzato</b>: la traccia è fatta di coppie (t<sub>k</sub>, e<sub>k</sub>). Serve per le prestazioni: quanto tempo si passa in uno stato, il tempo minimo per raggiungerlo, il tempo di ciclo di una sequenza di lavorazioni.`])}<p>Un terzo modo è un <b>linguaggio di programmazione</b>: formale, eseguibile, pronto per il controllo; ma è lavoro dettagliato, poco astratto, senza strutture standard e non portabile.</p>` },
+  ],
+  qa: [
+    { q: `Che cos'è un sistema ad eventi discreti?`, a: `<p>Un sistema dinamico il cui comportamento è determinato dall'accadimento asincrono di eventi istantanei, con cadenza irregolare e non necessariamente nota; almeno alcune variabili di stato sono discrete. Si descrive con un insieme di eventi E, uno spazio di stato discreto X e una funzione di transizione x<sub>k+1</sub> = f(x<sub>k</sub>, e<sub>k</sub>).</p>` },
+    { q: `Imposta il modello ad eventi discreti di una coda con un server FIFO.`, a: `<p>Entità cliente (parametro: tempo di interarrivo; variabile di stato: assente / in coda / in servizio) ed entità server (parametro: tempo di servizio; variabili: libero / occupato, numero di clienti, lunghezza della coda). Eventi: arrivo (se il server è libero il cliente entra in servizio e si programma la sua partenza, altrimenti va in coda; si programma l'arrivo successivo) e partenza (se la coda non è vuota entra in servizio il primo e si programma la sua partenza, altrimenti il server si libera).</p>` },
+    { q: `Differenza tra modello logico e temporizzato?`, a: `<p>Il logico considera solo l'ordine degli eventi ed è adatto all'analisi strutturale (raggiungibilità, blocchi, sequenze ammissibili), per esempio con automi o reti di Petri. Il temporizzato associa a ogni evento il suo istante ed è necessario per l'analisi delle prestazioni.</p>` },
+    { q: `Differenza tra analisi longitudinale e trasversale?`, a: `<p>Longitudinale = dal punto di vista delle entità transienti (flusso dei pezzi), per processi. Trasversale = dal punto di vista delle entità residenti (cicli delle macchine), per attività.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T3 La simulazione
+TOPICS.push({
+  slug: 'simulazione', num: 'T3', name: 'La simulazione: quando e come', sub: 'Scopi, vantaggi e svantaggi · progetto di simulazione · schemi event-oriented e process-oriented',
+  goal: `spiegare a cosa serve la simulazione, i suoi pro e contro, le fasi di un progetto di simulazione e la differenza tra schema event-oriented e process-oriented.`,
+  idea: `Simulare vuol dire <span class="hl">far "vivere" il modello al calcolatore</span> e osservarlo come in un esperimento. Dentro ci sono numeri casuali, quindi ogni run dà risultati diversi: sono stime, da analizzare con la statistica.`,
+  analog: `Un simulatore di volo: provi le manovre senza rischiare l'aereo vero.`,
+  sections: [
+    { h: 'A cosa serve', html: `${ul(['analizzare sistemi "ipotetici" (non ancora costruiti);', 'confrontare due o più alternative;', 'trovare il valore ottimale di parametri;', 'trovare i punti critici (colli di bottiglia);', 'capacity planning;', 'prevedere le prestazioni future.'])}<p>Esempi: nei sistemi di produzione throughput, anticipi e ritardi, politiche di magazzino e di riordino, dimensionamento di macchine, buffer e squadre; nei trasporti orari e cadenzamenti; nelle aziende politiche di gestione.</p>` },
+    { h: 'Vantaggi e svantaggi', html: `<p><b>Vantaggi</b></p>${ul(['lo stesso modello si usa più volte;', 'lo studio che precede la simulazione fa conoscere meglio il sistema;', 'i modelli simulativi possono essere più semplici da usare e non richiedono assunzioni semplificative;', 'a volte sono gli unici applicabili.'])}<p><b>Svantaggi</b></p>${ul(['realizzare e validare un simulatore costa tempo e denaro;', 'avere risultati statisticamente significativi richiede personale esperto e molte simulazioni lunghe;', 'i modelli analitici, quando esistono, danno risultati esatti.'])}` },
+    { h: 'Il progetto di simulazione', html: `${ol(['formulazione del problema;', 'definizione degli obiettivi e progettazione degli esperimenti;', '<b>costruzione del modello</b> e, in parallelo, <b>raccolta dei dati</b>;', 'implementazione dello strumento di simulazione;', '<b>verifica</b>: il programma fa quello che dice il modello? (se no, si corregge l\'implementazione);', '<b>validazione</b>: il modello rappresenta il sistema reale? (se no, si torna al modello o ai dati);', 'pianificazione e realizzazione della campagna di simulazione;', 'analisi statistica dei risultati.'])}<p>Costruire il modello vuol dire scegliere il tipo di modello, svilupparlo, individuare le componenti stocastiche e le loro caratteristiche statistiche. Per implementarlo: <b>linguaggi di programmazione</b> (costano meno, sviluppo più lungo, più veloci) oppure <b>strumenti di simulazione</b> (costano di più, sviluppo più rapido, più lenti).</p>` },
+    { h: 'I tre tempi', html: ul(['<b>tempo reale</b>: quello del sistema vero (variabile continua);', '<b>tempo simulato</b>: quello del modello, avanza per eventi;', '<b>tempo di esecuzione</b>: quanto impiega il calcolatore a eseguire il simulatore.']) },
+    { h: 'Schema event-oriented', html: `<p>Produce una serie di "fotografie" del sistema negli istanti in cui accadono gli eventi. Ogni fotografia contiene lo stato, la <b>lista degli eventi attivi</b> (LEA, in inglese SEL: eventi già programmati con i loro tempi, ordinati per tempo crescente) e i contatori per le statistiche (variabili endogene).</p>${ol(['togli il primo elemento della LEA (t<sub>1</sub>, e<sub>1</sub>);', 'porta il tempo di simulazione a t<sub>1</sub>;', 'aggiorna lo stato: x\' = f(x, e<sub>1</sub>);', 'cancella dalla LEA gli eventi che e<sub>1</sub> ha reso impossibili;', 'aggiungi gli eventi che e<sub>1</sub> ha reso possibili;', 'riordina la LEA per tempo crescente.'])}<p>All'inizio la LEA contiene gli eventi programmabili subito; la simulazione finisce quando si incontra l'evento "fine simulazione" (messo all'inizio se la durata è nota, o durante il run quando si verifica una condizione). Componenti di un simulatore: stato, tempo, LEA, registri dati, procedura di inizializzazione, aggiornamento del tempo e dello stato, generatore di variabili stocastiche, modulo dei report, modulo principale. <a href="#coda">Esercizio passo per passo nella scheda T4</a>.</p>` },
+    { h: 'Schema process-oriented', html: `<p>Ogni entità transiente ha un <b>processo</b>: la sequenza delle sue attività (servizi, attese in coda). Le attività sono <b>logiche</b> (azioni istantanee: verifiche, aggiornamenti) o <b>temporizzate</b> (hanno una durata: predefinita, anche casuale, oppure non predefinita perché dipende dallo stato, come l'attesa in coda).</p><p>Elementi: entità, attributi e variabili di stato, attività (funzioni di processo), <b>risorse</b> (forniscono i servizi), <b>code</b> (dove le entità aspettano). L'esecuzione di un processo segue l'oggetto nel sistema finché non viene bloccato o entra in una nuova attività; allora il tempo simulato avanza al prossimo istante utile di un'altra entità.</p>` },
+  ],
+  qa: [
+    { q: `Differenza tra verifica e validazione?`, a: `<p>Verifica: controllare che il programma implementi correttamente il modello (errori di implementazione). Validazione: controllare che il modello rappresenti bene il sistema reale (errori di modellazione), per esempio confrontandolo con dati reali.</p>` },
+    { q: `Descrivi lo schema di simulazione event-oriented.`, a: `<p>Il tempo avanza da un evento al successivo. Si mantiene la LEA, ordinata per tempo; a ogni iterazione si toglie il primo evento, si aggiorna il tempo, si aggiorna lo stato con la transizione dell'evento, si cancellano gli eventi non più possibili, si aggiungono quelli resi possibili e si riordina. Si registrano i contatori per le statistiche. Si termina con l'evento di fine simulazione.</p>` },
+    { q: `Differenza tra schema event-oriented e process-oriented?`, a: `<p>Event-oriented: il modello è descritto dagli eventi e dalle loro transizioni di stato, gestiti con la LEA. Process-oriented: il modello è descritto dai processi delle entità transienti (sequenze di attività, attese su risorse e code); è più vicino a come "scorre" un oggetto nel sistema.</p>` },
+    { q: `Vantaggi e svantaggi della simulazione?`, a: `<p>Vantaggi: riutilizzabile, aumenta la conoscenza, poche ipotesi semplificative, a volte unica strada. Svantaggi: costosa da realizzare e validare, servono esperti e molti run lunghi per risultati significativi, i modelli analitici (quando ci sono) sono esatti.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T4 Simulazione di una coda
+TOPICS.push({
+  slug: 'coda', num: 'T4', name: 'Simulazione di una coda', sub: 'Esercizio event-oriented: LEA, N(i), T(i) e le stime finali',
+  goal: `simulare a mano una coda con un server FIFO, evento per evento, e calcolare: tempo medio di permanenza W<sub>N</sub>, probabilità di superare la soglia d, utilizzo del server ρ e lunghezza media della coda Q.`,
+  idea: `L'orologio <span class="hl">salta da un evento al successivo</span>. Ad ogni salto: prendi il primo evento della LEA, aggiungi il tempo trascorso ai contatori, aggiorna lo stato e programma i nuovi eventi.`,
+  analog: `Come un'agenda: guardi il prossimo appuntamento, salti a quell'ora, fai quello che c'è da fare e scrivi i nuovi appuntamenti che ne derivano.`,
+  sections: [
+    { h: 'Cosa si conta', html: `${tbl(['simbolo', 'significato', 'stimatore'], [
+      [{ h: 'W<sub>N</sub>' }, { h: 'tempo medio di permanenza nel sistema dei N clienti (s<sub>i</sub> = partenza − arrivo)', c: '' }, { h: 'W<sub>N</sub> = (s<sub>1</sub> + … + s<sub>N</sub>) / N' }],
+      [{ h: 'p<sub>N</sub><sup>d</sup>' }, { h: 'probabilità che la permanenza superi la deadline d (livello di servizio)', c: '' }, { h: 'n<sub>N</sub> / N, con n<sub>N</sub> = n° clienti con s<sub>i</sub> &gt; d' }],
+      [{ h: 'ρ<sub>N</sub>' }, { h: 'utilizzo del server: frazione di tempo con almeno un cliente', c: '' }, { h: '1 − N(0) / T<sub>N</sub>' }],
+      [{ h: 'Q<sub>N</sub>' }, { h: 'lunghezza media della coda', c: '' }, { h: 'Σ i·T(i) / T<sub>N</sub>' }],
+    ])}<p class="small">N(i) = tempo totale in cui nel <b>sistema</b> ci sono i clienti; T(i) = tempo totale in cui in <b>coda</b> ci sono i clienti; T<sub>N</sub> = durata della simulazione = Σ N(i) = Σ T(i).</p>` },
+  ],
+  recipe: [`Calcola gli istanti di arrivo sommando gli interarrivi: a<sub>1</sub> = y<sub>1</sub>, a<sub>k</sub> = a<sub>k−1</sub> + y<sub>k</sub>.`, `All'inizio: t = 0, sistema vuoto, LEA = {primo arrivo}.`, `Prendi il primo evento della LEA. Il tempo passato dall'evento precedente va in N(clienti nel sistema) e in T(clienti in coda) <b>prima</b> di aggiornare lo stato.`, `<b>Arrivo</b>: se il server è libero il cliente entra in servizio e programmi la sua partenza (t + z); altrimenti va in coda. Programma l'arrivo successivo.`, `<b>Partenza</b>: calcola s<sub>i</sub> = t − a<sub>i</sub> (se &gt; d, n<sub>N</sub> + 1). Se la coda non è vuota, il primo entra in servizio e programmi la sua partenza.`, `Ti fermi quando è partito l'N-esimo cliente. Calcola W<sub>N</sub>, p̂, ρ̂, Q̂.`],
+  lab: {
+    fields: [
+      { k: 'y', l: 'Tempi di interarrivo y<sub>1</sub>, y<sub>2</sub>, …', type: 'area', rows: 2, full: true, ph: '0,4 0,3 0,4 1,7 …' },
+      { k: 'z', l: 'Tempi di servizio z<sub>1</sub>, z<sub>2</sub>, …', type: 'area', rows: 2, full: true, ph: '1,6 0,5 1 …' },
+      { k: 'N', l: 'N = clienti da servire', ph: '5' },
+      { k: 'd', l: 'd = soglia sulla permanenza', ph: '2' },
+    ],
+    help: `Separa i numeri con spazi o ";" (la virgola decimale va bene: 0,4). Se arrivo e partenza cadono nello stesso istante, prima si serve la partenza.`,
+    examples: [
+      { name: 'Esempio delle slide', note: 'N = 5 clienti, d = 2. Risultati: W<sub>5</sub> = 1,52; p̂ = 0,2; ρ̂ ≈ 0,79; Q̂ ≈ 0,70.', vals: { y: '0,4 0,3 0,4 1,7 1,7 0,5', z: '1,6 0,5 1 0,3 0,8', N: '5', d: '2' } },
+      { name: 'Sportello, 6 clienti', note: 'Un solo sportello, clienti serviti in ordine di arrivo.', vals: { y: '1 0,5 2 0,3 1,2 0,8 1,5', z: '1,5 1 0,7 1,8 0,4 0,9', N: '6', d: '2' } },
+    ],
+    solve(v) {
+      const y = numList(v.y, 'Tempi di interarrivo'), z = numList(v.z, 'Tempi di servizio');
+      const N = num(v.N), d = num(v.d);
+      if (!Number.isInteger(N) || N < 1) throw uerr('N (clienti da servire) deve essere un intero maggiore di zero.');
+      if (N > 40) throw uerr('Tieni N ≤ 40: è un esercizio da fare a mano.');
+      if (y.length < N) throw uerr(`Servono almeno N = ${N} tempi di interarrivo (ne hai scritti ${y.length}).`);
+      if (z.length < N) throw uerr(`Servono almeno N = ${N} tempi di servizio (ne hai scritti ${z.length}).`);
+      if (Number.isNaN(d)) throw uerr('Scrivi la soglia d.');
+      if (y.concat(z).some((x) => x < 0)) throw uerr('I tempi non possono essere negativi.');
+      const rd = (x) => Math.round(x * 1e9) / 1e9;
+      const arr = [];
+      let acc = 0;
+      y.forEach((x) => { acc = rd(acc + x); arr.push(acc); });
+      let t = 0, n = 0, served = 0, nN = 0, busy = null, tEnd = 0;
+      const queue = [], perm = [], Ni = [0], Ti = [0], trace = [[0, 0]];
+      const add = (a, i, dt) => { while (a.length <= i) a.push(0); a[i] = rd(a[i] + dt); };
+      const LEA = [{ t: arr[0], tipo: 1, k: 0 }];
+      const ord = () => LEA.sort((a, b) => a.t - b.t || b.tipo - a.tipo);
+      const evName = (e) => (e.tipo === 1 ? `tipo 1, arrivo di c${e.k + 1}` : `tipo 2, partenza di c${e.k + 1}`);
+      const snap = () => {
+        let h = htbl([['tempo', f4(t)], ['stato (clienti nel sistema)', n], ['n<sub>N</sub> (permanenze &gt; d)', nN]]);
+        h += '<p class="small muted">LEA, lista degli eventi attivi (ordinata per tempo)</p>';
+        h += LEA.length ? htbl([['tempo', ...LEA.map((e) => f4(e.t))], ['evento', ...LEA.map((e) => (e.tipo === 1 ? `arrivo c${e.k + 1}` : `partenza c${e.k + 1}`))]]) : '<p class="small">vuota</p>';
+        const seen = arr.filter((a) => a <= t + 1e-12).length;
+        if (seen) h += tbl(['cliente', 'arrivo', 'permanenza s<sub>i</sub>'], arr.slice(0, seen).map((a, i) => [`c${i + 1}`, f4(a), perm[i] === undefined ? '' : { v: f4(perm[i]), c: perm[i] > d + 1e-12 ? 'bad' : '' }]));
+        const L = Math.max(Ni.length, Ti.length);
+        h += tbl(['i', 'N(i) · i nel sistema', 'T(i) · i in coda'], Array.from({ length: L }, (_, i) => [i, f4(Ni[i] || 0), f4(Ti[i] || 0)]));
+        return h;
+      };
+      const steps = [{ t: 'Prepara i dati', x: `<p>Gli arrivi si ottengono sommando gli interarrivi: a<sub>1</sub> = y<sub>1</sub>, a<sub>k</sub> = a<sub>k−1</sub> + y<sub>k</sub>. Il cliente k, quando entra in servizio, ci resta z<sub>k</sub>.</p><p>A t = 0 il sistema è vuoto e nella LEA c'è solo il primo arrivo, a t = ${f4(arr[0])}.</p>`, v: htbl([['cliente', ...arr.map((_, i) => 'c' + (i + 1))], ['y', ...y.map((x) => f4(x))], ['arrivo a', ...arr.map((x) => f4(x))], ['servizio z', ...arr.map((_, i) => (i < z.length ? f4(z[i]) : '–'))]]) }];
+      let guard = 0;
+      while (LEA.length && guard++ < 2000) {
+        ord();
+        const ev = LEA.shift();
+        const dt = rd(ev.t - t), n0 = n, q0 = Math.max(0, n - 1);
+        add(Ni, n0, dt); add(Ti, q0, dt);
+        t = ev.t;
+        let txt = `<p>Tolgo il primo evento della LEA e porto l'orologio a t = ${f4(t)}. I ${f4(dt)} trascorsi vanno in N(${n0}) e in T(${q0}): finora c'erano ${n0} clienti nel sistema e ${q0} in coda.</p>`;
+        if (ev.tipo === 1) {
+          n++;
+          if (busy === null) {
+            busy = ev.k;
+            const tp = rd(t + z[ev.k]);
+            LEA.push({ t: tp, tipo: 2, k: ev.k });
+            txt += `<p>Arriva c${ev.k + 1}: il server è libero, entra subito in servizio. Programmo la sua partenza: ${f4(t)} + ${f4(z[ev.k])} = ${f4(tp)}.</p>`;
+          } else {
+            queue.push(ev.k);
+            txt += `<p>Arriva c${ev.k + 1}: il server è occupato da c${busy + 1}, quindi va in coda (in coda adesso: ${queue.length}).</p>`;
+          }
+          if (ev.k + 1 < arr.length) { LEA.push({ t: arr[ev.k + 1], tipo: 1, k: ev.k + 1 }); txt += `<p>Programmo l'arrivo successivo: ${f4(t)} + y<sub>${ev.k + 2}</sub> = ${f4(arr[ev.k + 1])}.</p>`; }
+          else txt += '<p>Non ci sono altri interarrivi: nessun nuovo arrivo da programmare.</p>';
+        } else {
+          n--; served++; busy = null;
+          perm[ev.k] = rd(t - arr[ev.k]);
+          const late = perm[ev.k] > d + 1e-12;
+          if (late) nN++;
+          txt += `<p>Parte c${ev.k + 1}: è rimasto nel sistema s<sub>${ev.k + 1}</sub> = ${f4(t)} − ${f4(arr[ev.k])} = ${f4(perm[ev.k])}${late ? ` &gt; d = ${f4(d)}, quindi n<sub>N</sub> = ${nN}` : ` ≤ d`}.</p>`;
+          if (served < N && queue.length) {
+            const j = queue.shift();
+            busy = j;
+            const tp = rd(t + z[j]);
+            LEA.push({ t: tp, tipo: 2, k: j });
+            txt += `<p>Il primo della coda, c${j + 1}, entra in servizio: partirà a ${f4(t)} + ${f4(z[j])} = ${f4(tp)}.</p>`;
+          } else if (served < N) txt += '<p>La coda è vuota: il server resta libero.</p>';
+        }
+        trace.push([t, n]);
+        ord();
+        if (served === N) {
+          tEnd = t;
+          txt += `<p><b>È partito l'N-esimo cliente: fine della simulazione a T<sub>N</sub> = ${f4(t)}.</b></p>`;
+        }
+        steps.push({ t: `t = ${f4(t)} · ${evName(ev)}`, x: txt, v: snap() });
+        if (served === N) break;
+      }
+      const T = tEnd;
+      const s = perm.slice(0, N);
+      const W = s.reduce((a, b) => a + b, 0) / N, p = nN / N, rho = T > 0 ? 1 - (Ni[0] || 0) / T : 0;
+      const Qsum = Ti.reduce((a, x, i) => a + i * x, 0), Q = T > 0 ? Qsum / T : 0;
+      const qTerms = Ti.map((x, i) => (i > 0 && x > 0 ? `${i}·${f4(x)}` : null)).filter(Boolean).join(' + ') || '0';
+      const ymax = Math.max(1, ...trace.map((p2) => p2[1]));
+      steps.push({ t: 'Calcola le stime', x: `<p>W<sub>${N}</sub> = (${s.map((x) => f4(x)).join(' + ')}) / ${N} = <b>${f4(W, 3)}</b> (tempo medio di permanenza)</p><p>p̂<sub>${N}</sub><sup>d</sup> = n<sub>N</sub> / N = ${nN} / ${N} = <b>${f4(p, 3)}</b> (probabilità di restare più di d = ${f4(d)})</p><p>ρ̂<sub>${N}</sub> = 1 − N(0) / T<sub>N</sub> = 1 − ${f4(Ni[0] || 0)} / ${f4(T)} = <b>${f4(rho, 3)}</b> (utilizzo del server)</p><p>Q̂<sub>${N}</sub> = Σ i·T(i) / T<sub>N</sub> = (${qTerms}) / ${f4(T)} = <b>${f4(Q, 3)}</b> (lunghezza media della coda)</p><p class="small muted">Il grafico mostra quanti clienti ci sono nel sistema nel tempo: l'area sotto la curva divisa per T<sub>N</sub> è il numero medio di clienti nel sistema.</p>`, v: xyChart({ xmax: T || 1, ymax, yticks: Array.from({ length: ymax + 1 }, (_, i) => i), lines: [{ pts: trace, step: true }], xlab: 't', ylab: 'clienti nel sistema', aria: 'Numero di clienti nel sistema nel tempo' }) });
+      return { steps, exam: examBox([`W<sub>${N}</sub> = ${f4(W, 3)} · p̂ = ${f4(p, 3)} · ρ̂ = ${f4(rho, 3)} · Q̂ = ${f4(Q, 3)}`, `Fine simulazione T<sub>N</sub> = ${f4(T)}; N(0) = ${f4(Ni[0] || 0)}`, 'Mostra per ogni evento: tempo, stato, LEA, N(i), T(i).']) };
+    },
+  },
+  qa: [
+    { q: `Perché il tempo trascorso si aggiunge a N(i) prima di aggiornare lo stato?`, a: `<p>Perché nell'intervallo appena passato, dall'evento precedente a quello attuale, nel sistema c'erano ancora i clienti di prima. Lo stato cambia solo nell'istante dell'evento.</p>` },
+    { q: `Come si stima l'utilizzo del server?`, a: `<p>ρ̂<sub>N</sub> = Σ<sub>i≥1</sub> N(i) / T<sub>N</sub> = 1 − N(0) / T<sub>N</sub>: la frazione del tempo di simulazione in cui nel sistema c'è almeno un cliente (quindi il server lavora).</p>` },
+    { q: `Un solo run basta per conoscere W?`, a: `<p>No: W<sub>N</sub> è una variabile aleatoria (dipende dai tempi casuali). Un run dà una sola realizzazione dello stimatore. Servono più repliche e un intervallo di confidenza (schede T7 e T13).</p>` },
+  ],
+  traps: [`Il cliente che arriva dopo l'ultimo servito può essere ancora in coda alla fine: conta in T(i) ma non in W<sub>N</sub>.`, `ρ e Q si dividono per la durata T<sub>N</sub>, non per N.`, `T(i) conta i clienti in coda (esclude quello in servizio): con n clienti nel sistema la coda è n − 1.`],
+});
+
+// ---------------------------------------------------------------- T5 Variabili aleatorie
+TOPICS.push({
+  slug: 'va', num: 'T5', name: 'Probabilità e variabili aleatorie', sub: 'Le distribuzioni del corso con media e varianza · come leggere le tavole',
+  goal: `ricordare le distribuzioni principali con media e varianza e saper leggere le tavole della normale standard, della t di Student e del χ².`,
+  idea: `Una variabile aleatoria è <span class="hl">un numero che dipende dal caso</span>. La sua carta d'identità è la funzione di distribuzione F(x) = P(X ≤ x); per le continue c'è anche la densità f(x), di cui F è l'integrale.`,
+  analog: `Il lancio di un dado: X ∈ {1, …, 6}, ogni valore con probabilità 1/6. Media 3,5 anche se 3,5 non esce mai.`,
+  sections: [
+    { h: 'Le definizioni', html: ul([`<b>discreta</b>: valori finiti o numerabili, massa di probabilità p<sub>n</sub> = P(X = x<sub>n</sub>), Σ p<sub>n</sub> = 1;`, `<b>funzione di distribuzione</b> F<sub>X</sub>(x) = P(X ≤ x): va da 0 a 1, non decrescente, P(x<sub>1</sub> &lt; X ≤ x<sub>2</sub>) = F(x<sub>2</sub>) − F(x<sub>1</sub>);`, `<b>densità</b> f<sub>X</sub>(x) = dF/dx (continua);`, `<b>valore atteso</b> E[X] = Σ p<sub>n</sub>x<sub>n</sub> (oppure ∫ x f(x) dx);`, `<b>varianza</b> Var[X] = E[(X − E[X])²] = E[X²] − E²[X]; la radice è la deviazione standard σ;`, `<b>funzione generatrice</b> P(z) = E[z<sup>X</sup>] (trasformata Z): da lei si ricavano media e momenti.`]) },
+    { h: 'Tabella delle distribuzioni', html: tbl(['distribuzione', 'massa / densità', 'E[X]', 'Var[X]', 'quando si usa'], [
+      ['Uniforme discreta {k+1…k+M}', '1/M', 'k + (M+1)/2', '(M² − 1)/12', { h: 'valori equiprobabili', c: '' }],
+      ['Bernoulli', 'P(1) = p, P(0) = 1 − p', 'p', 'p(1 − p)', { h: 'una prova sì/no', c: '' }],
+      ['Binomiale (N, p)', 'C(N,n) pⁿ q<sup>N−n</sup>', 'Np', 'Npq', { h: 'n° di successi in N prove', c: '' }],
+      ['Geometrica (p)', 'p(1 − p)<sup>k</sup>', '(1 − p)/p', '(1 − p)/p²', { h: 'prove prima del successo', c: '' }],
+      ['Poisson (λ)', 'λⁿ e<sup>−λ</sup> / n!', 'λ', 'λ', { h: 'conteggio di arrivi; somma di Poisson = Poisson(λ + μ)', c: '' }],
+      ['Uniforme [a, b]', '1/(b − a)', '(a + b)/2', '(b − a)²/12', { h: 'numeri casuali U(0,1)', c: '' }],
+      ['Esponenziale (λ)', 'λe<sup>−λx</sup>, F = 1 − e<sup>−λx</sup>', '1/λ', '1/λ²', { h: 'tempi tra arrivi, durate', c: '' }],
+      ['Normale N(μ, σ²)', '(1/√(2πσ²)) e<sup>−(x−μ)²/2σ²</sup>', 'μ', 'σ²', { h: 'errori di misura, medie (TLC)', c: '' }],
+      ['χ² con N gdl', 'somma di N normali std al quadrato', 'N', '2N', { h: 'test χ², intervalli per la varianza', c: '' }],
+      ['t di Student con N gdl', 'N(0,1) / √(χ²<sub>N</sub>/N)', '0 (N &gt; 1)', 'N/(N − 2) (N &gt; 2)', { h: 'intervalli per la media con σ non nota', c: '' }],
+    ]) + '<p class="small">χ² e t, per N grande, tendono alla normale. Se gli arrivi in un intervallo sono di Poisson, i tempi tra un arrivo e l\'altro sono esponenziali.</p>' },
+    { h: 'Come si usa la tavola della normale', html: `<p>Standardizzi: Z = (X − μ)/σ è una normale standard N(0, 1), tabulata come Φ(z) = P(Z ≤ z).</p>${fx('P(a &lt; X ≤ b) = Φ((b − μ)/σ) − Φ((a − μ)/σ)      Φ(−z) = 1 − Φ(z)')}<p>Da ricordare: z<sub>0,95</sub> = 1,645 · z<sub>0,975</sub> = 1,96 · z<sub>0,995</sub> = 2,576. Per esempio P(−1,96 ≤ Z ≤ 1,96) = 0,95.</p>` },
+  ],
+  lab: {
+    title: 'Tavole al volo',
+    fields: [
+      { k: 'mode', l: 'Cosa vuoi leggere', type: 'select', opts: [['phi', 'Φ(z): probabilità sotto z'], ['z', 'z critico per una confidenza'], ['t', 't di Student critico'], ['chi', 'χ² critico']] },
+      { k: 'z', l: 'z', ph: '1,96', show: (v) => v.mode === 'phi' },
+      { k: 'lv', l: 'Confidenza 1 − α (in %)', ph: '95', show: (v) => v.mode === 'z' || v.mode === 't' },
+      { k: 'alpha', l: 'α = area a destra di x', ph: '0,05', show: (v) => v.mode === 'chi' },
+      { k: 'gdl', l: 'Gradi di libertà', ph: '10', show: (v) => v.mode === 't' || v.mode === 'chi' },
+    ],
+    help: 'All\'esame userai le tavole cartacee: qui puoi controllare il valore che hai letto.',
+    examples: [
+      { name: 'Φ(1,96)', note: '', vals: { mode: 'phi', z: '1,96', lv: '95', alpha: '0,05', gdl: '10' } },
+      { name: 't con 3 gdl al 95%', note: 'Serve per l\'intervallo di confidenza con 4 dati e varianza non nota.', vals: { mode: 't', z: '1', lv: '95', alpha: '0,05', gdl: '3' } },
+      { name: 'χ² con 11 gdl, α = 0,01', note: 'Il valore dell\'esercizio sugli incidenti: x = 24,72.', vals: { mode: 'chi', z: '1', lv: '95', alpha: '0,01', gdl: '11' } },
+    ],
+    solve(v) {
+      if (v.mode === 'phi') {
+        const z = num(v.z);
+        if (Number.isNaN(z)) throw uerr('Scrivi z.');
+        const p = normCdf(z), az = Math.abs(z);
+        return { steps: [{ t: 'Leggi Φ(z)', x: `<p>Φ(${f4(z, 2)}) = P(Z ≤ ${f4(z, 2)}) = <b>${f4(p)}</b></p><p>P(Z &gt; ${f4(z, 2)}) = 1 − Φ(${f4(z, 2)}) = ${f4(1 - p)}</p><p>Per simmetria Φ(${f4(-z, 2)}) = 1 − Φ(${f4(z, 2)}) = ${f4(1 - p)}</p><p>P(−${f4(az, 2)} ≤ Z ≤ ${f4(az, 2)}) = 2Φ(${f4(az, 2)}) − 1 = ${f4(2 * normCdf(az) - 1)}</p>`, v: xyChart({ xmin: -4, xmax: 4, ymax: 1, lines: [{ pts: Array.from({ length: 81 }, (_, i) => [-4 + i * 0.1, normCdf(-4 + i * 0.1)]) }], marks: [{ x: Math.max(-4, Math.min(4, z)), y0: 0, y1: p, txt: 'Φ = ' + f4(p, 3) }], xlab: 'z', ylab: 'Φ(z)', aria: 'Funzione di distribuzione normale standard' }) }], exam: examBox([`Φ(${f4(z, 2)}) = ${f4(p)}`]) };
+      }
+      if (v.mode === 'z' || v.mode === 't') {
+        const lv = num(v.lv);
+        if (!(lv > 0 && lv < 100)) throw uerr('La confidenza è una percentuale tra 0 e 100 (es. 95).');
+        const a = 1 - lv / 100;
+        if (v.mode === 'z') {
+          const z = normInv(1 - a / 2);
+          return { steps: [{ t: 'Trova z<sub>1−α/2</sub>', x: `<p>Confidenza ${f4(lv, 2)}% → α = ${f4(a)} → cerco z con Φ(z) = 1 − α/2 = ${f4(1 - a / 2)}.</p><p>z<sub>${f4(1 - a / 2)}</sub> = <b>${f4(z, 3)}</b></p><p class="small muted">Valori tipici: 90% → 1,645 · 95% → 1,96 · 99% → 2,576.</p>` }], exam: examBox([`z = ${f4(z, 3)}`]) };
+        }
+        const g = num(v.gdl);
+        if (!Number.isInteger(g) || g < 1) throw uerr('I gradi di libertà sono un intero ≥ 1.');
+        const tq = tInv(1 - a / 2, g);
+        const row = [0.9, 0.95, 0.99].map((c) => f4(tInv(1 - (1 - c) / 2, g), 3));
+        return { steps: [{ t: 'Trova t<sub>α/2, gdl</sub>', x: `<p>Confidenza ${f4(lv, 2)}% con ${g} gradi di libertà: cerco t con P(T ≤ t) = ${f4(1 - a / 2)} (due code).</p><p>t = <b>${f4(tq, 3)}</b> (la normale darebbe ${f4(normInv(1 - a / 2), 3)}: la t è più larga perché la varianza è stimata).</p>`, v: tbl(['gdl', '90%', '95%', '99%'], [[g, ...row]]) }], exam: examBox([`t(${g} gdl, ${f4(lv, 2)}%) = ${f4(tq, 3)}`]) };
+      }
+      const al = num(v.alpha), g = num(v.gdl);
+      if (!(al > 0 && al < 1)) throw uerr('α è una probabilità tra 0 e 1 (es. 0,05).');
+      if (!Number.isInteger(g) || g < 1) throw uerr('I gradi di libertà sono un intero ≥ 1.');
+      const x = chi2Inv(1 - al, g);
+      const row = [0.1, 0.05, 0.01].map((q) => f4(chi2Inv(1 - q, g), 2));
+      return { steps: [{ t: 'Trova x con P(χ² &gt; x) = α', x: `<p>χ² con ${g} gradi di libertà, α = ${f4(al)}: x = <b>${f4(x, 2)}</b>. La regione di accettazione del test è [0; ${f4(x, 2)}].</p>`, v: tbl(['gdl', 'α = 0,10', 'α = 0,05', 'α = 0,01'], [[g, ...row]]) }], exam: examBox([`χ²(${g} gdl, α = ${f4(al)}) = ${f4(x, 2)}`]) };
+    },
+  },
+  qa: [
+    { q: `Perché la Poisson si usa per contare gli arrivi?`, a: `<p>È il limite della binomiale con tante prove (N → ∞) e probabilità piccola (p → 0) con Np = λ costante; media e varianza coincidono (λ) e la somma di Poisson indipendenti è ancora Poisson. Descrive bene il numero di arrivi "regolari" in un intervallo.</p>` },
+    { q: `Cosa dice il teorema del limite centrale e perché ci interessa?`, a: `<p>La media di tante variabili indipendenti e identicamente distribuite è, per N grande, approssimativamente normale, qualunque sia la distribuzione di partenza: (X̄ − μ)/(σ/√N) ≈ N(0, 1). È la base degli intervalli di confidenza sulle uscite della simulazione.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T6 Stimatori
+TOPICS.push({
+  slug: 'stima', num: 'T6', name: 'Stimatori e massima verosimiglianza', sub: 'Inferenza statistica · stima puntuale · media e varianza campionaria',
+  goal: `stimare un parametro (media, varianza, λ) da un campione, dire se uno stimatore è corretto, consistente ed efficiente, e ricavare uno stimatore con il metodo della massima verosimiglianza.`,
+  idea: `Hai solo un campione ma vuoi dire qualcosa su tutta la popolazione (<b>inferenza</b>). Uno <b>stimatore</b> è una formula che usa i dati; il numero che esce è la <b>stima</b>. <span class="hl">Uno stimatore buono in media centra il valore vero e migliora con più dati.</span>`,
+  analog: `Assaggi un cucchiaio di minestra per sapere se è salata tutta la pentola.`,
+  sections: [
+    { h: 'Perché serve nella simulazione', html: `<p>Per simulare un sistema stocastico devi scegliere le distribuzioni degli input (tempi di arrivo, di servizio…). Se hai dati reali, le ricavi con l'inferenza statistica. Poi la statistica serve di nuovo per interpretare i risultati della simulazione.</p><p>Si assume che i dati X<sub>1</sub>, …, X<sub>n</sub> siano un <b>campione</b>: variabili indipendenti e identicamente distribuite (i.i.d.) come la popolazione. A volte la distribuzione è nota e mancano solo i parametri (<b>stima di parametri</b>); a volte non si sa nulla.</p>` },
+    { h: 'Le qualità di uno stimatore h', html: `${ul([`<b>corretto</b> (non distorto): E(h) = θ. Se E(h) ≠ θ è <b>distorto</b>; la distorsione è E(h) − θ;`, `<b>consistente</b>: la stima migliora al crescere del campione e per N → ∞ tende al valore vero;`, `<b>efficiente</b>: è corretto e ha la varianza più piccola tra tutti gli stimatori corretti.`])}<p>Errore di campionamento: θ̂ − θ. Errore quadratico medio: EQM(h) = E[(h − θ)²].</p>` },
+    { h: 'Media e varianza campionaria', html: `${fx('X̄ = (X<sub>1</sub> + … + X<sub>N</sub>) / N      E[X̄] = μ (corretta)      Var[X̄] = σ²/N (consistente)')}${fx('S² = Σ(X<sub>i</sub> − X̄)² / N   è DISTORTA: E[S²] = (N − 1)/N · σ²')}${fx('Ŝ² = N/(N − 1) · S² = Σ(X<sub>i</sub> − X̄)² / (N − 1)   è corretta')}<p>Perché N − 1? Gli scarti sono calcolati da X̄, che è già "adattata" ai dati: gli scarti risultano un po' più piccoli del vero e dividere per N − 1 compensa.</p>` },
+    { h: 'Metodo della massima verosimiglianza', html: `<p>Se i dati vengono da una densità f(x; θ), la <b>verosimiglianza</b> misura quanto è probabile aver osservato proprio quei dati con quel θ:</p>${fx('L(θ) = f(x<sub>1</sub>; θ) · f(x<sub>2</sub>; θ) · … · f(x<sub>N</sub>; θ)')}<p>Si sceglie il θ che <b>massimizza</b> L. Conviene il logaritmo (il prodotto diventa somma e il massimo non cambia): deriva ln L, poni la derivata = 0, controlla che sia un massimo.</p><p><b>Esempio dalle slide (esponenziale)</b>: L(λ) = Π λe<sup>−λX<sub>i</sub></sup> = λ<sup>n</sup> e<sup>−λnX̄</sup>. ln L = n ln λ − λnX̄; la derivata n/λ − nX̄ = 0 dà <b>λ̂ = 1/X̄</b> (massimo: la derivata seconda −n/λ² è negativa). Non sorprende: la media dell'esponenziale è 1/λ.</p>${tbl(['distribuzione', 'stimatore di massima verosimiglianza'], [['Esponenziale (λ)', 'λ̂ = 1/X̄'], ['Normale (μ, σ²)', 'μ̂ = X̄,  σ̂² = Σ(X<sub>i</sub> − X̄)²/N'], ['Poisson (λ)', 'λ̂ = X̄'], ['Uniforme [a, b]', 'â = min X<sub>i</sub>,  b̂ = max X<sub>i</sub>']])}` },
+  ],
+  recipe: [`Scrivi la densità f(x; θ) della distribuzione.`, `Scrivi L(θ) = Π f(x<sub>i</sub>; θ) e semplifica.`, `Passa al logaritmo: ln L(θ) = Σ ln f(x<sub>i</sub>; θ).`, `Deriva rispetto a θ e uguaglia a zero; risolvi in θ.`, `Controlla che sia un massimo (derivata seconda negativa).`, `Sostituisci i dati per avere il numero.`],
+  lab: {
+    fields: [{ k: 'x', l: 'Campione x<sub>1</sub>, …, x<sub>N</sub>', type: 'area', rows: 2, full: true, ph: '2,1 0,8 3,5 …' }],
+    help: 'Separa i numeri con spazi o ";" (virgola decimale ammessa).',
+    examples: [
+      { name: 'Tempi tra due guasti', note: 'Ore tra un guasto e il successivo di una macchina: se sono esponenziali, λ̂ = 1/X̄ è il tasso di guasto.', vals: { x: '2,1 0,8 3,5 1,2 4 0,6 2,4 1,9' } },
+      { name: 'Campione dell\'esercizio K-S', note: 'Gli stessi dati della scheda T9: μ̂ = 30,34 e σ̂² = 3,142.', vals: { x: '30,1 30,5 28,7 31,6 32,5 29 27,4 29,1 33,5 31' } },
+    ],
+    solve(v) {
+      const x = numList(v.x, 'Campione');
+      const n = x.length;
+      if (n < 2) throw uerr('Servono almeno 2 dati.');
+      const m = mean(x), Q = ssq(x, m), S2 = Q / n, S2c = Q / (n - 1);
+      const steps = [
+        { t: 'Media campionaria', x: `<p>X̄ = (${x.map((a) => f4(a)).join(' + ')}) / ${n} = ${f4(m * n)} / ${n} = <b>${f4(m)}</b></p>` },
+        { t: 'Scarti dalla media', x: '<p>Per la varianza servono gli scarti x<sub>i</sub> − X̄ e i loro quadrati.</p>', v: tbl(['i', 'x<sub>i</sub>', 'x<sub>i</sub> − X̄', '(x<sub>i</sub> − X̄)²'], x.map((a, i) => [i + 1, f4(a), f4(a - m), f4((a - m) ** 2)]).concat([[{ h: '<b>Σ</b>' }, f4(m * n), '0', { h: `<b>${f4(Q)}</b>` }]])) },
+        { t: 'Varianza: quella corretta divide per N − 1', x: `<p>S² = ${f4(Q)} / ${n} = ${f4(S2)} (distorta, è anche la σ̂² di massima verosimiglianza)</p><p>Ŝ² = ${f4(Q)} / ${n - 1} = <b>${f4(S2c)}</b> (corretta) → Ŝ = ${f4(Math.sqrt(S2c))}</p>` },
+      ];
+      const rows = [['Normale', `μ̂ = ${f4(m)},  σ̂² = ${f4(S2)}`]];
+      if (x.every((a) => a > 0)) rows.unshift(['Esponenziale', `λ̂ = 1/X̄ = 1/${f4(m)} = ${f4(1 / m)}`]);
+      if (x.every((a) => a >= 0 && Number.isInteger(a))) rows.push(['Poisson', `λ̂ = X̄ = ${f4(m)}`]);
+      rows.push(['Uniforme [a, b]', `â = ${f4(Math.min(...x))},  b̂ = ${f4(Math.max(...x))}`]);
+      steps.push({ t: 'Stime di massima verosimiglianza', x: '<p>Se ipotizzi una di queste distribuzioni, ecco i suoi parametri stimati:</p>', v: tbl(['distribuzione', 'stima'], rows) });
+      return { steps, exam: examBox([`N = ${n} · X̄ = ${f4(m)}`, `S² = ${f4(S2)} · Ŝ² = ${f4(S2c)}`, x.every((a) => a > 0) ? `esponenziale: λ̂ = ${f4(1 / m)}` : 'dati non tutti positivi: niente esponenziale']) };
+    },
+  },
+  qa: [
+    { q: `Dimostra che la media campionaria è uno stimatore corretto e consistente.`, a: `<p>E[X̄] = (1/N) Σ E[X<sub>n</sub>] = (1/N)·Nμ = μ: corretta. Var[X̄] = (1/N²) Σ Var[X<sub>n</sub>] = σ²/N (dati indipendenti), che tende a 0 per N → ∞: consistente.</p>` },
+    { q: `Perché la varianza campionaria con 1/N non va bene?`, a: `<p>Perché E[S²] = (N − 1)/N · σ² ≠ σ²: è distorta (sottostima). Lo stimatore corretto è Ŝ² = N/(N − 1) · S², cioè la somma dei quadrati degli scarti divisa per N − 1.</p>` },
+    { q: `Ricava con la massima verosimiglianza il parametro λ dell'esponenziale.`, a: `<p>L(λ) = λ<sup>n</sup> e<sup>−λΣX<sub>i</sub></sup>; ln L = n ln λ − λΣX<sub>i</sub>; d/dλ: n/λ − ΣX<sub>i</sub> = 0 → λ̂ = n/ΣX<sub>i</sub> = 1/X̄. La derivata seconda −n/λ² &lt; 0 conferma il massimo.</p>` },
+    { q: `Differenza tra stima puntuale e stima per intervalli?`, a: `<p>Puntuale: un solo valore θ̂, la migliore approssimazione. Per intervalli: due valori [θ<sub>1</sub>, θ<sub>2</sub>] tali che, ripetendo il campionamento, θ cade nell'intervallo in una percentuale fissata dei casi (la confidenza). Vedi T7.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T7 Intervalli di confidenza
+TOPICS.push({
+  slug: 'ic', num: 'T7', name: 'Intervalli di confidenza', sub: 'Stima per intervalli di una media · varianza nota (z) o non nota (t)',
+  goal: `costruire l'intervallo che contiene la media vera con una confidenza fissata (es. 95%), sia con varianza nota (normale) sia con varianza non nota (t di Student).`,
+  idea: `Una stima puntuale non è mai esatta. Allora dai una <span class="hl">forchetta</span>: "la media vera sta tra a e b, e lo dico con il 95% di fiducia". Più vuoi essere sicuro, più la forchetta si allarga; più dati hai, più si stringe.`,
+  analog: `Come le previsioni del tempo: "domani tra 18 e 22 gradi" è più onesto di "domani 20 gradi".`,
+  sections: [
+    { h: 'L\'idea', html: `<p>Si costruisce una variabile g che dipende dal campione e dal parametro θ, con distribuzione <b>nota e indipendente da θ</b> (normale, t, χ²). Fissata la confidenza 1 − α, dalla tavola trovi g<sub>1</sub>, g<sub>2</sub> con P(g<sub>1</sub> ≤ g ≤ g<sub>2</sub>) = 1 − α e la "giri" in P(h<sub>1</sub> ≤ θ ≤ h<sub>2</sub>) = 1 − α. [h<sub>1</sub>, h<sub>2</sub>] è l'<b>intervallo di confidenza</b> con livello 1 − α.</p><p>Significato: ripetendo il campionamento, il 100(1 − α)% degli intervalli costruiti così contiene il valore vero.</p>` },
+    { h: 'Varianza nota: normale', html: `${fx('Z = (X̄ − μ) / (σ/√N) ~ N(0, 1)      →      μ ∈ [ X̄ − z<sub>1−α/2</sub>·σ/√N ;  X̄ + z<sub>1−α/2</sub>·σ/√N ]')}<p>È esatto se i dati sono normali e vale comunque per N abbastanza grande (teorema del limite centrale). Al 95%: z = 1,96.</p><p><b>Esempio dalle slide</b>: normale con σ² = 9, campione (1,2; 3,4; 0,6; 5,6), 95%. X̄ = 2,7; semiampiezza 1,96·3/√4 = 2,94 → μ ∈ [−0,24; 5,64].</p>` },
+    { h: 'Varianza non nota: t di Student', html: `<p>Se N è grande puoi sostituire σ con la deviazione campionaria e usare ancora la normale (approssimato). Se N è piccolo e i dati sono normali usi la t con N − 1 gradi di libertà:</p>${fx('T = √(N−1)·(X̄ − μ)/S ~ t<sub>N−1</sub>      →      μ ∈ [ X̄ ∓ t<sub>α/2, N−1</sub>·S/√(N−1) ]  =  [ X̄ ∓ t·Ŝ/√N ]')}<p class="small">S = deviazione con 1/N, Ŝ = con 1/(N − 1): le due scritture danno lo stesso numero. L'intervallo con la t è più largo (più "prudente") perché anche la varianza è stimata.</p><p><b>Per la varianza</b> si usa il χ²: N·S²/σ² ~ χ²<sub>N−1</sub>, quindi P(x<sub>1</sub> ≤ NS²/σ² ≤ x<sub>2</sub>) = 1 − α dà σ² ∈ [NS²/x<sub>2</sub>; NS²/x<sub>1</sub>].</p>` },
+  ],
+  recipe: [`Calcola la media campionaria X̄.`, `Varianza nota? Usa z<sub>1−α/2</sub> (95% → 1,96). Non nota? Calcola Ŝ e prendi t<sub>α/2</sub> con N − 1 gradi di libertà.`, `Semiampiezza = z·σ/√N oppure t·Ŝ/√N.`, `Intervallo = X̄ ± semiampiezza. Scrivi anche la confidenza.`],
+  lab: {
+    fields: [
+      { k: 'x', l: 'Campione', type: 'area', rows: 2, full: true, ph: '1,2 3,4 0,6 5,6' },
+      { k: 's2', l: 'Varianza σ² se nota (lascia vuoto se non nota)', ph: '9' },
+      { k: 'lv', l: 'Confidenza 1 − α (%)', ph: '95' },
+    ],
+    help: 'Separa i numeri con spazi o ";" (virgola decimale ammessa).',
+    examples: [
+      { name: 'Slide: varianza nota', note: 'σ² = 9, quattro osservazioni, confidenza 95%.', vals: { x: '1,2 3,4 0,6 5,6', s2: '9', lv: '95' } },
+      { name: 'Varianza non nota', note: 'Tempo medio di attraversamento (minuti) misurato in 8 repliche di simulazione.', vals: { x: '4,2 3,9 5,1 4,8 4,4 5 4,1 4,6', s2: '', lv: '95' } },
+    ],
+    solve(v) {
+      const x = numList(v.x, 'Campione');
+      const n = x.length;
+      if (n < 2) throw uerr('Servono almeno 2 dati.');
+      const lv = num(v.lv);
+      if (!(lv > 0 && lv < 100)) throw uerr('La confidenza è una percentuale tra 0 e 100 (es. 95).');
+      const a = 1 - lv / 100, m = mean(x);
+      const s2txt = String(v.s2 ?? '').trim();
+      const steps = [{ t: 'Media campionaria', x: `<p>X̄ = (${x.map((q) => f4(q)).join(' + ')}) / ${n} = <b>${f4(m)}</b></p>` }];
+      let lo, hi, hw, how;
+      if (s2txt) {
+        const s2 = num(s2txt);
+        if (!(s2 > 0)) throw uerr('La varianza σ² deve essere un numero positivo.');
+        const z = normInv(1 - a / 2), sd = Math.sqrt(s2);
+        hw = z * sd / Math.sqrt(n);
+        how = `z = ${f4(z, 3)}`;
+        steps.push({ t: 'Varianza nota: uso la normale', x: `<p>σ² = ${f4(s2)} è nota, quindi Z = (X̄ − μ)/(σ/√N) è normale standard.</p><p>Confidenza ${f4(lv, 2)}% → α = ${f4(a)} → z<sub>1−α/2</sub> = z<sub>${f4(1 - a / 2)}</sub> = <b>${f4(z, 3)}</b>.</p>` });
+        steps.push({ t: 'Semiampiezza', x: `<p>z · σ/√N = ${f4(z, 3)} · ${f4(sd)}/√${n} = ${f4(z, 3)} · ${f4(sd / Math.sqrt(n))} = <b>${f4(hw)}</b></p>` });
+      } else {
+        const Q = ssq(x, m), Sc = Math.sqrt(Q / (n - 1)), Sn = Math.sqrt(Q / n);
+        const tq = tInv(1 - a / 2, n - 1);
+        hw = tq * Sc / Math.sqrt(n);
+        how = `t (${n - 1} gdl) = ${f4(tq, 3)}`;
+        steps.push({ t: 'Varianza non nota: la stimo', x: `<p>Σ(x<sub>i</sub> − X̄)² = ${f4(Q)} → Ŝ² = ${f4(Q)}/${n - 1} = ${f4(Q / (n - 1))}, Ŝ = <b>${f4(Sc)}</b> (con 1/N: S = ${f4(Sn)}).</p>` });
+        steps.push({ t: 'Uso la t di Student', x: `<p>Con la varianza stimata uso la t con N − 1 = ${n - 1} gradi di libertà: t<sub>α/2, ${n - 1}</sub> = <b>${f4(tq, 3)}</b> (la normale darebbe ${f4(normInv(1 - a / 2), 3)}).</p>${n >= 30 ? '<p class="small muted">Con N ≥ 30 la t è quasi uguale alla normale: anche z andrebbe bene.</p>' : ''}` });
+        steps.push({ t: 'Semiampiezza', x: `<p>t · Ŝ/√N = ${f4(tq, 3)} · ${f4(Sc)}/√${n} = <b>${f4(hw)}</b></p><p class="small muted">Stesso numero con la formula delle slide: t · S/√(N − 1) = ${f4(tq, 3)} · ${f4(Sn)}/√${n - 1} = ${f4(tq * Sn / Math.sqrt(n - 1))}.</p>` });
+      }
+      lo = m - hw; hi = m + hw;
+      steps.push({ t: 'Intervallo', x: `<p>μ ∈ [${f4(m)} − ${f4(hw)} ; ${f4(m)} + ${f4(hw)}] = <b>[${f4(lo)} ; ${f4(hi)}]</b> con confidenza ${f4(lv, 2)}%.</p><p>Stima puntuale: μ̂ = ${f4(m)}. Stima per intervalli: μ sta tra ${f4(lo)} e ${f4(hi)}, con un'incertezza del ${f4(100 - lv, 2)}%.</p>` });
+      return { steps, exam: examBox([`X̄ = ${f4(m)} · ${how}`, `semiampiezza = ${f4(hw)}`, `μ ∈ [${f4(lo)} ; ${f4(hi)}] al ${f4(lv, 2)}%`]) };
+    },
+  },
+  qa: [
+    { q: `Cosa vuol dire "intervallo di confidenza al 95%"?`, a: `<p>Che il procedimento, ripetuto su tanti campioni diversi, produce intervalli che nel 95% dei casi contengono il valore vero del parametro. L'evento "θ è dentro" ha carattere di sistematicità, quello complementare (5%) di accidentalità.</p>` },
+    { q: `Quando si usa la normale, quando la t, quando il χ²?`, a: `<p>Normale: per la media, quando la varianza è nota (o N è grande). t di Student con N − 1 gdl: per la media quando la varianza non è nota (dipende solo dal campione e dal parametro da stimare). χ²: per l'intervallo della varianza.</p>` },
+    { q: `Come cambia l'intervallo se aumento N o la confidenza?`, a: `<p>Più dati: la semiampiezza scende come 1/√N (intervallo più stretto). Più confidenza: z o t crescono (intervallo più largo).</p>` },
+  ],
+  traps: [`z<sub>1−α/2</sub>, non z<sub>1−α</sub>: l'intervallo ha due code.`, `Con la t i gradi di libertà sono N − 1.`, `Se nel testo è data σ² (varianza), nella formula ci va σ = √σ².`],
+});
+
+// ---------------------------------------------------------------- T8 Test delle ipotesi e chi-quadro
+TOPICS.push({
+  slug: 'chi2', num: 'T8', name: 'Test delle ipotesi e test del χ²', sub: 'H₀ e H₁, errori di I e II specie · test di adattamento del chi-quadro',
+  goal: `impostare un test delle ipotesi (ipotesi nulla e alternativa, errori di I e II specie, livello di significatività) e fare il test del χ² per verificare se dei dati seguono una distribuzione, per esempio se sono uniformi.`,
+  idea: `Fai un'ipotesi (H<sub>0</sub>: "i dati seguono questa distribuzione") e guardi se i dati la <span class="hl">smentiscono in modo netto</span>. Confronti quanti valori osservi in ogni classe con quanti te ne aspetteresti se H<sub>0</sub> fosse vera: se la differenza è troppo grande per essere solo caso, rifiuti H<sub>0</sub>.`,
+  analog: `Un dado lanciato 600 volte dovrebbe dare circa 100 volte ogni faccia. Se il 6 esce 180 volte, il dado è sospetto.`,
+  sections: [
+    { h: 'Le parole del test', html: `${ul([`<b>H<sub>0</sub></b> (ipotesi nulla): quella da verificare. <b>H<sub>1</sub></b> (alternativa): il suo complemento.`, `<b>Errore di I specie</b>: rifiutare H<sub>0</sub> quando è vera. Si fissa la sua probabilità massima α = <b>livello di significatività</b>.`, `<b>Errore di II specie</b>: accettare H<sub>0</sub> quando è falsa; la sua probabilità è β.`, `Non rifiutare H<sub>0</sub> non vuol dire che è vera: vuol dire che è <b>compatibile</b> con i dati. Per rifiutarla servono dati davvero poco probabili sotto H<sub>0</sub>.`, `Abbassare α allarga la regione di accettazione e fa crescere β.`])}<p><b>Esempio sulla media</b> (σ nota): H<sub>0</sub>: μ = μ<sub>0</sub>. Accetto se X̄ cade in [μ<sub>0</sub> − z·σ/√N ; μ<sub>0</sub> + z·σ/√N], che ha probabilità 1 − α sotto H<sub>0</sub>; altrimenti rifiuto con incertezza α.</p>` },
+    { h: 'Il test del χ²', html: `<p>H<sub>0</sub>: X<sub>1</sub>, …, X<sub>N</sub> sono i.i.d. con distribuzione F. Dividi i valori possibili in s classi; da F calcoli p<sub>i</sub> = probabilità della classe i; conti R<sub>i</sub> = dati osservati nella classe i (R<sub>1</sub> + … + R<sub>s</sub> = N).</p>${fx('V = Σ<sub>i=1..s</sub> (R<sub>i</sub> − N·p<sub>i</sub>)² / (N·p<sub>i</sub>)')}<p>Se H<sub>0</sub> è vera e ogni N·p<sub>i</sub> è grande, V è circa un χ² con <b>s − 1</b> gradi di libertà (togli un grado per ogni parametro stimato dai dati). Dalla tavola prendi x con P(χ² &gt; x) = α: se <b>V ≤ x accetti</b>, altrimenti rifiuti. L'errore di I specie vale α; quello di II specie è difficile da calcolare.</p><p><b>Esempio dalle slide (incidenti per mese)</b>: R = 19, 16, 20, 22, 33, 30, 34, 35, 22, 18, 30, 21; H<sub>0</sub>: il mese non conta, p<sub>i</sub> = 1/12. N = 300, Np<sub>i</sub> = 25, V = 520/25 = 20,8. Con 11 gdl e α = 0,01, x = 24,72: V &lt; x, ipotesi accettata.</p>` },
+  ],
+  recipe: [`Scrivi H<sub>0</sub> (la distribuzione ipotizzata) e α.`, `Dividi in s classi, calcola p<sub>i</sub> e le frequenze attese N·p<sub>i</sub> (controlla che non siano troppo piccole, almeno 5).`, `Calcola V = Σ (R<sub>i</sub> − Np<sub>i</sub>)²/(Np<sub>i</sub>).`, `Gradi di libertà = s − 1 − (parametri stimati). Leggi x sulla tavola del χ².`, `V ≤ x → accetti H<sub>0</sub> (non hai motivo di rifiutarla); V &gt; x → la rifiuti.`],
+  lab: {
+    fields: [
+      { k: 'R', l: 'Frequenze osservate R<sub>i</sub> (una per classe)', type: 'area', rows: 2, full: true, ph: '19 16 20 22 …' },
+      { k: 'p', l: 'Probabilità p<sub>i</sub> (vuoto = tutte uguali)', type: 'area', rows: 1, full: true, ph: 'es. 0,1 0,2 0,3 0,4' },
+      { k: 'k', l: 'Parametri stimati dai dati', ph: '0' },
+      { k: 'alpha', l: 'α (livello di significatività)', ph: '0,05' },
+    ],
+    help: 'Se le p<sub>i</sub> non sommano a 1 le normalizzo (puoi anche scrivere dei pesi).',
+    examples: [
+      { name: 'Incidenti per mese (slide)', note: 'H<sub>0</sub>: la probabilità di incidente non dipende dal mese (p<sub>i</sub> = 1/12), α = 0,01.', vals: { R: '19 16 20 22 33 30 34 35 22 18 30 21', p: '', k: '0', alpha: '0,01' } },
+      { name: 'Uniformità di un generatore (slide)', note: '100 numeri del generatore 7<sup>5</sup> mod (2<sup>31</sup> − 1), 20 classi di ampiezza 0,05, α = 0,01.', vals: { R: '5 3 4 8 1 8 9 4 2 6 6 4 5 7 5 5 4 7 5 2', p: '', k: '0', alpha: '0,01' } },
+      { name: 'Dado truccato?', note: '600 lanci di un dado, α = 0,05.', vals: { R: '92 98 105 87 110 108', p: '', k: '0', alpha: '0,05' } },
+    ],
+    solve(v) {
+      const R = numList(v.R, 'Frequenze osservate');
+      const s = R.length;
+      if (s < 2) throw uerr('Servono almeno 2 classi.');
+      if (R.some((r) => r < 0)) throw uerr('Le frequenze non possono essere negative.');
+      let p = numList(v.p, 'Probabilità');
+      let normd = false;
+      if (!p.length) p = R.map(() => 1 / s);
+      if (p.length !== s) throw uerr(`Hai ${s} classi ma ${p.length} probabilità.`);
+      if (p.some((q) => q <= 0)) throw uerr('Le probabilità devono essere positive.');
+      const sp = p.reduce((a, b) => a + b, 0);
+      if (Math.abs(sp - 1) > 1e-6) { p = p.map((q) => q / sp); normd = true; }
+      const k = String(v.k ?? '').trim() === '' ? 0 : num(v.k);
+      if (!Number.isInteger(k) || k < 0) throw uerr('I parametri stimati sono un intero ≥ 0.');
+      const al = num(v.alpha);
+      if (!(al > 0 && al < 1)) throw uerr('α è una probabilità tra 0 e 1 (es. 0,05).');
+      const N = R.reduce((a, b) => a + b, 0);
+      if (!(N > 0)) throw uerr('La somma delle frequenze deve essere positiva.');
+      const E = p.map((q) => N * q), c = R.map((r, i) => (r - E[i]) ** 2 / E[i]);
+      const V = c.reduce((a, b) => a + b, 0), df = s - 1 - k;
+      if (df < 1) throw uerr('Gradi di libertà s − 1 − k minori di 1: servono più classi.');
+      const x = chi2Inv(1 - al, df), ok = V <= x;
+      const small = E.filter((e) => e < 5).length;
+      const steps = [
+        { t: 'Ipotesi', x: `<p>H<sub>0</sub>: i dati seguono la distribuzione con ${normd ? 'le probabilità indicate (normalizzate)' : p.every((q) => Math.abs(q - 1 / s) < 1e-9) ? `probabilità uguali p<sub>i</sub> = 1/${s}` : 'le probabilità indicate'}. H<sub>1</sub>: non la seguono. Livello di significatività α = ${f4(al)}.</p>` },
+        { t: 'Frequenze attese N·p<sub>i</sub>', x: `<p>N = ΣR<sub>i</sub> = ${f4(N)}. Se H<sub>0</sub> è vera, nella classe i mi aspetto N·p<sub>i</sub> valori.</p>${small ? `<p class="err">${small} classi hanno N·p<sub>i</sub> &lt; 5: l'approssimazione con il χ² è poco affidabile (si accorpano le classi).</p>` : ''}`, v: tbl(['classe', 'R<sub>i</sub>', 'p<sub>i</sub>', 'N·p<sub>i</sub>'], R.map((r, i) => [i + 1, f4(r), f4(p[i]), f4(E[i])])) },
+        { t: 'Statistica V', x: `<p>V = Σ (R<sub>i</sub> − Np<sub>i</sub>)² / (Np<sub>i</sub>) = <b>${f4(V)}</b></p>`, v: tbl(['classe', 'R<sub>i</sub> − Np<sub>i</sub>', '(R<sub>i</sub> − Np<sub>i</sub>)²/Np<sub>i</sub>'], R.map((r, i) => [i + 1, f4(r - E[i]), f4(c[i])]).concat([[{ h: '<b>Σ</b>' }, '', { h: `<b>${f4(V)}</b>` }]])) },
+        { t: 'Valore critico', x: `<p>Gradi di libertà = s − 1${k ? ` − ${k}` : ''} = ${df}. Dalla tavola del χ²: P(χ² &gt; x) = ${f4(al)} → x = <b>${f4(x, 2)}</b>. Regione di accettazione: [0 ; ${f4(x, 2)}].</p>` },
+        { t: 'Decisione', x: ok ? `<p>V = ${f4(V)} ≤ x = ${f4(x, 2)}: <b>accetto H<sub>0</sub></b>. I dati sono compatibili con la distribuzione ipotizzata (fiducia ${f4(100 * (1 - al), 2)}%).</p>` : `<p>V = ${f4(V)} &gt; x = ${f4(x, 2)}: <b>rifiuto H<sub>0</sub></b>, con probabilità di sbagliare (errore di I specie) pari ad α = ${f4(al)}.</p>` },
+      ];
+      return { steps, exam: examBox([`N = ${f4(N)} · s = ${s} · gdl = ${df}`, `V = ${f4(V)} · x(α = ${f4(al)}) = ${f4(x, 2)}`, ok ? 'V ≤ x → H<sub>0</sub> accettata' : 'V &gt; x → H<sub>0</sub> rifiutata']) };
+    },
+  },
+  qa: [
+    { q: `Cos'è l'errore di I specie e cosa c'entra α?`, a: `<p>È rifiutare H<sub>0</sub> quando in realtà è vera. Il test si costruisce in modo che questa probabilità sia al massimo α, il livello di significatività.</p>` },
+    { q: `Descrivi il test del χ².`, a: `<p>Si divide il dominio in s classi, si calcolano le probabilità p<sub>i</sub> secondo la distribuzione ipotizzata e si confrontano le frequenze osservate R<sub>i</sub> con quelle attese Np<sub>i</sub> tramite V = Σ(R<sub>i</sub> − Np<sub>i</sub>)²/(Np<sub>i</sub>). Se H<sub>0</sub> è vera e Np<sub>i</sub> ≫ 1, V ~ χ² con s − 1 gdl. Si accetta se V ≤ x, con P(χ² &gt; x) = α.</p>` },
+    { q: `Perché servono N·p<sub>i</sub> grandi?`, a: `<p>Perché l'approssimazione di V con il χ² vale solo se in ogni classe cadono molti valori: serve un campione grande e classi non troppo piccole.</p>` },
+  ],
+  traps: [`Gradi di libertà s − 1, non s (e meno 1 per ogni parametro stimato).`, `Si confrontano frequenze assolute (conteggi), non percentuali.`, `"Accetto H<sub>0</sub>" significa "non ho motivo di rifiutarla".`],
+});
+</script>
+<script>
+// ===================== TEORIA DEL CORSO (dalle slide): T9 – T15 + pagina esame =====================
+// ---------------------------------------------------------------- T9 Kolmogorov-Smirnov
+TOPICS.push({
+  slug: 'ks', num: 'T9', name: 'Test di Kolmogorov-Smirnov', sub: 'Confronto tra distribuzione osservata e ipotizzata',
+  goal: `verificare se un campione segue una distribuzione confrontando la funzione di distribuzione osservata con quella ipotizzata.`,
+  idea: `Metti in fila i dati e disegni la loro "scala" F<sub>0</sub> (sale di 1/N a ogni dato). Sopra disegni la curva teorica F<sub>X</sub>. <span class="hl">La distanza massima tra le due, D, è la statistica del test</span>: se è più piccola del valore della tavola, accetti.`,
+  analog: `Come sovrapporre due lucidi: se le curve quasi coincidono ovunque, la distribuzione è quella giusta.`,
+  sections: [
+    { h: 'Il procedimento', html: `${ol(['ordina il campione dal più piccolo al più grande: x<sub>(1)</sub> ≤ … ≤ x<sub>(N)</sub>;', 'costruisci la distribuzione osservata F<sub>0</sub>(x<sub>(i)</sub>) = i/N;', 'calcola la distribuzione ipotizzata F<sub>X</sub>(x<sub>(i)</sub>) negli stessi punti (per la normale con la tavola di Φ: F<sub>X</sub>(x) = Φ((x − μ)/σ));', 'D = max<sub>i</sub> |F<sub>0</sub>(x<sub>(i)</sub>) − F<sub>X</sub>(x<sub>(i)</sub>)|;', 'dalla tavola K-S, con N e α, leggi d: accetti se D ≤ d.'])}` },
+    { h: 'K-S o χ²?', html: ul(['<b>vantaggi</b>: semplice, e l\'esito non dipende da come scegli le classi (lavora sui singoli dati, va bene anche con pochi dati);', '<b>limiti</b>: serve conoscere completamente la distribuzione ipotizzata; le tavole K-S sono calcolate per distribuzioni completamente note. Solo in alcuni casi (per esempio la gaussiana) si usa anche con i parametri stimati dai dati.']) + `<p><b>Esempio dalle slide</b>: X = (30,1; 30,5; 28,7; 31,6; 32,5; 29; 27,4; 29,1; 33,5; 31), ipotesi gaussiana con μ̂ = 30,34 e σ̂² = 3,142 (stime di massima verosimiglianza). La distanza massima è D = 0,1579 (in x = 29,1). Con α = 0,05 e N = 10 la tavola dà d = 0,41: D &lt; d, campione gaussiano accettato.</p>` },
+  ],
+  recipe: [`Ordina i dati e scrivi F<sub>0</sub> = i/N.`, `Se i parametri non sono dati, stimali (normale: μ̂ = X̄, σ̂² = Σ(x − X̄)²/N).`, `Per ogni dato calcola F<sub>X</sub>(x<sub>(i)</sub>) (normale: z = (x − μ)/σ, poi Φ(z) dalla tavola).`, `Colonna |F<sub>0</sub> − F<sub>X</sub>|: il massimo è D.`, `Confronta con d della tavola K-S (N, α): D ≤ d → accetti.`],
+  lab: {
+    fields: [
+      { k: 'x', l: 'Campione', type: 'area', rows: 2, full: true, ph: '30,1 30,5 28,7 …' },
+      { k: 'dist', l: 'Distribuzione ipotizzata', type: 'select', opts: [['normml', 'Normale, μ e σ² stimati dai dati'], ['norm', 'Normale con μ e σ² dati'], ['exp', 'Esponenziale (λ dato o stimato)'], ['unif', 'Uniforme [a, b]']] },
+      { k: 'mu', l: 'μ', ph: '30', show: (v) => v.dist === 'norm' },
+      { k: 's2', l: 'σ² (varianza)', ph: '3', show: (v) => v.dist === 'norm' },
+      { k: 'lam', l: 'λ (vuoto = 1/X̄)', ph: '0,5', show: (v) => v.dist === 'exp' },
+      { k: 'a', l: 'a', ph: '0', show: (v) => v.dist === 'unif' },
+      { k: 'b', l: 'b', ph: '1', show: (v) => v.dist === 'unif' },
+      { k: 'alpha', l: 'α', type: 'select', opts: [['0.2', '0,20'], ['0.1', '0,10'], ['0.05', '0,05'], ['0.02', '0,02'], ['0.01', '0,01']] },
+    ],
+    help: 'Come nelle slide, D si calcola nei punti osservati con F<sub>0</sub> = i/N.',
+    examples: [
+      { name: 'Esempio delle slide', note: 'Ipotesi gaussiana con parametri stimati, α = 0,05: D = 0,1579, d = 0,41.', vals: { x: '30,1 30,5 28,7 31,6 32,5 29 27,4 29,1 33,5 31', dist: 'normml', mu: '', s2: '', lam: '', a: '0', b: '1', alpha: '0.05' } },
+      { name: 'Numeri casuali uniformi?', note: 'Dieci numeri di un generatore: sono U(0, 1)?', vals: { x: '0,12 0,85 0,47 0,33 0,91 0,06 0,58 0,74 0,29 0,66', dist: 'unif', mu: '', s2: '', lam: '', a: '0', b: '1', alpha: '0.05' } },
+      { name: 'Tempi tra arrivi esponenziali?', note: 'Minuti tra un arrivo e il successivo; λ stimato come 1/X̄.', vals: { x: '0,4 2,1 0,9 3,6 1,2 0,2 1,7 5,1 0,7 1,4 2,8 0,5', dist: 'exp', mu: '', s2: '', lam: '', a: '0', b: '1', alpha: '0.05' } },
+    ],
+    solve(v) {
+      const x = numList(v.x, 'Campione');
+      const n = x.length;
+      if (n < 3) throw uerr('Servono almeno 3 dati.');
+      const xs = [...x].sort((p, q) => p - q);
+      const alpha = num(v.alpha);
+      let F, desc, est;
+      if (v.dist === 'normml' || v.dist === 'norm') {
+        let mu, s2;
+        if (v.dist === 'normml') { mu = mean(x); s2 = ssq(x, mu) / n; est = `<p>Stimo i parametri con la massima verosimiglianza: μ̂ = X̄ = ${f4(mu)}, σ̂² = Σ(x − X̄)²/N = ${f4(s2)} → σ̂ = ${f4(Math.sqrt(s2))}.</p>`; }
+        else { mu = num(v.mu); s2 = num(v.s2); if (Number.isNaN(mu) || !(s2 > 0)) throw uerr('Scrivi μ e una varianza σ² positiva.'); est = `<p>Parametri dati: μ = ${f4(mu)}, σ² = ${f4(s2)}.</p>`; }
+        const sd = Math.sqrt(s2);
+        F = (t) => normCdf((t - mu) / sd);
+        desc = `N(${f4(mu)}; ${f4(s2)})`;
+        est += `<p>F<sub>X</sub>(x) = Φ((x − ${f4(mu)}) / ${f4(sd)}), letta sulla tavola della normale standard.</p>`;
+      } else if (v.dist === 'exp') {
+        if (x.some((q) => q < 0)) throw uerr('Con l\'esponenziale i dati devono essere ≥ 0.');
+        let lam = num(v.lam);
+        if (String(v.lam ?? '').trim() === '') { lam = 1 / mean(x); est = `<p>λ non è dato: lo stimo con λ̂ = 1/X̄ = 1/${f4(mean(x))} = ${f4(lam)}.</p>`; }
+        else { if (!(lam > 0)) throw uerr('λ deve essere positivo.'); est = `<p>λ = ${f4(lam)}.</p>`; }
+        F = (t) => (t <= 0 ? 0 : 1 - Math.exp(-lam * t));
+        desc = `Esp(${f4(lam)})`;
+        est += `<p>F<sub>X</sub>(x) = 1 − e<sup>−${f4(lam)}·x</sup>.</p>`;
+      } else {
+        const a = num(v.a), b = num(v.b);
+        if (Number.isNaN(a) || Number.isNaN(b) || !(b > a)) throw uerr('Scrivi a e b con b > a.');
+        F = (t) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+        desc = `U(${f4(a)}; ${f4(b)})`;
+        est = `<p>F<sub>X</sub>(x) = (x − ${f4(a)}) / ${f4(b - a)} tra a e b.</p>`;
+      }
+      const rows = xs.map((q, i) => { const F0 = (i + 1) / n, FX = F(q); return { q, F0, FX, d: Math.abs(F0 - FX) }; });
+      let im = 0;
+      rows.forEach((r, i) => { if (r.d > rows[im].d) im = i; });
+      const D = rows[im].d, crit = ksCrit(n, alpha);
+      const ok = D <= crit.d;
+      const lo = xs[0], hi = xs[n - 1], pad = (hi - lo) * 0.08 || 1;
+      const curve = Array.from({ length: 81 }, (_, i) => { const t = lo - pad + (i / 80) * (hi - lo + 2 * pad); return [t, F(t)]; });
+      const stepPts = [[lo - pad, 0]].concat(rows.map((r) => [r.q, r.F0]), [[hi + pad, 1]]);
+      const steps = [
+        { t: 'Ordina e scrivi F<sub>0</sub> = i/N', x: `<p>N = ${n}. Ogni dato fa salire la distribuzione osservata di 1/N = ${f4(1 / n)}.</p>`, v: htbl([['i', ...rows.map((_, i) => i + 1)], ['x<sub>(i)</sub>', ...rows.map((r) => f4(r.q))], ['F<sub>0</sub>', ...rows.map((r) => f4(r.F0))]]) },
+        { t: `Distribuzione ipotizzata ${desc}`, x: est, v: htbl([['x<sub>(i)</sub>', ...rows.map((r) => f4(r.q))], ['F<sub>X</sub>', ...rows.map((r) => f4(r.FX))]]) },
+        { t: 'Distanze e massimo D', x: `<p>D = max |F<sub>0</sub> − F<sub>X</sub>| = <b>${f4(D)}</b>, in x = ${f4(rows[im].q)}.</p>`, v: tbl(['i', 'x<sub>(i)</sub>', 'F<sub>0</sub>', 'F<sub>X</sub>', '|F<sub>0</sub> − F<sub>X</sub>|'], rows.map((r, i) => [i + 1, f4(r.q), f4(r.F0), f4(r.FX), { v: f4(r.d), c: i === im ? 'pick' : '' }])) + xyChart({ xmin: lo - pad, xmax: hi + pad, ymax: 1, lines: [{ pts: curve, cls: 'pl-try' }, { pts: stepPts, step: true }], marks: [{ x: rows[im].q, y0: rows[im].FX, y1: rows[im].F0, txt: 'D' }], legend: ['— osservata F₀', '- - ipotizzata Fₓ'], aria: 'Distribuzione osservata e ipotizzata' }) },
+        { t: 'Confronta con la tavola', x: `<p>Tavola K-S con N = ${n} e α = ${f4(alpha, 2)}: d = <b>${f4(crit.d, 3)}</b> (${crit.how}).</p>` + (ok ? `<p>D = ${f4(D)} ≤ d = ${f4(crit.d, 3)}: <b>accetto l'ipotesi</b>, il campione è compatibile con ${desc}.</p>` : `<p>D = ${f4(D)} &gt; d = ${f4(crit.d, 3)}: <b>rifiuto l'ipotesi</b>.</p>`) },
+      ];
+      return { steps, exam: examBox([`Ipotesi: ${desc}`, `D = ${f4(D)} (in x = ${f4(rows[im].q)}) · d(N = ${n}, α = ${f4(alpha, 2)}) = ${f4(crit.d, 3)}`, ok ? 'D ≤ d → ipotesi accettata' : 'D &gt; d → ipotesi rifiutata']) };
+    },
+  },
+  qa: [
+    { q: `Descrivi il test di Kolmogorov-Smirnov.`, a: `<p>Si ordinano i dati, si costruisce la distribuzione osservata F<sub>0</sub>(x<sub>(i)</sub>) = i/N e la si confronta con quella ipotizzata calcolando D = max |F<sub>0</sub>(x<sub>(i)</sub>) − F<sub>X</sub>(x<sub>(i)</sub>)|. Fissato α, dalla tavola K-S si ricava d con P(D &gt; d) = α: si accetta l'ipotesi se D ≤ d.</p>` },
+    { q: `Pregi e difetti rispetto al test del χ²?`, a: `<p>Pregi: semplice, non richiede di scegliere classi, esito non condizionato dalla dimensione del campione. Difetti: la distribuzione ipotizzata deve essere completamente nota (le tavole valgono per parametri noti), salvo casi particolari come la gaussiana.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T10 Analisi dei dati di input
+TOPICS.push({
+  slug: 'input', num: 'T10', name: 'Analisi dei dati di input', sub: 'Trace-driven, distribuzione empirica o teorica · istogramma · passi dell\'analisi',
+  goal: `scegliere come usare i dati raccolti per alimentare la simulazione, costruire istogramma e distribuzione empirica, e seguire i passi per adattare una distribuzione teorica.`,
+  idea: `I dati reali si possono usare <b>così come sono</b>, trasformare in una <b>distribuzione empirica</b> o riassumere con una <b>distribuzione teorica</b> (esponenziale, normale…). <span class="hl">La teorica di solito è la scelta migliore</span>: è compatta, liscia e può generare anche valori mai osservati.`,
+  analog: `Una foto del passato (trace-driven), un disegno ricalcato dalla foto (empirica) o una formula che riassume il disegno (teorica).`,
+  sections: [
+    { h: 'Tre modi di usare i dati', html: tbl(['metodo', 'come', 'pro e contro'], [
+      [{ h: '<b>trace-driven</b>' }, { h: 'i dati osservati entrano direttamente nella simulazione', c: '' }, { h: 'serve moltissimo dato; rappresenta il passato: utile per validare il modello, non per prevedere. Usato raramente.', c: '' }],
+      [{ h: '<b>distribuzione empirica</b>' }, { h: 'dai dati si costruisce una F empirica da cui generare', c: '' }, { h: 'genera qualsiasi valore tra il minimo e il massimo osservati, ma mai fuori; può essere irregolare; servono 2n numeri per memorizzarla.', c: '' }],
+      [{ h: '<b>distribuzione teorica</b>' }, { h: 'si sceglie una famiglia nota e se ne stimano i parametri (fitting), poi si fa un test', c: '' }, { h: 'liscia e compatta, facile da modificare (es. media degli arrivi da 5 a 4), genera anche eventi "eccezionali"; ma può dare valori enormi irrealistici. Se nessuna teorica va bene, si usa l\'empirica.', c: '' }],
+    ]) },
+    { h: 'La distribuzione empirica', html: `<p>Con n osservazioni ordinate X<sub>(1)</sub> ≤ … ≤ X<sub>(n)</sub> si costruisce una F continua lineare a tratti:</p>${fx('F(x) = 0 se x &lt; X<sub>(1)</sub>;   F(x) = (i − 1)/(n − 1) + (x − X<sub>(i)</sub>) / ((n − 1)(X<sub>(i+1)</sub> − X<sub>(i)</sub>))  se X<sub>(i)</sub> ≤ x &lt; X<sub>(i+1)</sub>;   F(x) = 1 se x ≥ X<sub>(n)</sub>')}<p>In particolare F(X<sub>(i)</sub>) = (i − 1)/(n − 1), circa la frazione di dati minori di X<sub>(i)</sub>. Per variabili discrete: p(x) = frazione dei dati uguali a x.</p>` },
+    { h: 'I passi dell\'analisi', html: `${ul(['<b>analisi preliminare</b>: componenti del sistema e nessi causali;', '<b>definizione dei dati di input</b>: campagna di misura per i parametri <b>deterministici</b> (in teoria facili, in pratica dati aziendali poco affidabili: servono misure e inventari) e <b>stocastici</b> (costosi in tempo e denaro).'])}<p>Per ogni parametro stocastico:</p>${ol(['<b>istogramma</b> delle frequenze;', '<b>scelta della densità</b> guardando la forma dell\'istogramma;', '<b>stima dei parametri</b>: media e varianza campionaria, poi stimatori di massima verosimiglianza (T6);', '<b>verifica</b> dell\'ipotesi con il test del χ² (T8) o di Kolmogorov-Smirnov (T9).'])}<p><b>Ampiezza delle classi</b>: troppo larga e l'istogramma è troppo aggregato (non si vede la forma); troppo stretta e diventa frastagliato, pieno di picchi.</p><p><b>Errori comuni</b>: trattare come indipendenti due parametri che non lo sono, o come dipendenti due che lo sono.</p>` },
+    { h: 'Le osservazioni sono indipendenti?', html: `<p>Controllo informale e grafico: si stima la correlazione ρ̂<sub>j</sub> tra X<sub>i</sub> e X<sub>i+j</sub> (osservazioni a distanza j). Se le X sono indipendenti dovrebbe essere vicina a zero. Grafici: ρ̂<sub>j</sub> al variare di j, oppure il diagramma di dispersione delle coppie (X<sub>i</sub>, X<sub>i+1</sub>): punti sparsi a caso = indipendenti; punti allineati lungo una retta = correlati.</p>` },
+  ],
+  lab: {
+    title: 'Istogramma e distribuzione empirica',
+    fields: [
+      { k: 'x', l: 'Dati osservati', type: 'area', rows: 3, full: true, ph: '0,5 2,1 4,1 …' },
+      { k: 'w', l: 'Ampiezza delle classi (vuoto = automatica)', ph: '3' },
+      { k: 'x0', l: 'Inizio della prima classe (vuoto = automatico)', ph: '0' },
+    ],
+    help: 'Le classi sono [inizio, inizio + ampiezza), [inizio + ampiezza, …) e così via.',
+    examples: [
+      { name: 'Durata dei voli (slide)', note: '39 durate di viaggi aerei in ore, dalle slide sull\'istogramma delle frequenze.', vals: { x: '0,5 2,1 4,1 4,6 5,7 6,2 6,6 7,8 8,1 8,3 8,4 8,6 8,9 9,2 9,8 10 10,3 10,5 10,6 10,8 11,2 11,3 11,6 11,7 12,1 12,5 12,6 12,8 12,9 12,9 13,2 14,4 15 15,5 16,3 17 17,3 18,5 23,5', w: '3', x0: '0' } },
+      { name: 'Distribuzione empirica (slide)', note: 'Sette valori osservati: costruisci il grafico della distribuzione empirica.', vals: { x: '1 0,4 4 2 2,5 3,6 3', w: '1', x0: '0' } },
+    ],
+    solve(v) {
+      const x = numList(v.x, 'Dati');
+      const n = x.length;
+      if (n < 3) throw uerr('Servono almeno 3 dati.');
+      const xs = [...x].sort((p, q) => p - q), mn = xs[0], mx = xs[n - 1];
+      const m = mean(x), S2c = ssq(x, m) / (n - 1), sd = Math.sqrt(S2c);
+      let w = num(v.w), auto = '';
+      if (String(v.w ?? '').trim() === '') {
+        const k = Math.ceil(1 + Math.log2(n));
+        const raw = (mx - mn) / k || 1, mag = 10 ** Math.floor(Math.log10(raw));
+        w = [1, 2, 2.5, 5, 10].map((q) => q * mag).find((q) => q >= raw - 1e-12);
+        auto = `<p class="small muted">Ampiezza automatica: con la regola di Sturges servono circa 1 + log<sub>2</sub>N = ${k} classi, quindi ampiezza ≈ (max − min)/${k} = ${f4(raw)}, arrotondata a ${f4(w)}.</p>`;
+      }
+      if (!(w > 0)) throw uerr('L\'ampiezza delle classi deve essere positiva.');
+      let x0 = String(v.x0 ?? '').trim() === '' ? Math.floor(mn / w) * w : num(v.x0);
+      if (Number.isNaN(x0)) throw uerr('L\'inizio della prima classe deve essere un numero.');
+      if (x0 > mn + 1e-12) throw uerr(`L'inizio della prima classe (${f4(x0)}) deve essere ≤ del minimo (${f4(mn)}).`);
+      const nc = Math.floor((mx - x0) / w + 1e-9) + 1;
+      if (nc > 60) throw uerr('Troppe classi: aumenta l\'ampiezza.');
+      const cnt = Array(nc).fill(0);
+      xs.forEach((q) => { cnt[Math.min(nc - 1, Math.floor((q - x0) / w + 1e-9))]++; });
+      const skew = sd > 0 ? x.reduce((a, q) => a + ((q - m) / sd) ** 3, 0) / n : 0, cv = m !== 0 ? sd / m : NaN;
+      let hint;
+      if (Math.abs(skew) < 0.5) hint = 'L\'istogramma è abbastanza simmetrico: candidata la <b>normale</b> (se invece è piatto, l\'<b>uniforme</b>).';
+      else if (skew > 0) hint = 'C\'è una coda lunga a destra: candidate l\'<b>esponenziale</b> (se il coefficiente di variazione σ/μ è vicino a 1 e il massimo è vicino a 0), oppure gamma/Erlang o lognormale.';
+      else hint = 'C\'è una coda lunga a sinistra: una normale non va bene, servono distribuzioni asimmetriche.';
+      const emp = xs.map((q, i) => [q, n > 1 ? i / (n - 1) : 1]);
+      const steps = [
+        { t: 'Ordina i dati', x: `<p>N = ${n}, minimo ${f4(mn)}, massimo ${f4(mx)}. Media X̄ = ${f4(m)}, Ŝ = ${f4(sd)}.</p>`, v: `<p class="formula">${xs.map((q) => f4(q)).join('  ')}</p>` },
+        { t: 'Classi e frequenze', x: auto + `<p>${nc} classi di ampiezza ${f4(w)} a partire da ${f4(x0)}.</p>`, v: tbl(['classe', 'intervallo', 'frequenza', 'freq. relativa'], cnt.map((c, i) => [i + 1, `[${f4(x0 + i * w)} ; ${f4(x0 + (i + 1) * w)})`, c, f4(c / n, 3)])) },
+        { t: 'Istogramma e forma', x: `<p>${hint}</p><p class="small muted">Asimmetria (skewness) ≈ ${f4(skew, 2)}; coefficiente di variazione σ/μ ≈ ${f4(cv, 2)}.</p>`, v: xyChart({ xmin: x0, xmax: x0 + nc * w, ymax: Math.max(...cnt), yticks: niceTicks(0, Math.max(...cnt), Math.min(5, Math.max(...cnt))).filter((t) => Number.isInteger(t)), bars: cnt.map((c, i) => ({ x0: x0 + i * w, x1: x0 + (i + 1) * w, y: c, lbl: c || '' })), xlab: 'x', ylab: 'frequenza', aria: 'Istogramma delle frequenze' }) },
+        { t: 'Distribuzione empirica', x: '<p>F(X<sub>(i)</sub>) = (i − 1)/(N − 1), e tra un dato e il successivo la F sale in linea retta.</p>', v: tbl(['i', 'X<sub>(i)</sub>', 'F(X<sub>(i)</sub>)'], xs.map((q, i) => [i + 1, f4(q), f4(emp[i][1], 3)])) + xyChart({ xmin: mn - (mx - mn) * 0.05, xmax: mx + (mx - mn) * 0.05 || mx + 1, ymax: 1, lines: [{ pts: [[mn - (mx - mn) * 0.05, 0]].concat(emp, [[mx + (mx - mn) * 0.05 || mx + 1, 1]]), dots: false }], xlab: 'x', ylab: 'F(x)', aria: 'Distribuzione empirica lineare a tratti' }) },
+        { t: 'E adesso?', x: `<p>Scelta la famiglia, stima i parametri con la <a href="#stima">massima verosimiglianza (T6)</a> e verifica l'ipotesi con il <a href="#chi2">test del χ² (T8)</a> o di <a href="#ks">Kolmogorov-Smirnov (T9)</a>.</p>` },
+      ];
+      return { steps, exam: examBox([`N = ${n} · X̄ = ${f4(m)} · Ŝ = ${f4(sd)}`, `${nc} classi di ampiezza ${f4(w)}: ${cnt.join(', ')}`]) };
+    },
+  },
+  qa: [
+    { q: `Quali sono i modi di usare i dati raccolti in una simulazione?`, a: `<p>(1) Direttamente (trace-driven simulation): ha senso solo con moltissimi dati, rappresenta il passato, serve per validare ma non per prevedere. (2) Distribuzione empirica: genera valori tra minimo e massimo osservati. (3) Distribuzione teorica: si fa il fitting di una distribuzione nota con stima dei parametri e test d'ipotesi.</p>` },
+    { q: `Perché una distribuzione teorica è in genere preferibile all'empirica?`, a: `<p>È più regolare (smussa le irregolarità dei pochi dati), può generare valori fuori dal range osservato (eventi eccezionali che contano per le prestazioni), è compatta (pochi parametri invece di 2n valori) e si modifica facilmente. Difetto: può generare valori molto grandi mai osservati nella realtà.</p>` },
+    { q: `Come si verifica in modo informale l'indipendenza delle osservazioni?`, a: `<p>Con la correlazione stimata tra osservazioni a distanza j (deve essere vicina a 0) e con il diagramma di dispersione delle coppie (X<sub>i</sub>, X<sub>i+1</sub>): punti sparsi = indipendenti, punti concentrati intorno a rette = correlati.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T11 Numeri casuali
+TOPICS.push({
+  slug: 'lcg', num: 'T11', name: 'Generare numeri casuali', sub: 'Generatore congruenziale lineare · periodo pieno · test di uniformità',
+  goal: `generare una sequenza di numeri pseudo-casuali con il metodo della congruenza lineare, trovarne il periodo, verificare le condizioni di periodo pieno e testarne l'uniformità.`,
+  idea: `Un calcolatore non sa tirare dadi: usa una formula che produce numeri che <span class="hl">sembrano</span> casuali (pseudo-casuali). Ogni numero si calcola dal precedente con moltiplicazione, somma e resto della divisione.`,
+  analog: `Come le lancette di un orologio che avanzano a scatti strani: prima o poi ripassano dagli stessi numeri (periodo).`,
+  sections: [
+    { h: 'Cosa si chiede a un generatore', html: `<p>Un numero random è una variabile uniforme tra 0 e 1, con <b>uniformità</b> (con N numeri e n sottointervalli uguali, circa N/n per sottointervallo) e <b>indipendenza</b> (la probabilità di un valore non dipende dai precedenti). La routine deve essere veloce, avere un periodo lungo, non avere grandi gap, essere replicabile e dare numeri con proprietà statistiche vicine a quelle ideali. Difetti tipici: numeri non uniformi, discretizzazione, media o varianza sbagliate, variazioni cicliche.</p>` },
+    { h: 'Congruenza lineare (Lehmer, 1951)', html: `${fx('x<sub>k+1</sub> = (a · x<sub>k</sub> + c) mod m        u<sub>k</sub> = x<sub>k</sub> / m')}<p>a = moltiplicatore, c = incremento, m = modulo, x<sub>0</sub> = seme; tutti interi non negativi. Al più si ottengono m valori distinti in [0, m − 1], quindi la sequenza è periodica con periodo ≤ m. Se c = 0 il generatore è <b>moltiplicativo</b>.</p><p><b>Esempio dalle slide</b>: a = 1, c = 5, m = 4, x<sub>0</sub> = 2 → x<sub>1</sub> = 3, x<sub>2</sub> = 0, x<sub>3</sub> = 1, x<sub>4</sub> = 2, x<sub>5</sub> = 3… periodo 4 = m.</p><p><b>Periodo pieno</b> (periodo = m) se:</p>${ol(['m e c sono primi tra loro;', 'ogni numero primo che divide m divide anche a − 1;', 'se 4 divide m, allora 4 divide anche a − 1.'])}<p>Con m grande (circa 10<sup>9</sup>) i numeri u formano un insieme "denso" in [0, 1). Esempi: moltiplicativo a = 7<sup>5</sup> = 16807, m = 2<sup>31</sup> − 1 (Lewis-Learmonth); non moltiplicativo c = 453806245, a = 314159269, m = 2<sup>15</sup>. Esistono anche generatori additivi (Fibonacci): x<sub>n</sub> = (x<sub>n−1</sub> + x<sub>n−2</sub>) mod m, più semplici ma peggiori.</p>` },
+    { h: 'Test di uniformità', html: `<p>Dividi [0, 1] in s parti uguali, conta R<sub>i</sub> = numeri nell'intervallo i e confronta con l'atteso N/s:</p>${fx('V = Σ<sub>i=1..s</sub> (R<sub>i</sub> − N/s)² / (N/s)    ~ χ² con s − 1 gdl')}<p>Esempio delle slide: 100 numeri, s = 20, V = 17,2 &lt; 36,19 (α = 0,01): uniformità accettata. È il test del χ² della scheda <a href="#chi2">T8</a>.</p>` },
+  ],
+  recipe: [`Scrivi la formula con i numeri: x<sub>k+1</sub> = (a·x<sub>k</sub> + c) mod m.`, `Tabella: k, a·x<sub>k−1</sub> + c, resto della divisione per m = x<sub>k</sub>, u<sub>k</sub> = x<sub>k</sub>/m.`, `Il periodo finisce quando ricompare un x già visto.`, `Controlla le tre condizioni di periodo pieno.`, `Se richiesto: test del χ² sulle u con s classi.`],
+  lab: {
+    fields: [
+      { k: 'a', l: 'a (moltiplicatore)', ph: '5' },
+      { k: 'c', l: 'c (incremento)', ph: '3' },
+      { k: 'm', l: 'm (modulo)', ph: '16' },
+      { k: 'x0', l: 'x<sub>0</sub> (seme)', ph: '7' },
+      { k: 'n', l: 'quanti numeri generare', ph: '16' },
+      { k: 's', l: 'classi per il test χ² (vuoto = niente test)', ph: '4' },
+      { k: 'alpha', l: 'α del test', ph: '0,05' },
+    ],
+    examples: [
+      { name: 'Esempio delle slide', note: 'a = 1, c = 5, m = 4, x<sub>0</sub> = 2.', vals: { a: '1', c: '5', m: '4', x0: '2', n: '6', s: '', alpha: '0,05' } },
+      { name: 'Periodo pieno (m = 16)', note: 'a = 5, c = 3, m = 16: rispetta tutte e tre le condizioni.', vals: { a: '5', c: '3', m: '16', x0: '7', n: '16', s: '4', alpha: '0,05' } },
+      { name: 'Periodo corto', note: 'a = 4, c = 2, m = 16: le condizioni non valgono e il periodo crolla.', vals: { a: '4', c: '2', m: '16', x0: '1', n: '8', s: '', alpha: '0,05' } },
+      { name: 'Lewis-Learmonth', note: 'a = 7<sup>5</sup> = 16807, c = 0, m = 2<sup>31</sup> − 1: il generatore moltiplicativo delle slide.', vals: { a: '16807', c: '0', m: '2147483647', x0: '12345', n: '20', s: '4', alpha: '0,05' } },
+    ],
+    solve(v) {
+      const bi = (s, name, min) => { const t = String(s ?? '').trim(); if (!/^\d+$/.test(t)) throw uerr(`${name} deve essere un intero non negativo.`); const b = BigInt(t); if (b < BigInt(min)) throw uerr(`${name} deve essere almeno ${min}.`); return b; };
+      const a = bi(v.a, 'a', 0), c = bi(v.c, 'c', 0), m = bi(v.m, 'm', 2), x0 = bi(v.x0, 'x₀', 0);
+      const nn = Number(bi(v.n, 'Quanti numeri', 1));
+      if (nn > 500) throw uerr('Genera al massimo 500 numeri.');
+      const xs = [x0];
+      for (let k = 1; k <= nn; k++) xs.push((a * xs[k - 1] + c) % m);
+      const mN = Number(m), us = xs.slice(1).map((q) => Number(q) / mN);
+      const show = Math.min(nn, 40);
+      const steps = [{ t: 'La formula', x: `<p>x<sub>k+1</sub> = (${a} · x<sub>k</sub> + ${c}) mod ${m}, con seme x<sub>0</sub> = ${x0}. Poi u<sub>k</sub> = x<sub>k</sub>/${m}.</p>${c === 0n ? '<p>c = 0: generatore <b>moltiplicativo</b>.</p>' : ''}` }];
+      steps.push({ t: 'Genera la sequenza', x: `<p>Ogni riga: moltiplica il numero precedente per a, aggiungi c, tieni il resto della divisione per m.</p>${nn > show ? `<p class="small muted">Mostro i primi ${show} numeri su ${nn}.</p>` : ''}`, v: tbl(['k', `a·x<sub>k−1</sub> + c`, `x<sub>k</sub> = (…) mod ${m}`, 'u<sub>k</sub> = x<sub>k</sub>/m'], Array.from({ length: show }, (_, i) => [i + 1, String(a * xs[i] + c), String(xs[i + 1]), f4(us[i])])) });
+      // periodo
+      const seen = new Map();
+      let cur = x0, idx = 0, period = null, start = null;
+      const LIM = 50000;
+      while (idx <= LIM) {
+        const key = String(cur);
+        if (seen.has(key)) { start = seen.get(key); period = idx - start; break; }
+        seen.set(key, idx);
+        cur = (a * cur + c) % m; idx++;
+      }
+      let ptxt = period === null ? `<p>Il periodo è più lungo di ${LIM} numeri (non l'ho calcolato fino in fondo).</p>` : `<p>x<sub>${start + period}</sub> = x<sub>${start}</sub> = ${String(cur)}: da lì la sequenza si ripete. <b>Periodo = ${period}</b>${BigInt(period) === m ? ' = m: periodo pieno.' : ` (m = ${m}).`}</p>`;
+      if (period !== null && start > 0) ptxt += `<p class="small muted">I primi ${start} valori non si ripetono più: il ciclo comincia da x<sub>${start}</sub>.</p>`;
+      // condizioni
+      const gcd = (p, q) => { while (q) { [p, q] = [q, p % q]; } return p; };
+      let ctxt;
+      if (c === 0n) ctxt = '<p>Con c = 0 il periodo pieno m è impossibile (lo 0 resterebbe sempre 0): al massimo si arriva a m − 1, se m è primo e a è scelto bene (radice primitiva), come in 7<sup>5</sup> mod (2<sup>31</sup> − 1).</p>';
+      else {
+        const primes = [];
+        let r = m;
+        for (let q = 2n; q * q <= r && q < 300000n; q++) { if (r % q === 0n) { primes.push(q); while (r % q === 0n) r /= q; } }
+        if (r > 1n) primes.push(r);
+        const c1 = gcd(m, c) === 1n, c2 = primes.every((q) => (a - 1n) % q === 0n), has4 = m % 4n === 0n, c3 = !has4 || (a - 1n) % 4n === 0n;
+        const mk = (ok) => (ok ? '<span class="pill ok">sì</span>' : '<span class="pill late">no</span>');
+        ctxt = tbl(['condizione', 'verifica', ''], [
+          ['m e c primi tra loro', `MCD(${m}, ${c}) = ${gcd(m, c)}`, { h: mk(c1) }],
+          ['ogni primo che divide m divide a − 1', `primi di m: ${primes.join(', ')}; a − 1 = ${a - 1n}`, { h: mk(c2) }],
+          ['se 4 | m allora 4 | a − 1', has4 ? `4 divide m; a − 1 = ${a - 1n}` : '4 non divide m: condizione non richiesta', { h: mk(c3) }],
+        ]) + `<p>${c1 && c2 && c3 ? 'Tutte vere: <b>periodo pieno m</b> per qualsiasi seme.' : 'Almeno una è falsa: il periodo è minore di m.'}</p>`;
+      }
+      steps.push({ t: 'Periodo e periodo pieno', x: ptxt, v: ctxt });
+      const exam = [`x: ${xs.slice(1, Math.min(nn, 12) + 1).map(String).join(', ')}${nn > 12 ? ', …' : ''}`, period === null ? `periodo > ${LIM}` : `periodo = ${period}${BigInt(period) === m ? ' (pieno)' : ''}`];
+      const sTxt = String(v.s ?? '').trim();
+      if (sTxt) {
+        const s = Number(sTxt), al = num(v.alpha);
+        if (!Number.isInteger(s) || s < 2) throw uerr('Le classi del test sono un intero ≥ 2.');
+        if (!(al > 0 && al < 1)) throw uerr('α è una probabilità tra 0 e 1.');
+        const R = Array(s).fill(0);
+        us.forEach((u) => { R[Math.min(s - 1, Math.floor(u * s))]++; });
+        const E = nn / s, V = R.reduce((acc, r) => acc + (r - E) ** 2 / E, 0), x = chi2Inv(1 - al, s - 1);
+        steps.push({ t: 'Test di uniformità (χ²)', x: `<p>Divido [0, 1) in ${s} classi, mi aspetto N/s = ${f4(E)} numeri per classe. V = Σ(R<sub>i</sub> − N/s)²/(N/s) = <b>${f4(V)}</b>; con ${s - 1} gdl e α = ${f4(al)}: x = ${f4(x, 2)}.</p><p>${V <= x ? 'V ≤ x: uniformità accettata.' : 'V &gt; x: uniformità rifiutata.'}</p>${E < 5 ? '<p class="small muted">N/s &lt; 5: troppi pochi numeri per classe, il test è poco affidabile.</p>' : ''}`, v: tbl(['classe', 'intervallo', 'R<sub>i</sub>'], R.map((r, i) => [i + 1, `[${f4(i / s, 3)} ; ${f4((i + 1) / s, 3)})`, r])) });
+        exam.push(`χ²: V = ${f4(V)} ${V <= x ? '≤' : '&gt;'} ${f4(x, 2)}`);
+      }
+      return { steps, exam: examBox(exam) };
+    },
+  },
+  qa: [
+    { q: `Descrivi il metodo della congruenza lineare.`, a: `<p>x<sub>k+1</sub> = (a x<sub>k</sub> + c) mod m, u<sub>k</sub> = x<sub>k</sub>/m, con a, c, m, x<sub>0</sub> interi non negativi. Produce al più m valori distinti e quindi è periodico di periodo ≤ m. Con c = 0 si dice moltiplicativo. Periodo pieno se: MCD(m, c) = 1; ogni primo che divide m divide a − 1; se 4 | m allora 4 | a − 1.</p>` },
+    { q: `Perché si parla di numeri pseudo-casuali?`, a: `<p>Perché sono prodotti da una formula deterministica: dato il seme, la sequenza è sempre la stessa (ed è un vantaggio: la simulazione è replicabile). Devono solo "sembrare" uniformi e indipendenti, cosa che si verifica con test statistici.</p>` },
+    { q: `Come si verifica l'uniformità di una sequenza?`, a: `<p>Con il test del χ²: s classi uguali in [0, 1], frequenze attese N/s, V = Σ(R<sub>i</sub> − N/s)²/(N/s), confronto con il χ² a s − 1 gradi di libertà.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T12 Generare variabili aleatorie
+TOPICS.push({
+  slug: 'genva', num: 'T12', name: 'Generare variabili aleatorie', sub: 'Trasformazione inversa · accettazione-reiezione · composizione',
+  goal: `trasformare numeri casuali uniformi U(0, 1) in valori di una distribuzione qualsiasi, con la trasformazione inversa (continua e discreta), l'accettazione-reiezione e la composizione.`,
+  idea: `Un numero u tra 0 e 1 si può leggere come una <b>probabilità</b>. Con la trasformazione inversa <span class="hl">cerchi la x per cui F(x) = u</span>: i valori di x più probabili occupano più spazio sull'asse delle u, quindi escono più spesso.`,
+  analog: `Una ruota della fortuna con spicchi larghi quanto le probabilità: dove si ferma la freccia (u) ti dice il valore.`,
+  sections: [
+    { h: 'Trasformazione inversa', html: `${ol(['generi u ~ U(0, 1);', 'poni u = F<sub>X</sub>(x);', 'risolvi x = F<sub>X</sub><sup>−1</sup>(u): x è distribuita come F<sub>X</sub>.'])}<p><b>Esponenziale</b>: u = 1 − e<sup>−λx</sup> → 1 − u = e<sup>−λx</sup> → <b>x = −ln(1 − u)/λ</b> (media 1/λ). Siccome anche 1 − U è uniforme si può usare −ln(u)/λ, ma può cambiare la correlazione delle x generate.</p><p><b>Caso discreto</b> (x<sub>1</sub> &lt; x<sub>2</sub> &lt; …): si divide [0, 1) in intervalli consecutivi larghi p(x<sub>1</sub>), p(x<sub>2</sub>), … e X = x<sub>k</sub> con k il più piccolo indice tale che u ≤ F(x<sub>k</sub>). Infatti P(X = x<sub>i</sub>) = P(F(x<sub>i−1</sub>) &lt; U ≤ F(x<sub>i</sub>)) = p(x<sub>i</sub>).</p><p>Osservazioni: usa un solo numero random per ogni X, ha lo stesso ciclo del generatore, gap crescenti per x grandi, è replicabile se lo è il generatore.</p>` },
+    { h: 'Accettazione-reiezione', html: `<p>Serve quando F<sup>−1</sup> non si calcola (o non in modo efficiente), per densità definite su un intervallo finito [a, b] con valori in [0, c] (f è tutta dentro il rettangolo [a, b] × [0, c]).</p>${ol(['generi u<sub>1</sub>, u<sub>2</sub> ~ U(0, 1);', 'X = a + (b − a)u<sub>1</sub>,  Y = c·u<sub>2</sub>: un punto a caso nel rettangolo;', 'se Y ≤ f(X) accetti X, altrimenti scarti e riprovi.'])}<p>I punti accettati stanno sotto la curva, quindi le X seguono f. Efficienza = area sotto f / area del rettangolo = 1/(c(b − a)): ottima se f riempie quasi tutto il rettangolo. Usa almeno due numeri random per ogni X; si usa solo in assenza di altri metodi.</p><p><b>Esercizio delle slide</b>: f(x) = 20x(1 − x)³ su (0, 1). f'(x) = 20(1 − x)²(1 − 4x) = 0 per x = 1/4, quindi c = f(1/4) = 135/64 ≈ 2,109.</p>` },
+    { h: 'Composizione', html: `<p>Se la densità si può scomporre in pezzi semplici (per esempio una densità "a gradini" = più uniformi U(a<sub>i</sub>, a<sub>i+1</sub>)), con p<sub>i</sub> = area del pezzo i:</p>${ol(['con u<sub>1</sub> scegli il pezzo i (trasformazione inversa discreta sulle p<sub>i</sub>);', 'con u<sub>2</sub> generi un valore nel pezzo scelto: x = a<sub>i</sub> + (a<sub>i+1</sub> − a<sub>i</sub>)u<sub>2</sub>.'])}<p>La scomposizione non è unica: le slide mostrano anche U(a<sub>1</sub>, a<sub>2</sub>), U(a<sub>1</sub>, a<sub>4</sub>), U(a<sub>3</sub>, a<sub>4</sub>), U(a<sub>4</sub>, a<sub>5</sub>) con rettangoli sovrapposti.</p>` },
+  ],
+  lab: {
+    fields: [
+      { k: 'met', l: 'Metodo', type: 'select', full: true, opts: [['exp', 'Trasformazione inversa: esponenziale'], ['unif', 'Trasformazione inversa: uniforme [a, b]'], ['disc', 'Trasformazione inversa: discreta'], ['ar', 'Accettazione-reiezione: f(x) = 20x(1 − x)³'], ['comp', 'Composizione: densità a gradini']] },
+      { k: 'u', l: 'Numeri casuali u (tra 0 e 1)', type: 'area', rows: 2, full: true, ph: '0,12 0,85 0,47 …' },
+      { k: 'lam', l: 'λ', ph: '0,5', show: (v) => v.met === 'exp' },
+      { k: 'a', l: 'a', ph: '2', show: (v) => v.met === 'unif' },
+      { k: 'b', l: 'b', ph: '5', show: (v) => v.met === 'unif' },
+      { k: 'vals', l: 'Valori x<sub>i</sub>', ph: '1 2 3 4', show: (v) => v.met === 'disc' },
+      { k: 'probs', l: 'Probabilità p(x<sub>i</sub>)', ph: '0,1 0,2 0,3 0,4', show: (v) => v.met === 'disc' },
+      { k: 'edges', l: 'Estremi dei gradini a<sub>1</sub> … a<sub>k+1</sub>', ph: '0 1 2 4 5', show: (v) => v.met === 'comp' },
+      { k: 'heights', l: 'Altezze dei gradini h<sub>1</sub> … h<sub>k</sub>', ph: '0,1 0,3 0,2 0,1', show: (v) => v.met === 'comp' },
+    ],
+    help: 'Accettazione-reiezione e composizione usano i numeri a coppie (u<sub>1</sub>, u<sub>2</sub>).',
+    examples: [
+      { name: 'Esponenziale', note: 'Tempi di interarrivo con media 1/λ = 2 minuti.', vals: { met: 'exp', u: '0,12 0,85 0,47 0,33 0,91 0,06', lam: '0,5', a: '2', b: '5', vals: '1 2 3 4', probs: '0,1 0,2 0,3 0,4', edges: '0 1 2 4 5', heights: '0,1 0,3 0,2 0,1' } },
+      { name: 'Discreta', note: 'Domanda giornaliera: 1, 2, 3 o 4 pezzi con probabilità 0,1 0,2 0,3 0,4.', vals: { met: 'disc', u: '0,12 0,85 0,47 0,33 0,91 0,06', lam: '0,5', a: '2', b: '5', vals: '1 2 3 4', probs: '0,1 0,2 0,3 0,4', edges: '0 1 2 4 5', heights: '0,1 0,3 0,2 0,1' } },
+      { name: 'Accettazione-reiezione (slide)', note: 'f(x) = 20x(1 − x)³ su (0, 1), rettangolo [0, 1] × [0; 2,109].', vals: { met: 'ar', u: '0,12 0,85 0,47 0,33 0,91 0,06 0,25 0,4 0,6 0,1 0,3 0,7', lam: '0,5', a: '2', b: '5', vals: '1 2 3 4', probs: '0,1 0,2 0,3 0,4', edges: '0 1 2 4 5', heights: '0,1 0,3 0,2 0,1' } },
+      { name: 'Composizione (gradini)', note: 'Densità a quattro gradini tra a<sub>1</sub> e a<sub>5</sub>, come nelle slide.', vals: { met: 'comp', u: '0,12 0,85 0,47 0,33 0,91 0,06 0,58 0,74', lam: '0,5', a: '2', b: '5', vals: '1 2 3 4', probs: '0,1 0,2 0,3 0,4', edges: '0 1 2 4 5', heights: '0,1 0,3 0,2 0,1' } },
+    ],
+    solve(v) {
+      const u = numList(v.u, 'Numeri casuali');
+      if (!u.length) throw uerr('Scrivi almeno un numero casuale.');
+      if (u.some((q) => q < 0 || q >= 1)) throw uerr('I numeri casuali devono stare in [0, 1).');
+      const met = v.met;
+      if (met === 'exp') {
+        const lam = num(v.lam);
+        if (!(lam > 0)) throw uerr('λ deve essere positivo.');
+        const x = u.map((q) => -Math.log(1 - q) / lam);
+        return { steps: [
+          { t: 'Inverti la F', x: `<p>F(x) = 1 − e<sup>−λx</sup> = u → x = −ln(1 − u)/λ = −ln(1 − u)/${f4(lam)}.</p>` },
+          { t: 'Applica a ogni u', x: `<p>Media dei valori generati: ${f4(mean(x))} (la media teorica è 1/λ = ${f4(1 / lam)}; con pochi numeri può essere lontana).</p>`, v: tbl(['i', 'u', '1 − u', 'ln(1 − u)', 'x'], u.map((q, i) => [i + 1, f4(q), f4(1 - q), f4(Math.log(1 - q)), { v: f4(x[i]), c: 'pick' }])) },
+        ], exam: examBox([`x = −ln(1 − u)/${f4(lam)}`, `x: ${x.map((q) => f4(q, 3)).join(', ')}`]) };
+      }
+      if (met === 'unif') {
+        const a = num(v.a), b = num(v.b);
+        if (Number.isNaN(a) || Number.isNaN(b) || !(b > a)) throw uerr('Scrivi a e b con b > a.');
+        const x = u.map((q) => a + (b - a) * q);
+        return { steps: [{ t: 'Inverti la F', x: `<p>F(x) = (x − a)/(b − a) = u → x = a + (b − a)u = ${f4(a)} + ${f4(b - a)}·u.</p>`, v: tbl(['i', 'u', 'x'], u.map((q, i) => [i + 1, f4(q), { v: f4(x[i]), c: 'pick' }])) }], exam: examBox([`x = ${f4(a)} + ${f4(b - a)}·u`, `x: ${x.map((q) => f4(q, 3)).join(', ')}`]) };
+      }
+      if (met === 'disc') {
+        const xv = numList(v.vals, 'Valori'); let p = numList(v.probs, 'Probabilità');
+        if (!xv.length || xv.length !== p.length) throw uerr('Scrivi tanti valori quante probabilità.');
+        if (p.some((q) => q < 0)) throw uerr('Le probabilità non possono essere negative.');
+        const sp = p.reduce((a2, b2) => a2 + b2, 0);
+        if (!(sp > 0)) throw uerr('Le probabilità devono sommare a un numero positivo.');
+        const norm = Math.abs(sp - 1) > 1e-6;
+        if (norm) p = p.map((q) => q / sp);
+        const ord = xv.map((x, i) => ({ x, p: p[i] })).sort((a2, b2) => a2.x - b2.x);
+        let cum = 0;
+        const F = ord.map((o) => (cum += o.p));
+        F[F.length - 1] = 1;
+        const out = u.map((q) => { const k = F.findIndex((f) => q <= f + 1e-12); return ord[k].x; });
+        return { steps: [
+          { t: 'Costruisci la F cumulata', x: `<p>Ordino i valori e sommo le probabilità${norm ? ' (normalizzate a somma 1)' : ''}: ogni valore x<sub>k</sub> "possiede" l'intervallo (F(x<sub>k−1</sub>) ; F(x<sub>k</sub>)].</p>`, v: tbl(['x', 'p(x)', 'F(x)', 'intervallo di u'], ord.map((o, i) => [f4(o.x), f4(o.p), f4(F[i]), `(${f4(i ? F[i - 1] : 0)} ; ${f4(F[i])}]`])) },
+          { t: 'Leggi ogni u', x: '<p>X = il primo x<sub>k</sub> con u ≤ F(x<sub>k</sub>).</p>', v: tbl(['i', 'u', 'X'], u.map((q, i) => [i + 1, f4(q), { v: f4(out[i]), c: 'pick' }])) },
+        ], exam: examBox([`X: ${out.map((q) => f4(q)).join(', ')}`]) };
+      }
+      if (u.length < 2) throw uerr('Servono numeri a coppie: almeno 2.');
+      const pairs = [];
+      for (let i = 0; i + 1 < u.length; i += 2) pairs.push([u[i], u[i + 1]]);
+      if (met === 'ar') {
+        const f = (x) => 20 * x * (1 - x) ** 3, c = 135 / 64;
+        const rows = pairs.map(([u1, u2]) => { const X = u1, Y = c * u2, fx2 = f(X); return { u1, u2, X, Y, fx: fx2, ok: Y <= fx2 }; });
+        const acc = rows.filter((r) => r.ok);
+        const curve = Array.from({ length: 51 }, (_, i) => [i / 50, f(i / 50)]);
+        return { steps: [
+          { t: 'Il rettangolo', x: `<p>f è definita su [a, b] = [0, 1]. Il massimo: f'(x) = 20(1 − x)²(1 − 4x) = 0 → x = 1/4, c = f(1/4) = 135/64 = ${f4(c)}. Rettangolo [0, 1] × [0 ; ${f4(c, 3)}]. Efficienza attesa 1/(c(b − a)) = ${f4(1 / c, 3)}: circa ${Math.round(100 / c)}% delle coppie accettate.</p>` },
+          { t: 'Prova le coppie', x: `<p>X = a + (b − a)u<sub>1</sub> = u<sub>1</sub>, Y = c·u<sub>2</sub>: accetto se Y ≤ f(X). Accettate ${acc.length} su ${rows.length}.</p>`, v: tbl(['coppia', 'u<sub>1</sub>', 'u<sub>2</sub>', 'X', 'Y', 'f(X)', 'esito'], rows.map((r, i) => [i + 1, f4(r.u1), f4(r.u2), f4(r.X), f4(r.Y), f4(r.fx), { h: r.ok ? '<span class="pill ok">accetto</span>' : '<span class="pill late">scarto</span>' }])) + xyChart({ xmax: 1, ymax: c, lines: [{ pts: curve }], marks: rows.map((r) => ({ x: r.X, y0: 0, y1: r.Y, txt: r.ok ? '✓' : '✗' })), xlab: 'x', ylab: 'f(x)', aria: 'Densità e punti provati' }) },
+        ], exam: examBox([`c = 135/64 = ${f4(c)}`, `valori accettati: ${acc.map((r) => f4(r.X, 3)).join(', ') || 'nessuno'}`]) };
+      }
+      // composizione
+      const e = numList(v.edges, 'Estremi'), h = numList(v.heights, 'Altezze');
+      if (e.length < 2 || h.length !== e.length - 1) throw uerr('Servono k + 1 estremi e k altezze.');
+      for (let i = 1; i < e.length; i++) if (!(e[i] > e[i - 1])) throw uerr('Gli estremi devono essere crescenti.');
+      if (h.some((q) => q < 0)) throw uerr('Le altezze non possono essere negative.');
+      const A = h.map((q, i) => q * (e[i + 1] - e[i])), tot = A.reduce((a2, b2) => a2 + b2, 0);
+      if (!(tot > 0)) throw uerr('L\'area totale deve essere positiva.');
+      const pp = A.map((q) => q / tot);
+      let cum = 0;
+      const P = pp.map((q) => (cum += q));
+      P[P.length - 1] = 1;
+      const rows = pairs.map(([u1, u2]) => { const k = P.findIndex((q) => u1 <= q + 1e-12); return { u1, u2, k, x: e[k] + (e[k + 1] - e[k]) * u2 }; });
+      return { steps: [
+        { t: 'Aree dei gradini', x: `<p>p<sub>i</sub> = area del gradino / area totale (${f4(tot)}${Math.abs(tot - 1) > 1e-6 ? ', normalizzo' : ''}).</p>`, v: tbl(['gradino', 'intervallo', 'altezza', 'area', 'p<sub>i</sub>', 'cumulata'], h.map((q, i) => [i + 1, `[${f4(e[i])} ; ${f4(e[i + 1])}]`, f4(q), f4(A[i]), f4(pp[i]), f4(P[i])])) },
+        { t: 'Scegli il gradino con u<sub>1</sub>, genera con u<sub>2</sub>', x: '<p>Gradino i = primo con u<sub>1</sub> ≤ cumulata; poi x = a<sub>i</sub> + (a<sub>i+1</sub> − a<sub>i</sub>)·u<sub>2</sub>.</p>', v: tbl(['coppia', 'u<sub>1</sub>', 'gradino', 'u<sub>2</sub>', 'x'], rows.map((r, i) => [i + 1, f4(r.u1), r.k + 1, f4(r.u2), { v: f4(r.x), c: 'pick' }])) },
+      ], exam: examBox([`x: ${rows.map((r) => f4(r.x, 3)).join(', ')}`]) };
+    },
+  },
+  qa: [
+    { q: `Descrivi il metodo della trasformazione inversa e applicalo all'esponenziale.`, a: `<p>Si genera u ~ U(0, 1), si pone u = F(x) e si risolve x = F<sup>−1</sup>(u). Per l'esponenziale: u = 1 − e<sup>−λx</sup> → x = −ln(1 − u)/λ. Nel caso discreto: X = x<sub>k</sub> con k minimo tale che u ≤ F(x<sub>k</sub>).</p>` },
+    { q: `Quando si usa l'accettazione-reiezione e come funziona?`, a: `<p>Quando F<sup>−1</sup> non è calcolabile in modo efficiente, per densità su un intervallo finito [a, b] e limitate da c. Si genera un punto a caso nel rettangolo (X = a + (b − a)u<sub>1</sub>, Y = cu<sub>2</sub>) e si accetta X se Y ≤ f(X). È efficiente se f riempie quasi tutto il rettangolo; usa almeno due numeri random per valore.</p>` },
+    { q: `Requisiti di una routine di generazione di variabili aleatorie?`, a: `<p>Veloce, ciclo lungo, niente grandi gap, replicabile, proprietà statistiche vicine a quelle ideali e, in più, usare il generatore di numeri random il meno possibile.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T13 Analisi degli output
+TOPICS.push({
+  slug: 'output', num: 'T13', name: 'Analisi degli output', sub: 'Simulazione con e senza termine · repliche · warm-up · medie batch',
+  goal: `stimare correttamente una grandezza dalle uscite della simulazione: repliche indipendenti per le simulazioni con termine, warm-up, repliche con cancellazione e medie batch per quelle senza termine.`,
+  idea: `L'errore tipico è fare <b>un solo run</b> di lunghezza a caso e prendere i numeri per buoni. Le uscite sono casuali, <span class="hl">correlate tra loro e influenzate dalle condizioni iniziali</span>: servono più osservazioni indipendenti (repliche o batch) e un intervallo di confidenza.`,
+  analog: `Per sapere quanto dura il tuo tragitto casa-ufficio non basta un solo giorno, e non conti il giorno in cui la strada era ancora chiusa per lavori (warm-up).`,
+  sections: [
+    { h: 'Perché un run solo non basta', html: `<p>Le uscite Y<sub>1</sub>, Y<sub>2</sub>, … di un run (es. l'attesa dell'i-esimo cliente) formano un processo stocastico: le Y<sub>i</sub> non sono né indipendenti né identicamente distribuite (sono <b>autocorrelate</b> e <b>non stazionarie</b>), quindi le formule della statistica classica non si applicano direttamente. In più ottenere tanti dati può costare molto tempo di calcolo.</p><p>Soluzione: n <b>repliche indipendenti</b> di lunghezza m. Dentro una replica i dati sono correlati, ma i valori y<sub>1i</sub>, y<sub>2i</sub>, …, y<sub>ni</sub> della stessa posizione i in repliche diverse sono i.i.d.</p><p>Attenzione: se lo stimatore puntuale è deviato, l'intervallo è centrato su un valore sbagliato; con autocorrelazione positiva la varianza campionaria dà un intervallo più stretto del vero, con autocorrelazione negativa più largo.</p>` },
+    { h: 'Con termine o senza termine', html: tbl(['', 'con termine (terminating)', 'senza termine (non terminating)'], [
+      [{ h: '<b>durata</b>' }, { h: 'fissata da un evento noto a priori (un istante, una condizione)', c: '' }, { h: 'fino a raggiungere il regime: non definibile a priori', c: '' }],
+      [{ h: '<b>studia</b>' }, { h: 'comportamenti transitori', c: '' }, { h: 'prestazioni a regime: θ = lim (1/n) ΣX<sub>i</sub> (esiste se il processo è stazionario)', c: '' }],
+      [{ h: '<b>metodo</b>' }, { h: 'repliche indipendenti', c: '' }, { h: 'warm-up + repliche con cancellazione, oppure medie batch', c: '' }],
+    ]) },
+    { h: 'Repliche indipendenti (con termine)', html: `<p>Ogni run i dà un'osservazione L<sub>i</sub> di θ (es. la media dei campioni raccolti in quel run; il numero di campioni per run è anch'esso casuale). Con R repliche:</p>${fx('θ̂<sub>R</sub> = (1/R) Σ L<sub>i</sub>      S<sub>R</sub>² = Σ (L<sub>i</sub> − θ̂<sub>R</sub>)² / (R − 1)      θ ∈ [ θ̂<sub>R</sub> ∓ t<sub>α/2, R−1</sub> · √(S<sub>R</sub>²/R) ]')}<p>Per avere L<sub>i</sub> i.i.d.: semi diversi dei generatori e condizioni iniziali casuali realistiche. L'ampiezza dipende da R: si fanno 4-5 repliche, si calcola l'intervallo e si valuta quante repliche servono.</p>` },
+    { h: 'Warm-up (senza termine)', html: `<p>Le stime a regime sono deviate dalle condizioni iniziali. Per ridurre la deviazione: condizioni iniziali reali (costose), realistiche (da modelli semplificati), oppure stato iniziale arbitrario e si scartano i dati della fase transitoria (<b>warm-up</b>), fino al <b>punto di cancellazione</b>.</p><p><b>Metodo empirico</b>: R run (circa 10), raccolta divisa in n batch di uguale durata. Y<sub>ri</sub> = media sul batch i della replica r; Ȳ<sub>i</sub> = media dei batch i-esimi sulle R repliche; media cumulata con d cancellazioni:</p>${fx('Ȳ(n, d) = (1/(n − d)) Σ<sub>i=d+1..n</sub> Ȳ<sub>i</sub>')}<p>Si eliminano i batch iniziali uno alla volta: quando la media cumulata non risente più "significativamente" dell'ultimo batch eliminato (a occhio, variazione sotto l'1-2%, intervallo di confidenza, metodi statistici), il punto di cancellazione è l'istante iniziale di quel batch. La deviazione dipende dal punto di cancellazione, non dal numero di repliche; il punto va ricalcolato per ogni parametro.</p>` },
+    { h: 'Repliche con cancellazione o medie batch?', html: tbl(['metodo', 'come', 'pro', 'contro'], [
+      [{ h: '<b>repliche con cancellazione</b>' }, { h: 'tanti run; in ognuno si scarta il warm-up e si fa la media dei dati restanti (un\'osservazione di θ); poi stima puntuale e intervallo', c: '' }, { h: 'campioni i.i.d.', c: '' }, { h: 'tanti run lunghi; il transitorio va stimato per ogni replica', c: '' }],
+      [{ h: '<b>medie batch</b>' }, { h: 'un unico run lungo; si scarta il warm-up, si divide il resto in batch di uguale durata, la media di ogni batch è un\'osservazione di θ', c: '' }, { h: 'un solo run, transitorio stimato una volta', c: '' }, { h: 'le medie dei batch possono essere autocorrelate (meno se i batch sono lunghi)', c: '' }],
+    ]) },
+  ],
+  lab: {
+    fields: [
+      { k: 'met', l: 'Metodo', type: 'select', full: true, opts: [['rep', 'Repliche indipendenti (simulazione con termine)'], ['batch', 'Medie batch (un solo run lungo)'], ['warm', 'Warm-up: media cumulata con d cancellazioni']] },
+      { k: 'L', l: 'Osservazioni L<sub>i</sub>, una per replica', type: 'area', rows: 2, full: true, ph: '12,1 13,4 11,8 …', show: (v) => v.met === 'rep' },
+      { k: 'y', l: 'Serie di uscite del run', type: 'area', rows: 3, full: true, ph: '2,1 3,4 …', show: (v) => v.met === 'batch' },
+      { k: 'd', l: 'Osservazioni di warm-up da scartare', ph: '4', show: (v) => v.met === 'batch' },
+      { k: 'k', l: 'Numero di batch', ph: '5', show: (v) => v.met === 'batch' },
+      { k: 'M', l: 'Medie dei batch: una riga per replica', type: 'area', rows: 4, full: true, ph: '1,2 3,1 4,4 …\n0,8 2,7 4,1 …', show: (v) => v.met === 'warm' },
+      { k: 'soglia', l: 'Variazione non significativa sotto (%)', ph: '2', show: (v) => v.met === 'warm' },
+      { k: 'lv', l: 'Confidenza (%)', ph: '95', show: (v) => v.met !== 'warm' },
+    ],
+    examples: [
+      { name: 'Repliche indipendenti', note: 'Tempo medio di attesa (minuti) in 6 repliche di una giornata simulata.', vals: { met: 'rep', L: '12,1 13,4 11,8 12,9 14,2 12,5', y: '', d: '4', k: '5', M: '', soglia: '2', lv: '95' } },
+      { name: 'Medie batch', note: 'Un run lungo: scarto le prime 4 osservazioni (warm-up) e divido il resto in 5 batch.', vals: { met: 'batch', L: '', y: '1,1 2,3 3,6 4,2 5,1 4,8 5,3 4,9 5,6 5,2 4,7 5 5,4 4,6 5,1 5,5 4,9 5,2 4,8 5,3 5 5,1 4,9 5,4', d: '4', k: '5', M: '', soglia: '2', lv: '95' } },
+      { name: 'Warm-up', note: '3 repliche, 8 batch ciascuna: dove finisce il transitorio?', vals: { met: 'warm', L: '', y: '', d: '4', k: '5', M: '1,2 3,1 4,4 4,9 5,1 4,8 5,2 5\n0,8 2,7 4,1 5,2 4,9 5,1 4,9 5,1\n1,5 3,4 4,6 4,8 5,2 5 5,1 4,9', soglia: '2', lv: '95' } },
+    ],
+    solve(v) {
+      const ci = (obs, label) => {
+        const R = obs.length, lv = num(v.lv);
+        if (!(lv > 0 && lv < 100)) throw uerr('La confidenza è una percentuale tra 0 e 100.');
+        const al = 1 - lv / 100, th = mean(obs), S2 = ssq(obs, th) / (R - 1), tq = tInv(1 - al / 2, R - 1), hw = tq * Math.sqrt(S2 / R);
+        return { th, S2, tq, hw, lv, R, label, step: { t: 'Stima puntuale e intervallo', x: `<p>θ̂ = (1/${R}) Σ ${label} = <b>${f4(th)}</b></p><p>S² = Σ(${label} − θ̂)²/(${R} − 1) = ${f4(S2)}</p><p>t<sub>α/2, ${R - 1}</sub> = ${f4(tq, 3)} (confidenza ${f4(lv, 2)}%) → semiampiezza ${f4(tq, 3)}·√(${f4(S2)}/${R}) = ${f4(hw)}</p><p>θ ∈ <b>[${f4(th - hw)} ; ${f4(th + hw)}]</b></p>` } };
+      };
+      if (v.met === 'rep') {
+        const L = numList(v.L, 'Osservazioni');
+        if (L.length < 2) throw uerr('Servono almeno 2 repliche.');
+        const r = ci(L, 'L<sub>i</sub>');
+        return { steps: [{ t: 'Le osservazioni', x: `<p>Ogni replica (con un seme diverso) dà un'osservazione L<sub>i</sub> di θ: sono i.i.d., quindi posso usare la statistica classica.</p>`, v: htbl([['replica', ...L.map((_, i) => i + 1)], ['L<sub>i</sub>', ...L.map((q) => f4(q))]]) }, r.step], exam: examBox([`R = ${r.R} · θ̂ = ${f4(r.th)} · S² = ${f4(r.S2)}`, `θ ∈ [${f4(r.th - r.hw)} ; ${f4(r.th + r.hw)}] al ${f4(r.lv, 2)}%`]) };
+      }
+      if (v.met === 'batch') {
+        const y = numList(v.y, 'Serie');
+        const d = String(v.d ?? '').trim() === '' ? 0 : num(v.d), k = num(v.k);
+        if (!Number.isInteger(d) || d < 0) throw uerr('Le osservazioni da scartare sono un intero ≥ 0.');
+        if (!Number.isInteger(k) || k < 2) throw uerr('Servono almeno 2 batch.');
+        const rest = y.slice(d), m = Math.floor(rest.length / k);
+        if (m < 1) throw uerr('Dopo il warm-up restano troppo pochi dati per quei batch.');
+        const used = rest.slice(0, m * k), left = rest.length - m * k;
+        const means = Array.from({ length: k }, (_, i) => mean(used.slice(i * m, (i + 1) * m)));
+        const r = ci(means, 'Ȳ<sub>j</sub>');
+        return { steps: [
+          { t: 'Scarta il warm-up', x: `<p>Tolgo le prime ${d} osservazioni (fase transitoria). Restano ${rest.length} dati.</p>`, v: xyChart({ xmin: 1, xmax: y.length, ymin: Math.min(0, ...y), ymax: Math.max(...y), lines: [{ pts: y.map((q, i) => [i + 1, q]), dots: true }], marks: d ? [{ x: d + 0.5, y0: Math.min(0, ...y), y1: Math.max(...y), txt: 'fine warm-up' }] : [], xlab: 'osservazione', ylab: 'uscita', aria: 'Serie di uscita del run' }) },
+          { t: 'Dividi in batch e fai le medie', x: `<p>${k} batch da ${m} osservazioni${left ? ` (le ultime ${left} non entrano in nessun batch)` : ''}. Ogni media di batch è un'osservazione di θ.</p>`, v: tbl(['batch', 'dati', 'media Ȳ<sub>j</sub>'], means.map((q, i) => [i + 1, used.slice(i * m, (i + 1) * m).map((z) => f4(z, 2)).join(' '), { v: f4(q), c: 'pick' }])) },
+          r.step,
+        ], exam: examBox([`warm-up ${d} oss. · ${k} batch da ${m}`, `θ̂ = ${f4(r.th)} · θ ∈ [${f4(r.th - r.hw)} ; ${f4(r.th + r.hw)}] al ${f4(r.lv, 2)}%`]) };
+      }
+      const rows = String(v.M ?? '').split(/\n+/).map((ln) => ln.trim()).filter(Boolean).map((ln, i) => numList(ln, `Riga ${i + 1}`));
+      if (!rows.length) throw uerr('Scrivi almeno una riga (una replica) di medie dei batch.');
+      const n = rows[0].length;
+      if (n < 3) throw uerr('Servono almeno 3 batch per replica.');
+      if (rows.some((r) => r.length !== n)) throw uerr('Tutte le righe devono avere lo stesso numero di batch.');
+      const th = num(v.soglia);
+      if (!(th > 0)) throw uerr('La soglia è una percentuale positiva (es. 2).');
+      const R = rows.length;
+      const Yi = Array.from({ length: n }, (_, i) => mean(rows.map((r) => r[i])));
+      const cumd = Array.from({ length: n }, (_, d) => mean(Yi.slice(d)));
+      const varp = cumd.map((q, d) => (d === 0 ? null : (Math.abs(q - cumd[d - 1]) / Math.abs(cumd[d - 1] || 1)) * 100));
+      let dStar = varp.findIndex((q, d) => d >= 1 && d <= n - 2 && q < th);
+      const steps = [
+        { t: 'Media dei batch corrispondenti', x: `<p>${R} repliche, ${n} batch. Ȳ<sub>i</sub> = media dei batch i-esimi sulle repliche.</p>`, v: tbl(['batch i', ...rows.map((_, r) => `rep. ${r + 1}`), 'Ȳ<sub>i</sub>'], Yi.map((q, i) => [i, ...rows.map((r) => f4(r[i], 3)), { v: f4(q), c: 'pick' }]).map((r, i) => { r[0] = i + 1; return r; })) },
+        { t: 'Media cumulata con d cancellazioni', x: `<p>Ȳ(n, d) = media di Ȳ<sub>d+1</sub>, …, Ȳ<sub>n</sub>: tolgo un batch iniziale alla volta e guardo quanto cambia.</p>`, v: tbl(['d (batch tolti)', 'Ȳ(n, d)', 'variazione'], cumd.slice(0, n - 1).map((q, d) => [d, f4(q), d === 0 ? '–' : { v: f4(varp[d], 2) + ' %', c: varp[d] < th ? 'good' : 'bad' }])) + xyChart({ xmin: 1, xmax: n, ymin: Math.min(0, ...Yi), ymax: Math.max(...Yi), lines: [{ pts: Yi.map((q, i) => [i + 1, q]), dots: true }], xlab: 'batch', ylab: 'Ȳᵢ', aria: 'Medie dei batch' }) },
+      ];
+      if (dStar < 1) steps.push({ t: 'Punto di cancellazione', x: `<p>La media cumulata cambia sempre più del ${f4(th, 2)}%: il transitorio non è finito, servono run più lunghi.</p>` });
+      else steps.push({ t: 'Punto di cancellazione', x: `<p>Togliendo il batch ${dStar} la media cumulata cambia solo del ${f4(varp[dStar], 2)}% &lt; ${f4(th, 2)}%: quel batch è già a regime.</p><p><b>Punto di cancellazione = inizio del batch ${dStar}</b>: si scartano i primi ${dStar - 1} batch come warm-up.</p>` });
+      return { steps, exam: examBox(dStar < 1 ? ['nessun punto di cancellazione trovato: allunga i run'] : [`punto di cancellazione: inizio del batch ${dStar}`, `warm-up = primi ${dStar - 1} batch · Ȳ(n, ${dStar - 1}) = ${f4(cumd[dStar - 1])}`]) };
+    },
+  },
+  qa: [
+    { q: `Perché non si può fare un solo run e usare i risultati?`, a: `<p>Perché le stime di un run sono realizzazioni di variabili aleatorie, anche con varianza molto grande: un singolo run può dare valori lontani da quelli veri. Inoltre i dati di uscita sono autocorrelati e non stazionari, quindi non si possono trattare come un campione i.i.d.</p>` },
+    { q: `Differenza tra simulazione con termine e senza termine?`, a: `<p>Con termine: durata fissata da un evento noto a priori, studia il transitorio, si analizza con le repliche indipendenti. Senza termine: dura fino al regime, studia le prestazioni a regime, richiede di eliminare il warm-up e si analizza con repliche con cancellazione o medie batch.</p>` },
+    { q: `Come si determina il warm-up con il metodo empirico?`, a: `<p>R run, raccolta divisa in n batch uguali; per ogni gruppo di batch corrispondenti si calcola la media Ȳ<sub>i</sub>; si calcola la media cumulata togliendo un batch iniziale alla volta; quando la media non risente più significativamente dell'ultimo batch eliminato, il punto di cancellazione è l'istante iniziale di quel batch.</p>` },
+    { q: `Repliche con cancellazione e medie batch: vantaggi e svantaggi?`, a: `<p>Repliche con cancellazione: campioni i.i.d., ma molti run lunghi e transitorio da stimare in ogni replica. Medie batch: un solo run e un solo transitorio, ma le medie dei batch possono essere autocorrelate (meno con batch lunghi).</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T14 Introduzione allo scheduling
+const GANTT_A = gantt([
+  { label: 'M1', segs: [{ s: 0, e: 10, txt: '1', ci: 0 }, { s: 10, e: 12, txt: '3', ci: 2 }, { s: 12, e: 20, txt: '2', ci: 1 }] },
+  { label: 'M2', segs: [{ s: 0, e: 5, txt: '2', ci: 1 }, { s: 10, e: 15, txt: '1', ci: 0 }, { s: 22, e: 26, txt: '3', ci: 2 }] },
+  { label: 'M3', segs: [{ s: 12, e: 22, txt: '3', ci: 2 }, { s: 22, e: 28, txt: '1', ci: 0 }] },
+], { aria: 'Gantt con C max = 28' });
+const GANTT_B = gantt([
+  { label: 'M1', segs: [{ s: 0, e: 2, txt: '3', ci: 2 }, { s: 2, e: 12, txt: '1', ci: 0 }, { s: 12, e: 20, txt: '2', ci: 1 }] },
+  { label: 'M2', segs: [{ s: 0, e: 5, txt: '2', ci: 1 }, { s: 12, e: 17, txt: '1', ci: 0 }, { s: 17, e: 21, txt: '3', ci: 2 }] },
+  { label: 'M3', segs: [{ s: 2, e: 12, txt: '3', ci: 2 }, { s: 17, e: 23, txt: '1', ci: 0 }] },
+], { aria: 'Gantt con C max = 23' });
+TOPICS.push({
+  slug: 'intro-sched', num: 'T14', name: 'Introduzione allo scheduling', sub: 'Job, macchine, Gantt · classificazione · notazione α | β | γ · misure di prestazione',
+  goal: `definire un problema di scheduling, classificarlo con la notazione a tre campi, conoscere le misure di prestazione e le loro equivalenze, e i concetti di funzione regolare, sequenza, schedule e schedule nondelay.`,
+  idea: `Scheduling = decidere <span class="hl">quando</span> fare ogni operazione su ogni macchina. La produzione si organizza decidendo cosa (prodotto), come (processo), chi (organizzazione) e quando (pianificazione e scheduling).`,
+  analog: `Alla fotocopiatrice: se Francesca (1 copia) passa prima di Silvia (100 copie), l'attesa totale scende da 603 a 306 secondi.`,
+  sections: [
+    { h: 'Esempi dalle slide', html: `${ul([`<b>Fotocopie</b>: Silvia deve fare 100 copie, Francesca 1 (3 secondi a copia). S prima di F: attesa totale 300 + 303 = 603. F prima di S: 3 + 303 = 306. Se F arriva dopo (in r<sub>F</sub>) e S si interrompe per lei (preemption), l'attesa resta 306.`, `<b>CPU</b>: il sistema operativo interrompe i programmi lunghi per finire quelli brevi, minimizzando l'attesa complessiva.`, `<b>Voli in atterraggio</b>: una pista, durate di manovra note, orari previsti: minimizzare la somma (pesata) dei ritardi, con separazioni per turbolenza e precedenze tra voli.`, `<b>I quattro coinquilini e i giornali</b>: ognuno legge i 4 giornali in un suo ordine fisso; è un job shop (lettori = job, giornali = macchine). Le soluzioni possibili sono (4!)<sup>4</sup> = 331 776; con n lettori e m giornali (n!)<sup>m</sup>: l'enumerazione totale è impraticabile.`])}` },
+    { h: 'Il diagramma di Gantt', html: `<p>Tre job e tre macchine; ogni operazione è (macchina, durata): J1 = (M1, 10) (M2, 5) (M3, 6); J2 = (M2, 5) (M1, 8); J3 = (M1, 2) (M3, 10) (M2, 4). Due schedule possibili:</p><p class="small muted">Su M1 prima J1: C<sub>max</sub> = 28</p>${GANTT_A}<p class="small muted">Su M1 prima J3: C<sub>max</sub> = 23</p>${GANTT_B}` },
+    { h: 'Classificazione e notazione α | β | γ', html: `<p><b>Attributi dei job</b>: p<sub>ij</sub> durata sulla macchina i, r<sub>j</sub> rilascio, d<sub>j</sub> data di consegna, w<sub>j</sub> peso, s<sub>jk</sub> set-up tra j e k.</p>${tbl(['campo', 'simbolo', 'significato'], [
+      ['α (macchine)', '1', { h: 'macchina singola: ogni job ha una sola operazione', c: '' }],
+      ['', 'Pm', { h: 'm macchine parallele identiche (esistono anche uniformi e scorrelate)', c: '' }],
+      ['', 'Fm', { h: 'flow shop: m macchine in serie, tutti i job con lo stesso percorso; tra una macchina e l\'altra c\'è un buffer', c: '' }],
+      ['', 'Jm', { h: 'job shop: ogni job ha un suo percorso su un sottoinsieme delle macchine', c: '' }],
+      ['β (vincoli)', 'r<sub>j</sub>', { h: 'il job j non può iniziare prima di r<sub>j</sub>', c: '' }],
+      ['', 's<sub>jk</sub>', { h: 'tempi di set-up dipendenti dalla sequenza', c: '' }],
+      ['', 'prmp', { h: 'preemption: si può interrompere un\'operazione e riprenderla dopo, senza perdere il lavoro fatto', c: '' }],
+      ['', 'prec', { h: 'vincoli di precedenza (grafo); se ogni job ha al più un predecessore e un successore: chain', c: '' }],
+      ['', 'brkdwn', { h: 'le macchine hanno periodi fissati di indisponibilità', c: '' }],
+      ['γ (obiettivo)', 'C<sub>max</sub>, L<sub>max</sub>, ΣC<sub>j</sub>, Σw<sub>j</sub>C<sub>j</sub>, Σw<sub>j</sub>T<sub>j</sub>, ΣU<sub>j</sub>', { h: 'makespan, massima lateness, tempo totale (pesato) di completamento, tardiness totale pesata, numero di tardy job', c: '' }],
+    ])}` },
+    { h: 'Misure di prestazione ed equivalenze', html: `${tbl(['misura', 'formula'], [['tempo di completamento', 'C<sub>i</sub>'], ['tempo di attraversamento (flow time)', 'F<sub>i</sub> = C<sub>i</sub> − r<sub>i</sub>'], ['lateness (ritardo con segno)', 'L<sub>i</sub> = C<sub>i</sub> − d<sub>i</sub>'], ['tardiness', 'T<sub>i</sub> = max(0, C<sub>i</sub> − d<sub>i</sub>)'], ['earliness', 'E<sub>i</sub> = max(0, d<sub>i</sub> − C<sub>i</sub>)'], ['job in ritardo', 'U<sub>i</sub> = 1 se C<sub>i</sub> &gt; d<sub>i</sub>, altrimenti 0']])}${fx('Σ L<sub>i</sub> = Σ C<sub>i</sub> − Σ d<sub>i</sub> = Σ F<sub>i</sub> + Σ r<sub>i</sub> − Σ d<sub>i</sub>      →  stessa sequenza ottima per ΣC, ΣF, ΣL')}${fx('T<sub>max</sub> = max(L<sub>max</sub>, 0)      →  minimizzare L<sub>max</sub> minimizza anche T<sub>max</sub> (non il viceversa)')}` },
+    { h: 'Definizioni di base', html: `${ul(['<b>funzione obiettivo regolare</b>: non decrescente in C<sub>1</sub>, …, C<sub>n</sub> (finire prima non peggiora mai);', '<b>sequenza</b>: permutazione che dà l\'ordine dei job su una macchina;', '<b>schedule</b>: assegnazione di un istante di inizio a ogni operazione (con prmp, a ogni pezzo di operazione);', '<b>schedule nondelay</b>: nessuna macchina resta ferma se c\'è un\'operazione disponibile.'])}<p><b>Attenzione</b>: richiedere schedule nondelay può peggiorare. Nell'esempio P2 | prec | C<sub>max</sub> delle slide (10 job), la regola "manda il job disponibile sulla prima macchina libera" dà C<sub>max</sub> = 32, mentre una soluzione con un fermo macchina <i>forzato</i> arriva a 27.</p>` },
+  ],
+  qa: [
+    { q: `Cosa si intende per problema di scheduling?`, a: `<p>Dati un insieme di lavori (job), ognuno fatto di una o più operazioni, e un insieme di risorse (macchine), scegliere i tempi di inizio e fine di ogni operazione su ogni macchina, rispettando i vincoli e ottimizzando un obiettivo.</p>` },
+    { q: `Spiega la notazione α | β | γ con un esempio.`, a: `<p>α = ambiente macchine, β = vincoli e modalità di processamento (zero, uno o più), γ = obiettivo. Esempio: 1 | r<sub>j</sub> | L<sub>max</sub> = una macchina, job con date di rilascio, minimizzare la massima lateness (si risolve con branch and bound).</p>` },
+    { q: `Uno schedule nondelay è sempre ottimo?`, a: `<p>No. Tenere le macchine sempre occupate è ragionevole ma può portare a soluzioni peggiori: a volte conviene lasciare una macchina ferma in attesa di un job più importante (fermo macchina forzato), come nell'esempio P2 | prec | C<sub>max</sub> (32 contro 27).</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- T15 Modelli di processi produttivi
+TOPICS.push({
+  slug: 'processi', num: 'T15', name: 'Modelli di processi produttivi', sub: 'Classificazione storica · entità del modello · indici di prestazione',
+  goal: `descrivere i tipi di sistemi di produzione discreta, le entità di un modello di processo produttivo e gli indici di prestazione (commesse, risorse, inventario).`,
+  idea: `Un modello di processo produttivo descrive <span class="hl">cosa si produce, con quali risorse e come lo si misura</span>: prodotti e semilavorati, macchine, trasporti, magazzini, e gli indici che dicono se il sistema funziona bene.`,
+  analog: `La mappa di una fabbrica con il percorso dei pezzi e il cruscotto con i numeri da tenere d'occhio.`,
+  sections: [
+    { h: 'Classificazione storica della produzione discreta', html: tbl(['tipo', 'caratteristiche'], [
+      [{ h: '<b>linea di trasferimento</b> (transfer line, montaggio)' }, { h: 'un solo prodotto, produzione di massa', c: '' }],
+      [{ h: '<b>flow shop</b>' }, { h: 'diversi prodotti, stessa sequenza di operazioni sulle stesse risorse; problema: sequenziare le singole risorse', c: '' }],
+      [{ h: '<b>job shop</b>' }, { h: 'diverse categorie di prodotti con sequenze di operazioni diverse; problema: sequenziare le singole risorse', c: '' }],
+    ]) + '<p class="small">Il modello serve a più livelli: operativo, decisionale e di controllo.</p>' },
+    { h: 'Le entità del modello', html: ul([
+      `<b>prodotti e semilavorati</b>: per ogni classe di prodotti P<sub>i</sub> c'è un <b>grafo di precedenza delle operazioni</b>: orientato, con n<sub>i</sub> nodi (le operazioni), in genere un albero senza cicli e in particolare un in-albero (un'unica operazione finale); comprende i vincoli di incompatibilità tra operazioni. Da qui il grafo di realizzazione del prodotto;`,
+      `<b>risorse produttive</b>: le macchine che eseguono le operazioni;`,
+      `<b>risorse di trasporto</b>: su supporto fisso (percorso fissato, capacità "infinita", es. nastri) oppure su veicoli, AGV (percorso non fissato, capacità finita);`,
+      `<b>risorse di immagazzinamento</b>: magazzini (di ingresso, per semilavorati, di uscita) e buffer.`])
+    },
+    { h: 'Indici di prestazione', html: `<p><b>Legati alle commesse</b> (produzione su ordine): per il job J<sub>i,j</sub> (j-esima commessa della classe P<sub>i</sub>) si hanno lotto L<sub>i,j</sub>, due date dd<sub>i,j</sub>, dead-line dl<sub>i,j</sub>, completamento c<sub>i,j</sub>, arrivo a<sub>i,j</sub>.</p>${tbl(['indice', 'formula', 'cosa indica'], [
+      ['tardiness', 'T<sub>i,j</sub> = max(c<sub>i,j</sub> − dd<sub>i,j</sub>, 0)', { h: 'ritardo della commessa', c: '' }],
+      ['earliness', 'E<sub>i,j</sub> = max(dd<sub>i,j</sub> − c<sub>i,j</sub>, 0)', { h: 'anticipo della commessa', c: '' }],
+      ['flow time', 'F<sub>i,j</sub> = c<sub>i,j</sub> − a<sub>i,j</sub>', { h: 'tempo di "esecuzione" (senza assemblaggi; con assemblaggi ci si riferisce ai singoli semilavorati)', c: '' }],
+      ['tardiness massima', 'T<sub>i,max</sub> = max<sub>j</sub> β<sub>i,j</sub>T<sub>i,j</sub>', { h: 'massima insoddisfazione del cliente', c: '' }],
+      ['earliness massima', 'E<sub>i,max</sub> = max<sub>j</sub> β<sub>i,j</sub>E<sub>i,j</sub>', { h: 'massimo tempo di immagazzinamento dei prodotti finiti', c: '' }],
+      ['flow time medio e massimo', 'F̄<sub>i</sub> = (1/N) Σ<sub>j</sub> F<sub>i,j</sub>,  F<sub>i,max</sub> = max<sub>j</sub> F<sub>i,j</sub>', { h: 'tempi di attraversamento', c: '' }],
+    ])}<p><b>Legati all'utilizzo delle risorse</b>: dal Gantt delle risorse si leggono i periodi di inattività (<i>idleness</i>) e il makespan.</p><p><b>Legati all'inventario</b>: work in process w.i.p.(t) = Σ<sub>i</sub> Σ<sub>j</sub> γ<sub>i,j</sub> Q<sub>i,j</sub>(t) (quantità presenti pesate) e costo di inventario complessivo C<sub>inv</sub> = (1/C<sub>max</sub>) ∫<sub>0</sub><sup>C<sub>max</sub></sup> w.i.p.(t) dt.</p>` },
+  ],
+  qa: [
+    { q: `Differenza tra flow shop e job shop?`, a: `<p>Nel flow shop tutti i prodotti seguono la stessa sequenza di operazioni sulle stesse risorse; nel job shop ogni categoria di prodotto ha una sequenza diversa. In entrambi il problema è sequenziare i job sulle singole risorse.</p>` },
+    { q: `Quali entità compongono il modello generale di un processo produttivo?`, a: `<p>Prodotti e semilavorati (con il grafo di precedenza delle operazioni), risorse produttive, risorse di trasporto (supporto fisso o AGV) e risorse di immagazzinamento (magazzini e buffer).</p>` },
+    { q: `Cosa misurano tardiness massima ed earliness massima?`, a: `<p>La tardiness massima (pesata) misura la massima insoddisfazione del cliente; l'earliness massima indica il massimo tempo di immagazzinamento dei prodotti finiti.</p>` },
+  ],
+});
+
+// ---------------------------------------------------------------- pagina: come è fatto l'esame
+function renderExam() {
+  const map = [
+    ['penale fissa per ogni lotto in ritardo, o a scaglioni ("1-2 lotti in ritardo: 4 milioni…")', 'ΣU', 'moore', 'Moore'],
+    ['penale per ogni giorno di ritardo e premio per ogni giorno di anticipo: Σ(C − d)', 'ΣL', 'spt', 'SPT'],
+    ['come sopra ma ogni lotto ha la sua importanza: Σw(C − d)', 'Σw·L', 'wspt', 'WSPT'],
+    ['costo per ogni giorno di permanenza / attesa dei lotti', 'ΣF, F̄', 'spt', 'SPT'],
+    ['danno legato al lotto più in ritardo', 'L<sub>max</sub>, T<sub>max</sub>', 'edd', 'EDD'],
+    ['nessun lotto in ritardo e minimo tempo medio', '1 | T<sub>max</sub> = 0 | ΣC', 'smith', 'Smith'],
+    ['costo combinato flusso + ritardo massimo (a·ΣF + b·T<sub>max</sub>)', 'curva di Pareto', 'smithmod', 'Smith modificato'],
+    ['costi h<sub>i</sub>(C<sub>i</sub>) diversi, con precedenze, si guarda il costo massimo', 'h<sub>max</sub>', 'lawler', 'Lawler'],
+    ['lotti che arrivano in giorni diversi, ritardo massimo', '1 | r<sub>j</sub> | L<sub>max</sub>', 'bnb', 'Branch & Bound'],
+    ['due lavorazioni in serie (es. levigatura poi taglio), finire tutto prima possibile', 'F2 || C<sub>max</sub>', 'johnson', 'Johnson'],
+    ['job shop con 3-4 macchine (una magari già sequenziata)', 'Jm || C<sub>max</sub>', 'sb', 'Shifting bottleneck'],
+    ['due job con utensili condivisi', 'J2 | utensili | C<sub>max</sub>', 'piano', 'Piano dei tempi + A*'],
+    ['set-up che dipendono dalla sequenza', '1 | s<sub>ij</sub> | C<sub>max</sub>', 'gg', 'Gilmore e Gomory'],
+  ];
+  const theory = [
+    ['Cos\'è una curva Pareto-efficiente? Descrivi un algoritmo che ne trova i punti.', 'smithmod'],
+    ['Descrivi l\'algoritmo che minimizza la somma dei tempi di completamento rispettando le date di consegna.', 'smith'],
+    ['Descrivi l\'algoritmo per due job che condividono risorse non interrompibili (piano dei tempi, A*).', 'piano'],
+    ['Descrivi l\'algoritmo che minimizza il tempo di completamento di un flow shop su più macchine, considerando tutti i casi.', 'johnson'],
+    ['Descrivi lo shifting bottleneck.', 'sb'],
+    ['Che cos\'è un branch and bound? Cos\'è un rilassamento?', 'bnb'],
+    ['Schema di simulazione event-oriented: la LEA e i sei passi.', 'simulazione'],
+    ['Intervallo di confidenza per una media con varianza nota e non nota.', 'ic'],
+    ['Test del χ² e test di Kolmogorov-Smirnov.', 'chi2'],
+    ['Generatore congruenziale lineare e condizioni di periodo pieno.', 'lcg'],
+    ['Trasformazione inversa e accettazione-reiezione.', 'genva'],
+    ['Warm-up, repliche con cancellazione e medie batch.', 'output'],
+  ];
+  const link = (s) => { const a = BYSLUG.get(s) || TOPIC_BY.get(s); return a ? `<a href="#${s}">${a.num} · ${a.name}</a>` : ''; };
+  app.innerHTML = `
+  <article class="card"><span class="eyebrow">Preparazione</span><h1>Come è fatto l'esame</h1>
+    <p>Dai compiti passati: lo scritto ha di solito <b>tre problemi numerici di scheduling</b> e <b>una o due domande di teoria</b> ("DOMANDA: descrivere l'algoritmo che…").</p>
+    <p>Problemi ricorrenti: un <b>job shop</b> con una macchina già sequenziata (shifting bottleneck + Gantt), lotti con <b>date di consegna e due contratti da confrontare</b>, un <b>flow shop a due macchine</b> (Johnson), una <b>funzione obiettivo con due criteri</b> pesati (Smith modificato e curva di Pareto).</p>
+  </article>` + countdownHTML() + `
+  <section class="card"><h2>Il metodo in 5 passi</h2>${ol([
+    '<b>Traduci il testo</b> in α | β | γ: quante macchine? ci sono r<sub>i</sub>, d<sub>i</sub>, pesi, precedenze, set-up? che cosa costa (somma, massimo, numero di ritardi)?',
+    '<b>Scegli l\'algoritmo</b> e scrivi in una riga perché (usa la tabella qui sotto o il <a href="#home">quiz in home</a>).',
+    '<b>Fai i conti in tabella</b>: sequenza, C, L o T, valore della funzione obiettivo. Disegna il <b>Gantt</b>.',
+    '<b>Controlla</b>: l\'ultimo C su una macchina è Σp; ritardi con le d originali; nello shifting bottleneck il Gantt finale.',
+    '<b>Rispondi alla domanda</b> del testo con una frase (quale contratto, quale sequenza, quanto si paga).',
+  ])}</section>
+  <section class="card"><h2>Dal testo all'algoritmo</h2><p class="small muted">Leggi come è scritta la penale o il costo: ti dice la funzione obiettivo.</p>${tbl(['nel testo c\'è…', 'obiettivo', 'algoritmo'], map.map((m) => [{ h: m[0], c: '' }, { h: m[1] }, { h: `<a href="#${m[2]}">${m[3]}</a>` }]))}</section>
+  <section class="card"><h2>Il problema dei due contratti</h2>
+    <p>Classico: "il cliente vi propone due contratti: quale vi conviene, e perché?".</p>${ol([
+      'Per ogni contratto scrivi la penale come funzione obiettivo (es. contratto 1 a scaglioni sul numero di lotti in ritardo → ΣU; contratto 2 = Σ(C − d) milioni → ΣL).',
+      'Per <b>ciascun</b> contratto trova la sequenza ottima per <b>la sua</b> penale (Moore per ΣU, SPT per ΣL, …) e calcola quanto paghi.',
+      'Confronta i due minimi: conviene il contratto con la penale minima più bassa (attenzione: con Σ(C − d) l\'anticipo è un premio, quindi la penale può essere negativa).',
+      'Scrivi il perché: "con il contratto X, sequenziando con l\'algoritmo Y, pago Z, meno di W dell\'altro".',
+    ])}<p class="small muted">Errore tipico: valutare entrambi i contratti con la stessa sequenza. Ogni contratto va giudicato con la sequenza migliore per lui.</p></section>
+  <section class="card"><h2>Cosa scrivere sempre</h2>${ul(['il nome dell\'algoritmo e perché si applica;', 'la tabella dei passi (non solo il risultato);', 'il Gantt;', 'il valore della funzione obiettivo con le unità (giorni, €, milioni);', 'la risposta alla domanda in una frase.'])}</section>
+  ${qaHTML(theory.map((t) => ({ q: t[0], a: `<p>La risposta è nella scheda ${link(t[1])}, nella sezione delle domande.</p>` })), 'Domande di teoria da preparare')}
+  <nav class="btnrow" aria-label="Altre schede"><a class="btn" href="#${TOPICS[TOPICS.length - 1].slug}">◀ ${TOPICS[TOPICS.length - 1].num} · ${TOPICS[TOPICS.length - 1].name}</a><a class="btn" href="#home">Home ▶</a></nav>`;
+}
+const TOPIC_BY = new Map(TOPICS.map((t) => [t.slug, t]));
+</script>
+<script>
 // ===================== BOOT: pagine, editor, routing =====================
 const app = document.getElementById('app');
 const pick = document.getElementById('pick');
@@ -1991,13 +3470,16 @@ function renderHome() {
   ];
   app.innerHTML = `
   <section class="card">
-    <span class="eyebrow">SPIL · Scheduling</span>
-    <h1>Dispense Scheduling</h1>
-    <p>I 13 algoritmi di scheduling del corso. Per ognuno: l'idea in parole semplici, la ricetta, e un esercizio che puoi modificare e risolvere passo per passo, con Gantt, alberi e grafici disegnati.</p>
-    <p class="small muted">Come usarla per l'esame: risolvi prima su carta, poi premi <b>Avanti</b> e controlla un passo alla volta. Con <b>Esercizio casuale</b> hai numeri sempre nuovi.</p>
+    <span class="eyebrow">SPIL · Simulazione di Processi Industriali e Logistici</span>
+    <h1>Dispense SPIL</h1>
+    <p>I ${ALGOS.length} algoritmi di scheduling e i ${TOPICS.length} argomenti di teoria del corso (simulazione, statistica, numeri casuali, analisi di input e output). Per ognuno: l'idea in parole semplici, come si fa l'esercizio, un esercizio che puoi modificare e risolvere passo per passo, e le domande di teoria con la risposta.</p>
+    <p class="small muted">Come usarla per l'esame: risolvi prima su carta, poi premi <b>Avanti</b> e controlla un passo alla volta. Negli algoritmi, con <b>Esercizio casuale</b> hai numeri sempre nuovi.</p>
+    <div class="btnrow"><a class="btn primary" href="#esame">Come è fatto l'esame ▶</a></div>
   </section>
+  ${countdownHTML()}
   <section class="card"><h2>Quale algoritmo uso?</h2><p class="small muted">Rispondi leggendo il testo dell'esercizio.</p><div class="quiz" id="quiz"></div></section>
-  <section class="card"><h2>I 13 algoritmi</h2><div class="home-grid">${ALGOS.map((a) => `<a class="algo-link" href="#${a.slug}"><span class="n">${a.num}</span><span class="t">${a.name}</span><span class="s">${a.nota}</span></a>`).join('')}</div></section>
+  <section class="card"><h2>I ${ALGOS.length} algoritmi di scheduling</h2><div class="home-grid">${ALGOS.map((a) => `<a class="algo-link" href="#${a.slug}"><span class="n">${a.num}</span><span class="t">${a.name}</span><span class="s">${a.nota}</span></a>`).join('')}</div></section>
+  <section class="card"><h2>Teoria del corso</h2><p class="small muted">Gli argomenti delle slide: domande di teoria e, dove c'è un esercizio, il calcolatore passo per passo.</p><div class="home-grid wide">${TOPICS.map((t) => `<a class="algo-link" href="#${t.slug}"><span class="n tn">${t.num}</span><span class="t">${t.name}</span><span class="s">${t.lab ? 'esercizio + teoria' : 'teoria'}</span></a>`).join('')}</div></section>
   <section class="card"><h2>Notazione α | β | γ</h2><p>α = l'officina (1 macchina, F2 flow shop, J2 o Jm job shop); β = i vincoli (r<sub>i</sub> rilasci, prec precedenze, s<sub>ij</sub> set-up, prmp interruzioni); γ = cosa minimizzi.</p>${tbl(['misura', 'formula', 'significato'], meas.map((m) => [{ h: `<b>${m[0]}</b>` }, { h: m[1] }, { h: m[2], c: '' }]))}</section>`;
   renderQuiz(document.getElementById('quiz'));
 }
@@ -2024,8 +3506,9 @@ function renderAlgo(a) {
   const traps = `<section class="card"><h2>Occhio a</h2><ul class="traps">${a.traps.map((r) => `<li>${r}</li>`).join('')}</ul></section>`;
   const nav = navLinks(a);
   const flow = a.fc ? `<section class="card"><h2>Diagramma di flusso</h2>${flowchart(a.fc)}</section>` : '';
-  if (a.static) { app.innerHTML = head + recipe + flow + traps + nav; return; }
-  app.innerHTML = head + recipe + `
+  const simple = simpleCard(a);
+  if (a.static) { app.innerHTML = head + simple + recipe + flow + traps + nav; return; }
+  app.innerHTML = head + simple + recipe + `
   <section class="card" id="lab"><h2>Prova con i numeri</h2>
     <div class="exrow" id="exrow"></div>
     <p class="small muted" id="exnote"></p>
@@ -2096,7 +3579,8 @@ function renderAlgo(a) {
 function navLinks(a) {
   const i = ALGOS.indexOf(a);
   const prev = ALGOS[i - 1], next = ALGOS[i + 1];
-  return `<nav class="btnrow" aria-label="Altre schede">${prev ? `<a class="btn" href="#${prev.slug}">◀ ${prev.num} · ${prev.name}</a>` : '<a class="btn" href="#home">◀ Home</a>'}${next ? `<a class="btn" href="#${next.slug}">${next.num} · ${next.name} ▶</a>` : '<a class="btn" href="#home">Home ▶</a>'}</nav>`;
+  const after = next || TOPICS[0];
+  return `<nav class="btnrow" aria-label="Altre schede">${prev ? `<a class="btn" href="#${prev.slug}">◀ ${prev.num} · ${prev.name}</a>` : '<a class="btn" href="#home">◀ Home</a>'}${after ? `<a class="btn" href="#${after.slug}">${after.num} · ${after.name} ▶</a>` : '<a class="btn" href="#home">Home ▶</a>'}</nav>`;
 }
 
 // apri un sottoproblema dello shifting bottleneck nel B&B
@@ -2110,18 +3594,24 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------- routing ----------
-pick.innerHTML = `<option value="home">Home · Quale algoritmo?</option>` + ALGOS.map((a) => `<option value="${a.slug}">${a.num} · ${a.name} — ${strip(a.nota)}</option>`).join('');
+pick.innerHTML = `<option value="home">Home · Quale algoritmo?</option><option value="esame">Come è fatto l'esame</option>`
+  + `<optgroup label="Algoritmi di scheduling">${ALGOS.map((a) => `<option value="${a.slug}">${a.num} · ${a.name} — ${strip(a.nota)}</option>`).join('')}</optgroup>`
+  + `<optgroup label="Teoria del corso">${TOPICS.map((t) => `<option value="${t.slug}">${t.num} · ${strip(t.name)}</option>`).join('')}</optgroup>`;
 pick.onchange = () => { location.hash = pick.value; };
 function route() {
   const slug = (location.hash || '').replace('#', '') || 'home';
-  const a = BYSLUG.get(slug);
-  pick.value = a ? slug : 'home';
+  const a = BYSLUG.get(slug), t = TOPIC_BY.get(slug);
+  pick.value = a || t || slug === 'esame' ? slug : 'home';
   if (a) renderAlgo(a);
+  else if (t) renderTopic(t);
+  else if (slug === 'esame') renderExam();
   else renderHome();
+  tickCountdown();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 route();
+setInterval(tickCountdown, 1000);
 
 </script>
 </body>
