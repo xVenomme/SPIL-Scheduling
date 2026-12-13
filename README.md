@@ -5,7 +5,10 @@ Pagina interattiva per prepararsi all'esame di Simulazione dei Processi Industri
 - **13 algoritmi di scheduling**: idea in parole semplici, ricetta, esercizio modificabile risolto passo per passo con Gantt, alberi di enumerazione, piano dei tempi e curva di Pareto. Per ognuno anche una scheda "Spiegato semplice": come riconoscerlo nel testo, come fare l'esercizio, domande di teoria con la risposta.
 - **15 schede di teoria** prese dalle slide del corso, con domande d'esame e, dove c'è un esercizio, un calcolatore passo per passo.
 - **Come è fatto l'esame**: struttura dello scritto, metodo in 5 passi, tabella "dal testo all'algoritmo", il problema dei due contratti.
-- **Conto alla rovescia** agli appelli del 25 gennaio 2027 e del 16 febbraio 2027 (le date sono nell'array `EXAMS` in `index.html`).
+- **Conto alla rovescia** all'appello scelto: 25 gennaio 2027 o 16 febbraio 2027 (le date sono nell'array `EXAMS` in `index.html`).
+- **Schede scritte come appunti**: riassunto "In 30 secondi", elenchi brevi, NB, esempi delle slide e risposte pronte alle domande di teoria.
+- **Segna come studiata**: ogni scheda si può spuntare; in home c'è la barra dei progressi e quante schede al giorno servono.
+- **Tema chiaro / scuro** con il pulsante in alto a destra (senza scelta segue il sistema). Scelte e progressi restano salvati nel browser.
 
 | # | Algoritmo | Problema |
 |---|-----------|----------|
