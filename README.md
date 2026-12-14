@@ -8,7 +8,7 @@ Pagina interattiva per prepararsi all'esame di Simulazione dei Processi Industri
 - **Conto alla rovescia** all'appello scelto: 25 gennaio 2027 o 16 febbraio 2027 (le date sono nell'array `EXAMS` in `index.html`).
 - **Schede scritte come appunti**: riassunto "In 30 secondi", elenchi brevi, NB, esempi delle slide e risposte pronte alle domande di teoria.
 - **Segna come studiata**: ogni scheda si può spuntare; in home c'è la barra dei progressi e quante schede al giorno servono.
-- **Tema chiaro / scuro** con il pulsante in alto a destra (senza scelta segue il sistema). Scelte e progressi restano salvati nel browser.
+- **Tema giorno / notte** con i pulsanti accanto al timer o con quello in alto a destra (senza scelta segue il sistema). Scelte e progressi restano salvati nel browser.
 
 | # | Algoritmo | Problema |
 |---|-----------|----------|
