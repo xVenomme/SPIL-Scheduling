@@ -1,14 +1,18 @@
 # Dispense SPIL
 
-Pagina interattiva per prepararsi all'esame di Simulazione dei Processi Industriali e Logistici (SPIL): gli algoritmi di scheduling e la teoria del corso.
+Sito per preparare l'esame di Simulazione dei Processi Industriali e Logistici (SPIL): https://xvenomme.github.io/SPIL-Scheduling/
 
-- **13 algoritmi di scheduling**: idea in parole semplici, ricetta, esercizio modificabile risolto passo per passo con Gantt, alberi di enumerazione, piano dei tempi e curva di Pareto. Per ognuno anche una scheda "Spiegato semplice": come riconoscerlo nel testo, come fare l'esercizio, domande di teoria con la risposta.
-- **15 schede di teoria** prese dalle slide del corso, con domande d'esame e, dove c'è un esercizio, un calcolatore passo per passo.
-- **Come è fatto l'esame**: struttura dello scritto, metodo in 5 passi, tabella "dal testo all'algoritmo", il problema dei due contratti.
-- **Conto alla rovescia** all'appello scelto: 25 gennaio 2027 o 16 febbraio 2027 (le date sono nell'array `EXAMS` in `index.html`).
-- **Schede scritte come appunti**: riassunto "In 30 secondi", elenchi brevi, NB, esempi delle slide e risposte pronte alle domande di teoria.
-- **Segna come studiata**: ogni scheda si può spuntare; in home c'è la barra dei progressi e quante schede al giorno servono.
-- **Tema giorno / notte** con i pulsanti accanto al timer o con quello in alto a destra (senza scelta segue il sistema). Scelte e progressi restano salvati nel browser.
+- **15 algoritmi di scheduling**: come riconoscerli nel testo, ricetta, esercizio con dati modificabili risolto passo per passo (Gantt, alberi, grafi, curva di Pareto), errori tipici, domande di teoria con la risposta completa.
+- **15 schede di teoria** dalle slide del corso, con calcolatori per gli esercizi di simulazione e statistica.
+- **Archivio di 84 esercizi**: compiti passati, eserciziario e problemi del corso. Prima si sceglie l'algoritmo, poi si verifica il proprio risultato e si guarda lo svolgimento.
+- **Riconosci l'algoritmo**: testi a caso, quattro scelte, la frase che faceva capire il metodo.
+- **Ripasso**: 101 domande a carte; quelle sbagliate tornano prima.
+- **Prova d'esame**: compiti veri o prova mista con il cronometro, soluzioni alla consegna, storico dei punti.
+- **Due contratti**: calcolatore per il problema "quale contratto conviene?".
+- **Calendario di studio** fino all'appello scelto, **formulario** stampabile, **ricerca** (tasto `/`).
+- Tema giorno / notte, uso da telefono, funziona anche senza connessione dopo la prima apertura.
+
+I progressi restano nel browser; dalla home si possono scaricare e ricaricare su un altro dispositivo.
 
 | # | Algoritmo | Problema |
 |---|-----------|----------|
@@ -21,10 +25,12 @@ Pagina interattiva per prepararsi all'esame di Simulazione dei Processi Industri
 | 7 | Smith | 1 \| Tmax = 0 \| ΣC |
 | 8 | Smith modificato | 1 \| Tmax ≤ Δ \| ΣC |
 | 9 | Gilmore e Gomory | 1 \| s_ij \| Cmax |
+| 9b | Flow shop no-wait | F2 \| no-wait \| Cmax |
 | 10 | Johnson | F2 \|\| Cmax |
+| 10b | Jackson (sottosequenze di Johnson) | J2 \|\| Cmax |
 | 11 | Piano dei tempi + A* | J2 \| utensili \| Cmax |
 | 12 | Shifting bottleneck | Jm \|\| Cmax |
-| 13 | Visita in profondità | Fm \|\| Cmax · F |
+| 13 | Visita in profondità (pettine) | linea con assiemature, q = 1 e q = ∞ |
 
 | # | Teoria | Esercizio |
 |---|--------|-----------|
@@ -44,7 +50,9 @@ Pagina interattiva per prepararsi all'esame di Simulazione dei Processi Industri
 | T14 | Introduzione allo scheduling | |
 | T15 | Modelli di processi produttivi | |
 
-## Come aprirla
+## Come è fatto
 
-È un unico file `index.html`, senza installazioni: aprilo nel browser oppure pubblicalo con GitHub Pages
-(Settings → Pages → Branch `main`, cartella `/ (root)`).
+- `index.html` contiene tutto: contenuti, risolutori e pagine. Si apre anche da solo con un doppio clic.
+- `sw.js`, `manifest.webmanifest` e le icone servono per l'uso senza connessione e per aggiungere il sito alla schermata Home.
+- Le date degli appelli sono nell'elenco `EXAMS`, gli esercizi in `EX`, i compiti in `PROVE`, le risposte alle domande uscite in `ASKED`.
+- Pubblicazione: GitHub Pages dal branch `main`, cartella `/ (root)`.
