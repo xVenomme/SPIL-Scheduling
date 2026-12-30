@@ -7,6 +7,7 @@ Sito per preparare l'esame di Simulazione dei Processi Industriali e Logistici (
 - **Fallo tu**: esercizi guidati con numeri sempre nuovi, corretti a ogni passaggio, per tutti gli algoritmi, per i due contratti e per 9 argomenti di simulazione e statistica. Funziona anche sugli esercizi dell'archivio.
 - **A che punto sono**: percentuale per ogni argomento, pesata su quello che esce nei compiti, con la prossima cosa da fare e i passaggi in cui si sbaglia più spesso.
 - **Archivio di 85 esercizi**: compiti passati, eserciziario e problemi del corso. Prima si sceglie l'algoritmo, poi si verifica il proprio risultato e si guarda lo svolgimento.
+- **I miei appunti**: un quaderno per ogni argomento, con il pulsante "Appunti" in ogni scheda (o il tasto `n`). Grassetto, evidenziatore, elenchi, simboli, foto; una frase selezionata nella scheda si aggiunge con un tocco. Si rileggono e si stampano tutti insieme.
 - **Riconosci l'algoritmo**: testi a caso, quattro scelte, la frase che faceva capire il metodo.
 - **Ripasso**: 103 domande a carte; quelle sbagliate tornano prima.
 - **Prova d'esame**: compiti veri o prova mista con il cronometro, testi da stampare, soluzioni alla consegna, storico dei punti.
@@ -14,7 +15,7 @@ Sito per preparare l'esame di Simulazione dei Processi Industriali e Logistici (
 - **Calendario di studio** fino all'appello scelto (con o senza la teoria T1–T13), **formulario** stampabile, **ricerca** (tasto `/`).
 - Tema giorno / notte, uso da telefono, funziona anche senza connessione dopo la prima apertura.
 
-I progressi restano nel browser; dalla home si possono scaricare e ricaricare su un altro dispositivo.
+Progressi e appunti restano nel browser (le foto in IndexedDB); dalla home si possono scaricare e ricaricare su un altro dispositivo.
 
 | # | Algoritmo | Problema |
 |---|-----------|----------|

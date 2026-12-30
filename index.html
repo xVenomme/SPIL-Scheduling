@@ -432,6 +432,71 @@ a.btn.primary { color: var(--card); }
 .mt { display: block; height: 10px; border-radius: 6px; background: var(--accent-soft); overflow: hidden; } .mt i { display: block; height: 100%; background: var(--accent); }
 @media (max-width: 620px) { .pr { grid-template-columns: minmax(0, 1fr) 3.2em; } .pr .mt { grid-column: 1 / -1; grid-row: 2; } .pr .small { grid-column: 1 / -1; } .gph { padding: 12px 10px; } }
 .tg { display: flex; gap: 8px; align-items: baseline; font-size: 0.95rem; }
+/* ---------- i miei appunti ---------- */
+:root { --note: #fffaf0; --note-dot: rgba(150, 120, 40, 0.16); --note-edge: #e9c94a; --hy: #ffe46b; --hg: #b5ecc6; --hp: #ffc4d2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --note: #1f1d15; --note-dot: rgba(255, 224, 130, 0.09); --note-edge: #b8982e; --hy: rgba(255, 214, 70, 0.4); --hg: rgba(76, 196, 137, 0.42); --hp: rgba(255, 110, 150, 0.4); } }
+:root[data-theme="dark"] { --note: #1f1d15; --note-dot: rgba(255, 224, 130, 0.09); --note-edge: #b8982e; --hy: rgba(255, 214, 70, 0.4); --hg: rgba(76, 196, 137, 0.42); --hp: rgba(255, 110, 150, 0.4); }
+.nfab { position: fixed; right: 14px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 15; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px 0 13px; border: 1.5px solid var(--note-edge); border-radius: 999px; background: var(--note); color: var(--ink); font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(20, 30, 20, 0.18); transition: transform 0.15s; }
+.nfab:hover { transform: translateY(-2px); }
+.nfab svg, .nbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nfab.has::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.nfab[hidden], .npanel[hidden], .nscrim[hidden], .nclip[hidden], .ntoast[hidden] { display: none; }
+.npanel { position: fixed; z-index: 30; right: 0; top: 0; bottom: 0; width: clamp(360px, 30vw, 480px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--note); color: var(--ink); border-left: 1px solid var(--note-edge); box-shadow: -10px 0 30px rgba(20, 30, 20, 0.14); animation: nin 0.2s ease-out; }
+@keyframes nin { from { transform: translateX(40px); opacity: 0; } }
+.nhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 14px 14px 10px 20px; border-top: 5px solid var(--note-edge); }
+.nhead span { font-size: 0.85rem; color: var(--muted); }
+.nhead h2 { margin: 0; font-size: 1.2rem; grid-column: 1; }
+.nhead button { grid-column: 2; grid-row: 1 / span 2; }
+.nx { width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--ink); font-size: 1.15rem; cursor: pointer; }
+.nx:hover, .ntools button:hover { background: color-mix(in srgb, var(--note-edge) 26%, transparent); }
+.ntools { border-block: 1px solid color-mix(in srgb, var(--note-edge) 45%, transparent); padding: 4px 10px; display: grid; min-width: 0; }
+.nrow { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+.nrow::-webkit-scrollbar { display: none; }
+.ntools button { flex: none; min-width: 35px; height: 38px; padding: 0 7px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 1rem; cursor: pointer; display: inline-flex; align-items: baseline; justify-content: center; line-height: 38px; }
+.ntools button svg, .ntools .sw i { align-self: center; } .ntools button[data-n="img"] svg { margin-right: 6px; } .ntools sub { line-height: 1; font-size: 0.72em; align-self: center; transform: translateY(0.45em); }
+.ntools button[aria-pressed="true"] { background: color-mix(in srgb, var(--note-edge) 42%, transparent); }
+.ntools .sw i { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, 0.18); }
+.nsep { flex: none; width: 1px; height: 22px; background: color-mix(in srgb, var(--note-edge) 45%, transparent); margin: 0 3px; }
+.nsym button { font-family: var(--font-mono); min-width: 34px; height: 34px; line-height: 34px; padding: 0 6px; font-size: 0.95rem; }
+.ntools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ned, .nbody { overflow-wrap: anywhere; line-height: 1.6; background-image: radial-gradient(var(--note-dot) 1.1px, transparent 1.3px); background-size: 18px 18px; }
+.ned { overflow-y: auto; padding: 16px 20px 40px; outline: none; font-size: 1.04rem; background-attachment: local; overscroll-behavior: contain; }
+.ned.empty::before { content: attr(data-ph); color: var(--muted); float: left; height: 0; pointer-events: none; white-space: pre-line; }
+.ned > *, .nbody > * { margin: 0 0 8px; }
+.ned h3, .nbody h3 { font-size: 1.12rem; margin-top: 14px; color: var(--ink); } .ned > h3:first-child, .nbody > h3:first-child { margin-top: 0; }
+.ned ul, .ned ol, .nbody ul, .nbody ol { padding-left: 1.4em; display: block; } .ned li, .nbody li { margin: 2px 0; }
+.ned blockquote, .nbody blockquote { border-left: 3px solid var(--note-edge); padding: 2px 0 2px 12px; }
+.ned blockquote > *, .nbody blockquote > * { margin: 0 0 4px; }
+mark { color: inherit; border-radius: 3px; padding: 0 2px; } mark.hy { background: var(--hy); } mark.hg { background: var(--hg); } mark.hp { background: var(--hp); }
+.ned span[style*="255, 228, 107"] { background-color: var(--hy) !important; border-radius: 3px; } .ned span[style*="181, 236, 198"] { background-color: var(--hg) !important; border-radius: 3px; } .ned span[style*="255, 196, 210"] { background-color: var(--hp) !important; border-radius: 3px; }
+.ned figure, .nbody figure { position: relative; margin: 10px 0; width: fit-content; max-width: 100%; }
+.ned figure img, .nbody figure img { display: block; max-width: 100%; border-radius: 10px; border: 1px solid var(--line); cursor: zoom-in; background: #fff; min-height: 40px; }
+.nbody figure img { max-height: 520px; }
+.ned figure button { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(15, 20, 17, 0.74); color: #fff; font-size: 0.95rem; cursor: pointer; }
+.nfoot { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; align-items: center; padding: 8px 14px 10px 20px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid color-mix(in srgb, var(--note-edge) 45%, transparent); }
+.nfoot .bad { color: var(--late); font-weight: 700; }
+.lnk { border: 0; background: none; padding: 4px 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.nscrim { position: fixed; inset: 0; z-index: 29; background: rgba(8, 14, 11, 0.5); }
+.card.mynotes { background: var(--note); border-color: var(--note-edge); border-top: 5px solid var(--note-edge); }
+.mynotes .nh { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; } .mynotes .nh h2 { margin: 0; }
+.nbtn { display: inline-flex; align-items: center; gap: 7px; background: transparent; }
+.nbody.cut { max-height: 340px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.nclip { position: absolute; z-index: 25; min-height: 42px; padding: 0 14px; border: 1.5px solid var(--note-edge); border-radius: 999px; background: var(--note); color: var(--ink); font-weight: 700; font-size: 0.92rem; cursor: pointer; box-shadow: 0 6px 18px rgba(20, 30, 20, 0.22); white-space: nowrap; }
+.ntoast { position: fixed; z-index: 40; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--card); font-size: 0.95rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); width: max-content; max-width: calc(100vw - 28px); }
+.ntoast .lnk { color: inherit; font-weight: 700; }
+.nzoom { border: 0; padding: 0; background: none; max-width: 100vw; max-height: 100vh; } .nzoom img { display: block; max-width: 96vw; max-height: 94vh; border-radius: 10px; background: #fff; cursor: zoom-out; } .nzoom::backdrop { background: rgba(5, 9, 7, 0.86); }
+.side .nk { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--note-edge); flex: none; align-self: center; } .side .nk + .ck { margin-left: 0; }
+@media (min-width: 1100px) { .nfab { right: 26px; bottom: 26px; } .ntoast { bottom: 26px; } }
+@media (min-width: 1240px) { body.nopen { padding-right: clamp(360px, 30vw, 480px); } .npanel { box-shadow: none; } }
+@media (max-width: 699px) {
+  .npanel { left: 0; right: 0; width: auto; bottom: auto; top: calc(var(--vt, 0px) + 34px); height: calc(var(--vh, 100dvh) - 34px); border-left: 0; border-radius: 18px 18px 0 0; overflow: hidden; animation-name: nup; }
+  .nhead { padding: 10px 10px 8px 16px; } .ned { padding: 14px 16px 40px; font-size: 1.06rem; } .nfoot { padding: 6px 16px calc(8px + env(safe-area-inset-bottom)); }
+  .ntools .nrow:first-child button { min-width: 32px; padding: 0 5px; } .nrow:first-child .nsep { margin: 0 1px; }
+  html:has(body.nopen) { overflow: hidden; }
+}
+@keyframes nup { from { transform: translateY(60px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .npanel { animation: none; } .nfab { transition: none; } }
+@media print { .nfab, .npanel, .nscrim, .nclip, .ntoast { display: none !important; } .nbody.cut { max-height: none; -webkit-mask-image: none; mask-image: none; } .nbody { background: none; } body.nopen { padding-right: 0; } }
 @media print {
   .side, .tabs, .topbar, footer, .toc, .btnrow, .donerow, .exrow, #lab, .result, .guide, .clock, .skip { display: none !important; }
   body { padding: 0; background: #fff; color: #000; font-size: 10.5pt; }
@@ -465,7 +530,7 @@ a.btn.primary { color: var(--card); }
   <a href="#prova"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2M9.5 2.5h5"/></svg>Prova</a>
 </nav>
 <dialog id="sdlg" class="sdlg" aria-label="Cerca nel sito"><form method="dialog" class="sbar"><input id="sq" type="search" placeholder="Cerca: no-wait, warm-up, penale…" autocomplete="off" aria-label="Cerca"><button class="btn" value="x">Chiudi</button></form><div id="sres"></div></dialog>
-<footer>Dati, progressi e preferenze restano solo in questo browser.</footer>
+<footer>Appunti, progressi e preferenze restano solo in questo browser.</footer>
 
 <script>
 // ===================== CORE: risolutori puri =====================
@@ -2868,7 +2933,7 @@ const theoryCard = (a) => (EXPLAIN[a.slug] ? qaHTML(EXPLAIN[a.slug].teoria, 'Teo
 function simpleCard(a) {
   const e = EXPLAIN[a.slug];
   if (!e) return '';
-  return `<section class="card simple"><span class="eyebrow">I miei appunti</span><h2>In breve</h2>
+  return `<section class="card simple"><span class="eyebrow">Da sapere</span><h2>In breve</h2>
     <h3>Lo riconosco se…</h3><ul class="kwlist">${e.riconosci.map((r) => `<li>${r}</li>`).join('')}</ul>
     <h3>L'idea</h3>${ul(e.come)}
     <h3>All'esame scrivo</h3>${ul(e.scrivo)}
@@ -5533,6 +5598,7 @@ function renderHome() {
   <section class="card"><h2>Allenati</h2><div class="tiles">
     <a class="tile" href="#guida"><b>Fallo tu</b><span>Esercizi nuovi, corretti a ogni passaggio</span></a>
     <a class="tile" href="#progressi"><b>A che punto sono</b><span>${readyPct(readiness(), wOf)}% dello scheduling, e cosa fare adesso</span></a>
+    <a class="tile" href="#appunti"><b>I miei appunti</b><span>${noteSlugs().length ? `Hai scritto su ${pl(noteSlugs().length, 'argomento', 'argomenti')}` : 'Un quaderno per ogni argomento, anche con le foto'}</span></a>
     <a class="tile" href="#esercizi"><b>Archivio esercizi</b><span>${ok} giusti su ${EX.length}</span></a>
     <a class="tile" href="#riconosci"><b>Riconosci l'algoritmo</b><span>Leggi il testo, scegli il metodo</span></a>
     <a class="tile" href="#ripasso"><b>Ripasso</b><span>${CARDS.length} domande, quelle sbagliate tornano prima</span></a>
@@ -5544,25 +5610,26 @@ function renderHome() {
   <section class="card"><h2>Quale algoritmo uso?</h2><p class="small muted">Rispondi leggendo il testo dell'esercizio.</p><div class="quiz" id="quiz"></div></section>
   <section class="card"><h2>Algoritmi di scheduling</h2><div class="home-grid">${ALGOS.map((a) => `<a class="algo-link${DONE.has(a.slug) ? ' done' : ''}" href="#${a.slug}"><span class="n">${a.num}</span><span class="t">${a.name}</span><span class="s">${a.nota}</span></a>`).join('')}</div></section>
   <section class="card"><h2>Teoria del corso</h2><div class="home-grid wide">${TOPICS.map((t) => `<a class="algo-link${DONE.has(t.slug) ? ' done' : ''}" href="#${t.slug}"><span class="n tn">${t.num}</span><span class="t">${t.name}</span><span class="s">${t.lab ? 'esercizio + teoria' : 'teoria'}</span></a>`).join('')}</div></section>
-  <section class="card"><h2>I tuoi progressi</h2><p>Sono salvati solo in questo browser. Per portarli su un altro dispositivo, o per non perderli, scarica una copia e caricala dall'altra parte.</p><div class="btnrow"><button type="button" class="btn" data-bk="out">Scarica copia</button><button type="button" class="btn" data-bk="in">Carica copia</button><button type="button" class="btn" data-bk="del">Azzera</button><input type="file" id="bkf" accept="application/json,.json" hidden></div><p class="small" id="bkm" role="status"></p></section>`;
+  <section class="card"><h2>Progressi e appunti</h2><p>Sono salvati solo in questo browser. Per portarli su un altro dispositivo, o per non perderli, scarica una copia e caricala dall'altra parte: dentro ci sono anche i tuoi appunti con le foto.</p><div class="btnrow"><button type="button" class="btn" data-bk="out">Scarica copia</button><button type="button" class="btn" data-bk="in">Carica copia</button><button type="button" class="btn" data-bk="del">Azzera</button><input type="file" id="bkf" accept="application/json,.json" hidden></div><p class="small" id="bkm" role="status"></p></section>`;
   renderQuiz(document.getElementById('quiz'));
 }
 const BKEYS = ['spil-done', 'spil-ex', 'spil-fc', 'spil-ric', 'spil-prove', 'spil-off', 'spil-gd', 'spil-teo', 'spil-exam', 'spil-theme'];
 let wipe = 0;
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-bk]');
   if (!b) return;
-  const msg = document.getElementById('bkm');
+  const msg = (!b.closest('.npanel') && document.getElementById('bkm')) || document.getElementById('nstat');
   if (b.dataset.bk === 'out') {
     const o = {}; BKEYS.forEach((k) => { const v = store.get(k); if (v !== null) o[k] = v; });
+    await notesOut(o);
     const u = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })), a = document.createElement('a');
     a.href = u; a.download = `spil-progressi-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
     msg.textContent = 'Copia scaricata.';
   } else if (b.dataset.bk === 'in') {
     const f = document.getElementById('bkf');
-    f.onchange = async () => { try { const o = JSON.parse(await f.files[0].text()); const ks = BKEYS.filter((k) => typeof o[k] === 'string'); if (!ks.length) throw new Error(); ks.forEach((k) => store.set(k, o[k])); location.reload(); } catch (x) { msg.textContent = 'Questo file non è una copia dei progressi.'; } };
+    f.onchange = async () => { try { const o = JSON.parse(await f.files[0].text()); const ks = BKEYS.filter((k) => typeof o[k] === 'string'); if (!ks.length && !o['spil-note']) throw new Error(); await notesIn(o); ks.forEach((k) => store.set(k, o[k])); location.reload(); } catch (x) { msg.textContent = 'Questo file non è una copia dei progressi.'; } };
     f.click();
-  } else if (Date.now() - wipe < 5000) { BKEYS.filter((k) => !/exam|theme/.test(k)).forEach((k) => { try { localStorage.removeItem(k); } catch (x) { /* niente memoria */ } }); location.reload(); } else { wipe = Date.now(); msg.textContent = 'Cancella schede studiate, esercizi, ripasso e prove. Premi di nuovo "Azzera" per confermare.'; }
+  } else if (Date.now() - wipe < 5000) { BKEYS.filter((k) => !/exam|theme/.test(k)).forEach((k) => { try { localStorage.removeItem(k); } catch (x) { /* niente memoria */ } }); location.reload(); } else { wipe = Date.now(); msg.textContent = 'Cancella schede studiate, esercizi, ripasso e prove; gli appunti restano. Premi di nuovo "Azzera" per confermare.'; }
 });
 
 // ---------- come è fatto l'esame ----------
@@ -5843,13 +5910,13 @@ let GP = null;
 function renderGuida() {
   app.onclick = null;
   const weak = readiness().filter((r) => GUIDE[r.s]);
-  const s = GP || weak[0].s;
+  const s = NT = GP || weak[0].s;
   const chip = (x) => `<button type="button" class="chip" data-gp="${x}" aria-pressed="${x === s}">${esc(strip(nameOf(x)))}${GD[x] ? ` · ${GD[x].l}%` : ''}</button>`;
   app.innerHTML = `<article class="card"><h1>Fallo tu</h1><p class="lead">Esercizi sempre nuovi da risolvere un passaggio alla volta. Tieni carta e penna accanto: scrivi il conto, inseriscilo, e sai subito se è giusto.</p>${GP ? '' : `<p>Parto da <b>${nameOf(s)}</b>: è quello che ti serve di più adesso.</p>`}
     <details class="more"><summary>Scegli un altro argomento</summary><p class="gl">Algoritmi</p><div class="exrow">${ALGOS.filter((a) => GUIDE[a.slug]).map((a) => chip(a.slug)).join('')}${chip('contratti')}</div><p class="gl">Simulazione e statistica</p><div class="exrow">${TOPICS.filter((t) => GUIDE[t.slug]).map((t) => chip(t.slug)).join('')}</div></details></article>
     <section class="card guide"><h2>${nameOf(s)}</h2><p class="small"><a href="#${s}">Apri la scheda</a> se non ti ricordi la regola.</p><div id="ghost"></div></section>`;
   startGuide(document.getElementById('ghost'), s, newData(s));
-  app.onclick = (e) => { const b = e.target.closest('[data-gp]'); if (b) { GP = b.dataset.gp; renderGuida(); scrollTo(0, 0); } };
+  app.onclick = (e) => { const b = e.target.closest('[data-gp]'); if (b) { GP = b.dataset.gp; renderGuida(); scrollTo(0, 0); routeNotes(); } };
 }
 
 // ---------- a che punto sono ----------
@@ -5890,6 +5957,301 @@ function renderProgressi() {
   <section class="card"><h2>Teoria del corso</h2><div class="prs">${t.map(row).join('')}</div></section>`;
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-gw]'); if (b) GP = b.dataset.gw; });
+// ===================== I MIEI APPUNTI: un quaderno per ogni argomento =====================
+// testo in localStorage (spil-note: {scheda: {h: html pulito, t: quando}}), foto in IndexedDB
+let NOTE = readJ('spil-note', {});
+let NT = null, NO = null;                   // argomento della pagina, argomento aperto nel pannello
+const HC = { hy: 'rgb(255, 228, 107)', hg: 'rgb(181, 236, 198)', hp: 'rgb(255, 196, 210)' };
+const nIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M3.5 7H6M3.5 12H6M3.5 17H6M10 8h5.5M10 12h5.5"/></svg>';
+const nTitle = (s) => (s === 'contratti' ? 'Due contratti' : `${cardOf(s).num} · ${cardOf(s).name}`);
+const hasNote = (s) => !!NOTE[s];
+const noteSlugs = () => ORDER.concat('contratti').filter(hasNote);
+
+// ---------- foto ----------
+const imgDB = (mode, f) => new Promise((ok, no) => {
+  let q; try { q = indexedDB.open('spil', 1); } catch (e) { no(e); return; }
+  q.onupgradeneeded = () => q.result.createObjectStore('img');
+  q.onerror = () => no(q.error);
+  q.onsuccess = () => { const db = q.result, t = db.transaction('img', mode), r = f(t.objectStore('img')); t.oncomplete = () => { db.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; };
+});
+const IURL = new Map();
+async function hydrate(root) {
+  for (const im of root.querySelectorAll('img[data-i]')) {
+    const id = im.dataset.i;
+    try { if (!IURL.has(id)) { const b = await imgDB('readonly', (s) => s.get(id)); if (b) IURL.set(id, URL.createObjectURL(b)); } } catch (e) { /* foto non leggibile */ }
+    if (IURL.has(id)) im.src = IURL.get(id); else im.alt = 'Foto non presente su questo dispositivo';
+  }
+}
+const noteImgs = (o) => new Set(Object.values(o).flatMap((x) => [...x.h.matchAll(/data-i="([a-z0-9]+)"/g)].map((m) => m[1])));
+async function shrink(file) {
+  const u = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = u; await im.decode();
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    return await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('foto'))), 'image/jpeg', 0.82));
+  } finally { URL.revokeObjectURL(u); }
+}
+
+// ---------- pulizia: restano solo i pochi tag che servono ----------
+const BLK = /^(P|DIV|UL|OL|LI|H[1-6]|BLOCKQUOTE|FIGURE|TABLE|TR|SECTION|ARTICLE)$/;
+// accetta testo html oppure direttamente un elemento della pagina
+function cleanNote(src) {
+  const root = typeof src === 'string' ? new DOMParser().parseFromString(`<body>${src}</body>`, 'text/html').body : src;
+  // voci di elenco rimaste senza elenco (selezione a metà di una lista): le rimetto in un elenco
+  const kids = (n) => { const lst = /^(UL|OL)$/.test(n.tagName || ''); let o = '', li = ''; n.childNodes.forEach((c) => { const x = walk(c); if (!lst && c.nodeType === 1 && c.tagName === 'LI') li += x; else { if (li && x.trim()) { o += `<ul>${li}</ul>`; li = ''; } o += x; } }); return o + (li ? `<ul>${li}</ul>` : ''); };
+  function walk(n) {
+    if (n.nodeType === 3) return esc(n.nodeValue.replace(/\u200b/g, ''));
+    if (n.nodeType !== 1) return '';
+    const t = n.tagName.toUpperCase();
+    if (/^(SCRIPT|STYLE|SVG|BUTTON|INPUT|SELECT|TEXTAREA|TEMPLATE|IFRAME|OBJECT|HEAD|TITLE|NOSCRIPT)$/.test(t)) return '';
+    if (t === 'BR') return '<br>';
+    if (t === 'IMG') return /^[a-z0-9]{6,20}$/.test(n.dataset.i || '') ? `<figure><img data-i="${n.dataset.i}" alt="Foto dei miei appunti"></figure>` : '';
+    let x = kids(n);
+    const has = [...n.children].some((c) => BLK.test(c.tagName) || c.tagName === 'IMG');
+    if (/^(B|STRONG)$/.test(t)) return x && !has ? `<b>${x}</b>` : x;
+    if (/^(I|EM)$/.test(t)) return x && !has ? `<i>${x}</i>` : x;
+    if (/^(U|SUB|SUP)$/.test(t)) return x && !has ? `<${t.toLowerCase()}>${x}</${t.toLowerCase()}>` : x;
+    if (t === 'MARK' || t === 'SPAN' || t === 'FONT') {
+      const bg = (n.style.backgroundColor || '').replace(/\s+/g, ' '), c = t === 'MARK' ? (HC[n.className] ? n.className : 'hy') : n.className === 'hl' ? 'hy' : Object.keys(HC).find((k) => HC[k] === bg);
+      if (+n.style.fontWeight >= 600 || n.style.fontWeight === 'bold') x = x && `<b>${x}</b>`;
+      return c && x && !has ? `<mark class="${c}">${x}</mark>` : x;
+    }
+    if (t === 'LI') return `<li>${x}</li>`;
+    if (/^(UL|OL)$/.test(t)) return x.includes('<li>') ? `<${t.toLowerCase()}>${x}</${t.toLowerCase()}>` : x;
+    if (/^H[1-6]$/.test(t)) return x.trim() ? `<h3>${x}</h3>` : '';
+    if (t === 'BLOCKQUOTE') return x.trim() ? `<blockquote>${x}</blockquote>` : '';
+    if (t === 'TD' || t === 'TH') return x + ' &nbsp; ';
+    if (t === 'TR') return `<p>${x.replace(/( &nbsp; )+$/, '')}</p>`;
+    if (/^(P|DIV|SECTION|ARTICLE|LABEL|SUMMARY)$/.test(t)) return has || (n.parentElement && n.parentElement.tagName === 'LI') ? x : `<p>${x || '<br>'}</p>`;
+    return x;
+  }
+  return kids(root).replace(/(<p>(<br>|\s|&nbsp;)*<\/p>\s*)+(?=<(figure|ul|ol|h3|blockquote)>)/g, '').replace(/(<p><br><\/p>\s*){2,}/g, '<p><br></p>').replace(/(<p>(<br>|\s|&nbsp;)*<\/p>\s*)+$/, '').replace(/^(<p>(<br>|\s|&nbsp;)*<\/p>\s*)+/, '').trim();
+}
+const blank = (h) => !/<img/.test(h) && !strip(h).replace(/&nbsp;|\s/g, '');
+// nel riquadro di scrittura gli evidenziati sono span colorati: così annulla e togli funzionano da soli
+const toEdit = (h) => h.replace(/<mark class="(h[ygp])">/g, (m, c) => `<span style="background-color: ${HC[c]}">`).replace(/<\/mark>/g, '</span>').replace(/<figure>(<img[^>]*>)<\/figure>/g, '<figure contenteditable="false">$1<button type="button" aria-label="Togli la foto">✕</button></figure>');
+
+function putNote(s, h) {
+  NOTE = readJ('spil-note', {});            // un'altra scheda del browser può aver salvato altri argomenti
+  if (blank(h)) delete NOTE[s]; else NOTE[s] = { h, t: Date.now() };
+  try { localStorage.setItem('spil-note', JSON.stringify(NOTE)); } catch (e) { return false; }
+  if (!putNote.asked && navigator.storage && navigator.storage.persist) { putNote.asked = true; navigator.storage.persist().catch(() => {}); }
+  return true;
+}
+
+// ---------- il pannello ----------
+document.body.insertAdjacentHTML('beforeend', `<button type="button" class="nfab" id="nfab" title="I miei appunti (tasto n)" hidden>${nIcon}<span>Appunti</span></button>
+<div class="nscrim" id="nscrim" hidden></div>
+<section class="npanel" id="npanel" role="dialog" aria-labelledby="nttl" hidden>
+  <div class="nhead"><span>I miei appunti</span><h2 id="nttl"></h2><button type="button" class="nx" id="nclose" aria-label="Chiudi gli appunti" title="Chiudi (Esc)">✕</button></div>
+  <div class="ntools" id="ntools"><div class="nrow" role="toolbar" aria-label="Formato">
+    <button type="button" data-n="bold" title="Grassetto" aria-label="Grassetto"><b>B</b></button>
+    <button type="button" class="sw" data-n="hy" title="Evidenzia in giallo" aria-label="Evidenzia in giallo"><i style="background:${HC.hy}"></i></button><button type="button" class="sw" data-n="hg" title="Evidenzia in verde" aria-label="Evidenzia in verde"><i style="background:${HC.hg}"></i></button><button type="button" class="sw" data-n="hp" title="Evidenzia in rosa" aria-label="Evidenzia in rosa"><i style="background:${HC.hp}"></i></button><span class="nsep"></span>
+    <button type="button" data-n="h3" title="Titoletto" aria-label="Titoletto"><b>T</b></button>
+    <button type="button" data-n="ul" title="Elenco" aria-label="Elenco"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+    <button type="button" data-n="sub" title="Pedice" aria-label="Pedice">x<sub>2</sub></button><span class="nsep"></span>
+    <button type="button" data-n="img" title="Aggiungi una foto"><svg viewBox="0 0 24 24"><path d="M4 7h3.5L9 4.5h6L16.5 7H20v12H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Foto</button>
+    <button type="button" data-n="undo" title="Annulla" aria-label="Annulla"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+  <div class="nrow nsym" role="toolbar" aria-label="Simboli">${['C<sub>max</sub>', 'L<sub>max</sub>', 'T<sub>max</sub>'].map((x) => `<button type="button" data-h="${esc(x)}">${x}</button>`).join('')}${[...'ΣΔτφρλμσ≤≥≠≈→⇒·×√∞⌈⌉'].map((x) => `<button type="button" data-t="${x}">${x}</button>`).join('')}</div></div>
+  <div class="ned" id="ned" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="nttl" spellcheck="true" data-ph="Scrivi quello che vuoi ricordare di questo argomento.&#10;Si salva da solo."></div>
+  <div class="nfoot"><span id="nstat" role="status"></span><button type="button" class="lnk" data-bk="out">Scarica una copia</button></div>
+</section><input type="file" id="nfile" accept="image/*" multiple hidden>
+<button type="button" class="nclip" id="nclip" hidden>+ Mettilo negli appunti</button><div class="ntoast" id="ntoast" role="status" hidden></div><dialog class="nzoom" id="nzoom" aria-label="Foto ingrandita"><img alt="Foto ingrandita"></dialog>`);
+const nel = (id) => document.getElementById(id), ned = nel('ned');
+try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* vecchi browser */ }
+let nTimer = null, nRange = null;
+const markEmpty = () => ned.classList.toggle('empty', !ned.textContent.replace(/\u200b/g, '').trim() && !ned.querySelector('img, li'));
+function flushNote() {
+  if (!nTimer) return;
+  clearTimeout(nTimer); nTimer = null;
+  if (!NO) return;
+  const ok = putNote(NO, cleanNote(ned)), st = nel('nstat');
+  st.className = ok ? '' : 'bad'; st.textContent = ok ? 'Salvato in questo browser' : 'Non salvato: la memoria del browser è piena o bloccata. Copia il testo altrove.';
+  syncNotes();
+}
+const dirty = () => { markEmpty(); nel('nstat').className = ''; nel('nstat').textContent = 'Salvo…'; clearTimeout(nTimer); nTimer = setTimeout(flushNote, 500); };
+function fillNote(s) {
+  NO = s; nel('nttl').innerHTML = nTitle(s);
+  ned.innerHTML = NOTE[s] ? toEdit(NOTE[s].h) + '<p><br></p>' : '<p><br></p>';
+  nel('nstat').className = ''; nel('nstat').textContent = NOTE[s] ? `Ultima modifica: ${new Date(NOTE[s].t).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}` : '';
+  markEmpty(); hydrate(ned); ned.scrollTop = 0;
+}
+const caretEnd = () => { const r = document.createRange(), s = getSelection(); r.selectNodeContents(ned.lastElementChild || ned); r.collapse(false); s.removeAllRanges(); s.addRange(r); ned.scrollTop = ned.scrollHeight; };
+function openNote(s) {
+  if (NO !== s) { flushNote(); fillNote(s); }
+  nel('npanel').hidden = false; nel('nscrim').hidden = innerWidth >= 700; document.body.classList.add('nopen');
+  fitSheet(); syncNotes(); hideClip(); ned.focus({ preventScroll: true }); caretEnd();
+}
+function closeNote() {
+  if (nel('npanel').hidden) return;
+  flushNote(); NO = null;
+  nel('npanel').hidden = nel('nscrim').hidden = true; document.body.classList.remove('nopen');
+  syncNotes(); if (!nel('nfab').hidden) nel('nfab').focus({ preventScroll: true });
+}
+// su telefono il pannello segue lo spazio lasciato libero dalla tastiera
+function fitSheet() { const v = window.visualViewport; if (!v || nel('npanel').hidden) return; nel('npanel').style.setProperty('--vh', v.height + 'px'); nel('npanel').style.setProperty('--vt', v.offsetTop + 'px'); }
+if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
+addEventListener('resize', () => { if (NO) nel('nscrim').hidden = innerWidth >= 700; });
+
+// ---------- comandi ----------
+const cmd = (c, v) => document.execCommand(c, false, v);
+const inMark = () => { const n = getSelection().anchorNode, e = n && (n.nodeType === 1 ? n : n.parentElement), m = e && e.closest('.ned span[style*="background"]'); return m ? m.style.backgroundColor : ''; };
+function toolState() {
+  const q = (c) => { try { return document.queryCommandState(c); } catch (e) { return false; } }, m = inMark();
+  nel('ntools').querySelectorAll('[data-n]').forEach((b) => { const k = b.dataset.n; if (k === 'img' || k === 'undo') return; b.setAttribute('aria-pressed', k === 'bold' ? q('bold') : k === 'ul' ? q('insertUnorderedList') : k === 'sub' ? q('subscript') : k === 'h3' ? /h3/i.test(document.queryCommandValue('formatBlock')) : m === HC[k]); });
+}
+nel('ntools').addEventListener('mousedown', (e) => e.preventDefault());   // il cursore resta nel testo
+nel('ntools').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.n;
+  if (k === 'img') { const s = getSelection(); nRange = s.rangeCount && ned.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null; nel('nfile').click(); return; }
+  if (!ned.contains(getSelection().anchorNode)) { ned.focus(); caretEnd(); }
+  if (b.dataset.t) cmd('insertText', b.dataset.t);
+  else if (b.dataset.h) cmd('insertHTML', b.dataset.h + '&nbsp;');
+  else if (k === 'bold') cmd('bold'); else if (k === 'undo') cmd('undo'); else if (k === 'sub') cmd('subscript'); else if (k === 'ul') cmd('insertUnorderedList');
+  else if (k === 'h3') cmd('formatBlock', /h3/i.test(document.queryCommandValue('formatBlock')) ? '<p>' : '<h3>');
+  else if (HC[k]) { if (getSelection().isCollapsed && !inMark()) { nel('nstat').textContent = 'Prima seleziona le parole da evidenziare.'; return; } const off = inMark() === HC[k]; if (getSelection().isCollapsed) { const n = getSelection().anchorNode.parentElement.closest('span'); const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } cmd('styleWithCSS', true); cmd('hiliteColor', off ? 'transparent' : HC[k]); cmd('styleWithCSS', false); }
+  dirty(); toolState();
+});
+document.addEventListener('selectionchange', () => { if (NO && ned.contains(getSelection().anchorNode)) toolState(); });
+const AUTO = { '->': '→', '<=': '≤', '>=': '≥', '!=': '≠' };
+ned.addEventListener('input', (e) => {
+  if (!ned.firstChild) { ned.innerHTML = '<p><br></p>'; caretEnd(); }
+  const s = getSelection(), n = s.anchorNode, o = s.anchorOffset;
+  if (!e.isComposing && e.inputType === 'insertText' && n && n.nodeType === 3 && s.isCollapsed) {
+    const two = n.nodeValue.slice(Math.max(0, o - 2), o), pick2 = () => { const r = document.createRange(); r.setStart(n, o - 2); r.setEnd(n, o); s.removeAllRanges(); s.addRange(r); };
+    if (AUTO[two]) { pick2(); cmd('insertText', AUTO[two]); }
+    else if (/^[-*][ \u00a0]$/.test(n.nodeValue) && o === 2 && !n.parentElement.closest('li')) { pick2(); cmd('delete'); cmd('insertUnorderedList'); const l = getSelection().anchorNode, u = l && (l.nodeType === 1 ? l : l.parentElement).closest('ul'), v = u && u.previousElementSibling; if (v && v.tagName === 'P' && !v.textContent.trim() && !v.querySelector('img')) v.remove(); }
+  }
+  dirty();
+});
+ned.addEventListener('paste', (e) => {
+  const d = e.clipboardData; if (!d) return;
+  const f = [...d.files].filter((x) => x.type.startsWith('image/')), h = d.getData('text/html');
+  e.preventDefault();
+  if (f.length && !h) { const s = getSelection(); nRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; addPhotos(f); return; }
+  if (h) { const c = cleanNote(h); cmd('insertHTML', toEdit(c.replace(/^<p>([^]*)<\/p>$/, (m, x) => (/<p>/.test(x) ? m : x)))); hydrate(ned); } else cmd('insertText', d.getData('text/plain'));
+  dirty();
+});
+ned.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+ned.addEventListener('drop', (e) => { const f = [...e.dataTransfer.files].filter((x) => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); nRange = null; addPhotos(f); } });
+nel('nfile').onchange = () => { const f = [...nel('nfile').files]; nel('nfile').value = ''; if (f.length) addPhotos(f); };
+async function addPhotos(files) {
+  const s = NO; if (!s) return;
+  nel('nstat').className = ''; nel('nstat').textContent = 'Carico la foto…';
+  let at = nRange && ned.contains(nRange.startContainer) ? nRange.startContainer : ned.lastElementChild;
+  while (at && at.parentNode !== ned && at !== ned) at = at.parentNode;
+  if (!at || at === ned) at = ned.lastElementChild;
+  let bad = 0;
+  for (const f of files) {
+    try {
+      const b = await shrink(f), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await imgDB('readwrite', (q) => q.put(b, id));
+      if (NO !== s) { const o = NOTE[s] ? NOTE[s].h : ''; putNote(s, o + `<figure><img data-i="${id}" alt="Foto dei miei appunti"></figure>`); syncNotes(); continue; }
+      IURL.set(id, URL.createObjectURL(b));
+      const t = document.createElement('div'); t.innerHTML = toEdit(`<figure><img data-i="${id}" alt="Foto dei miei appunti"></figure>`);
+      const fig = t.firstChild; fig.querySelector('img').src = IURL.get(id);
+      if (at) { at.after(fig); if (at.tagName === 'P' && !at.textContent.trim() && !at.querySelector('img')) at.remove(); } else ned.append(fig);
+      at = fig;
+    } catch (e) { bad++; }
+  }
+  if (NO !== s) return;
+  if (!at || !at.nextElementSibling) ned.insertAdjacentHTML('beforeend', '<p><br></p>');
+  dirty(); if (at && at.scrollIntoView) at.scrollIntoView({ block: 'nearest' });
+  if (bad) { flushNote(); nel('nstat').className = 'bad'; nel('nstat').textContent = 'Una foto non si è caricata: prova con un JPG o uno screenshot.'; }
+}
+const zoom = (im) => { if (!im.src) return; const d = nel('nzoom'); d.querySelector('img').src = im.src; d.showModal(); };
+nel('nzoom').onclick = () => nel('nzoom').close();
+ned.addEventListener('click', (e) => { const b = e.target.closest('figure button'); if (b) { b.closest('figure').remove(); dirty(); } else if (e.target.matches('figure img')) zoom(e.target); });
+nel('nfab').onclick = () => openNote(NT);
+nel('nclose').onclick = closeNote; nel('nscrim').onclick = closeNote;
+nel('npanel').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeNote(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') { e.preventDefault(); nel('ntools').querySelector('[data-n=hy]').click(); } });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-note]'); if (b) openNote(b.dataset.note); const m = e.target.closest('[data-more]'); if (m) { const x = m.closest('.mynotes').querySelector('.nbody'); const c = x.classList.toggle('cut'); m.textContent = c ? 'Mostra tutto' : 'Riduci'; } if (e.target.matches('.nbody figure img')) zoom(e.target); });
+addEventListener('pagehide', flushNote);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushNote(); });
+addEventListener('storage', (e) => { if (e.key !== 'spil-note') return; NOTE = readJ('spil-note', {}); if (NO && !nTimer && document.activeElement !== ned) fillNote(NO); syncNotes(); });
+
+// ---------- dentro la pagina ----------
+const noteCard = (s, title) => `<section class="card mynotes" data-ns="${s}"><div class="nh"><h2>${title || 'I miei appunti'}</h2><div class="btnrow">${title ? `<a class="btn" href="#${s}">Apri la scheda</a>` : ''}<button type="button" class="btn nbtn" data-note="${s}">Modifica</button></div></div><div class="nbody">${NOTE[s].h}</div></section>`;
+function trimNotes() { app.querySelectorAll('.mynotes .nbody').forEach((b) => { if (b.scrollHeight > 420 && !b.nextElementSibling) { b.classList.add('cut'); b.insertAdjacentHTML('afterend', '<div class="btnrow"><button type="button" class="lnk" data-more="1">Mostra tutto</button></div>'); } }); }
+// aggiorna pulsante, riquadro nella scheda e indice; non tocca il resto della pagina
+function syncNotes() {
+  const f = nel('nfab');
+  f.hidden = !NT || !!NO; f.classList.toggle('has', !!NT && hasNote(NT)); f.setAttribute('aria-label', NT ? `${hasNote(NT) ? 'Apri' : 'Scrivi'} i miei appunti su ${strip(nTitle(NT))}` : 'Appunti');
+  if (lastSlug === 'appunti') { const y = scrollY; renderAppunti(); scrollTo(0, y); }
+  else if (NT && lastSlug !== 'guida') {
+    const old = app.querySelector(':scope > .mynotes'), open = old && !old.querySelector('.nbody.cut');
+    if (old && hasNote(NT) && old.dataset.t === String(NOTE[NT].t)) return;
+    const y0 = old ? old.offsetHeight : 0, above = old && old.getBoundingClientRect().bottom < 0, first = app.firstElementChild;
+    if (old) old.remove();
+    if (hasNote(NT)) { const toc = app.querySelector(':scope > .toc'); (toc || first).insertAdjacentHTML('afterend', noteCard(NT)); const c = app.querySelector(':scope > .mynotes'); c.dataset.t = NOTE[NT].t; hydrate(c).then(() => { if (!open || !old) trimNotes(); }); if (!open || !old) trimNotes(); }
+    const now = app.querySelector(':scope > .mynotes');
+    if (!old !== !now) { const toc = app.querySelector(':scope > .toc'); if (toc) { toc.remove(); drawToc(); } }
+    if (above) scrollBy(0, (now ? now.offsetHeight : 0) - y0);
+  }
+  drawSide(lastSlug || 'home');
+}
+function routeNotes() {
+  if (NO && NT && NO !== NT && lastSlug !== 'appunti') { flushNote(); fillNote(NT); } else if (NO && !NT && lastSlug !== 'appunti') closeNote();
+  hideClip(); nel('ntoast').hidden = true; syncNotes();
+}
+function renderAppunti() {
+  app.onclick = null;
+  const l = noteSlugs(), no = ORDER.concat('contratti').filter((s) => !hasNote(s));
+  app.innerHTML = `<article class="card"><h1>I miei appunti</h1><p class="lead">${l.length ? `Hai scritto su ${pl(l.length, 'argomento', 'argomenti')}. Qui li rileggi tutti di fila.` : 'Il tuo quaderno è ancora vuoto. In ogni scheda c\'è il pulsante "Appunti": scrivi, evidenzia, aggiungi le foto dei fogli.'}</p><p>Puoi anche selezionare una frase in una scheda e toccare "Mettilo negli appunti".</p>${l.length ? '<div class="btnrow"><button type="button" class="btn primary" onclick="print()">Stampa o salva in PDF</button><button type="button" class="btn" data-bk="out">Scarica copia</button></div><p class="small muted">Gli appunti stanno solo in questo browser. Scarica ogni tanto una copia: contiene testi, foto e progressi, e si ricarica dalla home.</p><p class="small" id="bkm" role="status"></p>' : ''}</article>
+  ${l.map((s) => noteCard(s, nTitle(s))).join('')}
+  <section class="card"><h2>${l.length ? 'Ancora senza appunti' : 'Comincia da qui'}</h2><div class="exrow">${no.map((s) => `<button type="button" class="chip" data-note="${s}">${esc(strip(nTitle(s)))}</button>`).join('')}</div></section>`;
+  hydrate(app);
+}
+
+// ---------- seleziona una frase nella scheda e mettila negli appunti ----------
+let cRange = null, cTimer = null, tTimer = null;
+function hideClip() { nel('nclip').hidden = true; cRange = null; }
+function showClip() {
+  const s = getSelection();
+  if (!NT || !s.rangeCount || s.isCollapsed || s.toString().trim().length < 3) { hideClip(); return; }
+  const r = s.getRangeAt(0), c = r.commonAncestorContainer, e = c.nodeType === 1 ? c : c.parentElement;
+  if (!app.contains(e) || e.closest('.mynotes, input, textarea, .gph')) { hideClip(); return; }
+  const b = r.getBoundingClientRect(), k = nel('nclip'); cRange = r.cloneRange(); k.hidden = false;
+  const w = k.offsetWidth, gap = matchMedia('(pointer: coarse)').matches ? 30 : 8;
+  k.style.left = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, b.left + b.width / 2 - w / 2)) + scrollX + 'px'; k.style.top = b.bottom + gap + scrollY + 'px';
+}
+document.addEventListener('selectionchange', () => { clearTimeout(cTimer); cTimer = setTimeout(showClip, 260); });
+nel('nclip').addEventListener('mousedown', (e) => e.preventDefault());
+nel('nclip').onclick = () => {
+  if (!cRange || !NT) return;
+  const d = document.createElement('div'); d.append(cRange.cloneContents());
+  let h = cleanNote(d); if (blank(h)) { hideClip(); return; }
+  if (!/<(p|ul|ol|h3|blockquote)/.test(h)) h = `<p>${h}</p>`;
+  const q = `<blockquote>${h.replace(/<\/?blockquote>/g, '')}</blockquote>`, s = NT;
+  flushNote();
+  const ok = putNote(s, (NOTE[s] ? NOTE[s].h : '') + q);
+  getSelection().removeAllRanges(); hideClip();
+  if (NO === s) { fillNote(s); ned.scrollTop = ned.scrollHeight; }
+  syncNotes(); toast(ok ? 'Messo negli appunti.' : 'Non salvato: la memoria del browser è piena.', ok && NO !== s ? s : null);
+};
+function toast(m, s) { const t = nel('ntoast'); t.innerHTML = `<span>${m}</span>${s ? `<button type="button" class="lnk" data-note="${s}">Apri</button>` : ''}`; t.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => { t.hidden = true; }, 4500); }
+
+// ---------- copia dei progressi con appunti e foto ----------
+const b64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+async function notesOut(o) {
+  flushNote();
+  if (!Object.keys(NOTE).length) return;
+  o['spil-note'] = JSON.stringify(NOTE); o['spil-img'] = {};
+  for (const id of noteImgs(NOTE)) { try { const b = await imgDB('readonly', (s) => s.get(id)); if (b) o['spil-img'][id] = await b64(b); } catch (e) { /* foto persa: si salva il resto */ } }
+}
+// caricando una copia gli appunti si uniscono: per ogni argomento vince la versione più recente
+async function notesIn(o) {
+  if (typeof o['spil-note'] !== 'string') return;
+  const inc = JSON.parse(o['spil-note']); NOTE = readJ('spil-note', {});
+  for (const [id, u] of Object.entries(o['spil-img'] || {})) { const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(u); if (!/^[a-z0-9]{6,20}$/.test(id) || !m) continue; const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); await imgDB('readwrite', (s) => s.put(new Blob([a], { type: m[1] }), id)); }
+  Object.entries(inc).forEach(([s, x]) => { if ((cardOf(s) || s === 'contratti') && x && typeof x.h === 'string' && (!NOTE[s] || (x.t || 0) > NOTE[s].t)) NOTE[s] = { h: cleanNote(x.h), t: +x.t || Date.now() }; });
+  localStorage.setItem('spil-note', JSON.stringify(NOTE));
+}
+// foto non più usate da nessun appunto, vecchie di almeno un giorno
+imgDB('readonly', (s) => s.getAllKeys()).then((ks) => { const use = noteImgs(NOTE), old = (ks || []).filter((k) => !use.has(k) && Date.now() - parseInt(String(k).slice(0, 8), 36) > 864e5); if (old.length) imgDB('readwrite', (s) => { old.forEach((k) => s.delete(k)); }); }).catch(() => {});
 // ---------- ricerca ----------
 const norm = (s) => strip(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let SIDX = null;
@@ -5908,7 +6270,8 @@ function openSearch() { const d = document.getElementById('sdlg'); d.showModal()
 function doSearch() {
   const ws = norm(document.getElementById('sq').value).split(/\s+/).filter(Boolean), out = document.getElementById('sres');
   if (!ws.length) { out.innerHTML = '<p class="small muted">Cerca tra schede, domande ed esercizi.</p>'; return; }
-  const r = searchIdx().map((x) => ({ x, v: ws.every((q) => x.n.includes(q) || x.b.includes(q)) ? x.w + ws.reduce((s, q) => s + (x.n.includes(q) ? 6 : 0), 0) : 0 })).filter((q) => q.v).sort((a, b) => b.v - a.v).slice(0, 14);
+  const mine = noteSlugs().map((s) => { const x = strip(NOTE[s].h.replace(/<\/(p|li|h3)>/g, ' ')).replace(/&nbsp;/g, ' '); return { h: s, t: 'Appunti: ' + strip(nTitle(s)), s: x.length > 110 ? x.slice(0, 110) + '…' : x, n: norm('appunti ' + nTitle(s)), b: norm(x), w: 4 }; });
+  const r = searchIdx().concat(mine).map((x) => ({ x, v: ws.every((q) => x.n.includes(q) || x.b.includes(q)) ? x.w + ws.reduce((s, q) => s + (x.n.includes(q) ? 6 : 0), 0) : 0 })).filter((q) => q.v).sort((a, b) => b.v - a.v).slice(0, 14);
   out.innerHTML = r.map(({ x }) => `<a href="#${x.h}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></a>`).join('') || '<p class="small">Nessun risultato. Prova con una parola sola.</p>';
 }
 document.getElementById('searchbtn').onclick = openSearch;
@@ -5917,15 +6280,15 @@ document.getElementById('sdlg').addEventListener('keydown', (e) => { if (e.key =
 document.getElementById('sres').onclick = (e) => { if (e.target.closest('a')) document.getElementById('sdlg').close(); };
 
 // ---------- routing ----------
-const PAGES = { home: ['Home', renderHome], esame: ['Come è fatto l\'esame', renderExam], calendario: ['Calendario di studio', renderCal], guida: ['Fallo tu', renderGuida], progressi: ['A che punto sono', renderProgressi], esercizi: ['Archivio esercizi', renderEsercizi], riconosci: ['Riconosci l\'algoritmo', renderRiconosci], ripasso: ['Ripasso', renderRipasso], prova: ['Prova d\'esame', renderProva], contratti: ['Due contratti', () => renderTopic(CONTRATTI)], formulario: ['Formulario', renderFormulario] };
+const PAGES = { home: ['Home', renderHome], esame: ['Come è fatto l\'esame', renderExam], calendario: ['Calendario di studio', renderCal], guida: ['Fallo tu', renderGuida], progressi: ['A che punto sono', renderProgressi], appunti: ['I miei appunti', renderAppunti], esercizi: ['Archivio esercizi', renderEsercizi], riconosci: ['Riconosci l\'algoritmo', renderRiconosci], ripasso: ['Ripasso', renderRipasso], prova: ['Prova d\'esame', renderProva], contratti: ['Due contratti', () => renderTopic(CONTRATTI)], formulario: ['Formulario', renderFormulario] };
 pick.innerHTML = Object.entries(PAGES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')
   + `<optgroup label="Algoritmi di scheduling">${ALGOS.map((a) => `<option value="${a.slug}">${a.num} · ${a.name} — ${strip(a.nota)}</option>`).join('')}</optgroup>`
   + `<optgroup label="Teoria del corso">${TOPICS.map((t) => `<option value="${t.slug}">${t.num} · ${strip(t.name)}</option>`).join('')}</optgroup>`;
 pick.onchange = () => { location.hash = pick.value; };
 function drawSide(cur) {
-  const l = (s, k, n) => `<a href="#${s}"${s === cur ? ' aria-current="page"' : ''}>${k ? `<span class="sk">${k}</span>` : ''}<span>${n}</span>${DONE.has(s) ? '<span class="ck" title="studiata">✓</span>' : ''}</a>`;
+  const l = (s, k, n) => `<a href="#${s}"${s === cur ? ' aria-current="page"' : ''}>${k ? `<span class="sk">${k}</span>` : ''}<span>${n}</span>${hasNote(s) ? '<span class="nk" title="ci sono i tuoi appunti"></span>' : ''}${DONE.has(s) ? '<span class="ck" title="studiata">✓</span>' : ''}</a>`;
   const side = document.getElementById('side'), y = side.scrollTop;
-  side.innerHTML = `<a class="brand" href="#home">Dispense SPIL</a>${l('home', '', 'Home')}${l('calendario', '', 'Calendario di studio')}${l('esame', '', 'Come è fatto l\'esame')}${l('progressi', '', 'A che punto sono')}<h2>Allenati</h2>${['guida', 'esercizi', 'riconosci', 'ripasso', 'prova', 'contratti', 'formulario'].map((s) => l(s, '', PAGES[s][0])).join('')}<h2>Algoritmi</h2>${ALGOS.map((a) => l(a.slug, a.num, a.name)).join('')}<h2>Teoria</h2>${TOPICS.map((t) => l(t.slug, t.num, t.name)).join('')}`;
+  side.innerHTML = `<a class="brand" href="#home">Dispense SPIL</a>${l('home', '', 'Home')}${l('calendario', '', 'Calendario di studio')}${l('esame', '', 'Come è fatto l\'esame')}${l('progressi', '', 'A che punto sono')}${l('appunti', '', 'I miei appunti')}<h2>Allenati</h2>${['guida', 'esercizi', 'riconosci', 'ripasso', 'prova', 'contratti', 'formulario'].map((s) => l(s, '', PAGES[s][0])).join('')}<h2>Algoritmi</h2>${ALGOS.map((a) => l(a.slug, a.num, a.name)).join('')}<h2>Teoria</h2>${TOPICS.map((t) => l(t.slug, t.num, t.name)).join('')}`;
   side.scrollTop = y;
   document.querySelectorAll('.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + (cur.startsWith('es-') ? 'esercizi' : cur)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
@@ -5946,6 +6309,7 @@ function route() {
   if (!a && !t && !ex && !PAGES[slug]) slug = 'home';
   pick.value = ex ? 'esercizi' : slug;
   document.onkeydown = null;
+  NT = a || t || slug === 'contratti' ? slug : null;
   if (a) renderAlgo(a); else if (t) renderTopic(t); else if (ex) renderEx(ex); else PAGES[slug][1]();
   if (a || t || slug === 'contratti') drawToc();
   document.title = (a ? a.name : t ? strip(t.name) : ex ? exTitle(ex) : slug === 'home' ? 'Dispense SPIL' : PAGES[slug][0]) + (slug === 'home' ? '' : ' · SPIL');
@@ -5954,6 +6318,7 @@ function route() {
   if (slug !== lastSlug) window.scrollTo(0, 0);
   if (lastSlug !== null && slug !== lastSlug) app.focus({ preventScroll: true });
   lastSlug = slug;
+  routeNotes();
 }
 window.addEventListener('hashchange', route);
 document.addEventListener('click', (e) => { if (e.target.closest('[data-skip]')) { e.preventDefault(); app.focus(); } if (e.target.closest('[data-done]')) drawSide(lastSlug); });
@@ -5961,6 +6326,7 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-skip]'))
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.getElementById('sdlg').open) return;
   if (e.key === '/') { e.preventDefault(); openSearch(); return; }
+  if (e.key === 'n' && NT && !NO) { e.preventDefault(); openNote(NT); return; }
   const act = { ArrowRight: 'next', ArrowLeft: 'prev' }[e.key];
   if (act) { const b = document.querySelector(`.stepper [data-act="${act}"]:not(:disabled)`); if (b) { e.preventDefault(); b.click(); } }
 });
