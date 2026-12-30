@@ -390,8 +390,50 @@ a.btn.primary { color: var(--card); }
 .dt.wrap td { white-space: normal; text-align: left; font-family: var(--font-body); font-size: 0.92rem; vertical-align: top; }
 .home-grid .algo-link { min-height: 58px; }
 .chip.small { font-size: 0.85rem; padding: 5px 10px; }
+.lez h3 { margin-top: 6px; font-size: 1.08rem; color: var(--accent); }
+.lez > p { max-width: 68ch; }
+.guide { border-top: 4px solid var(--accent); }
+.gtop { display: grid; gap: 6px; margin-bottom: 10px; }
+#ghost { display: grid; gap: 12px; scroll-margin-top: 78px; }
+.gph { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--card); min-width: 0; }
+.gph > *, .gdone > *, .gsheet > *, .gend > * { min-width: 0; }
+.gph h3 { margin: 0; font-size: 1.15rem; outline: none; }
+.gl { font-weight: 600; margin: 0 0 6px; }
+.gi { width: 5.2em; min-height: 40px; padding: 6px 8px; border: 1.5px solid var(--accent); border-radius: 8px; background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 1rem; text-align: center; }
+.gtab .gi { width: 4.3em; }
+.gtab td { vertical-align: middle; }
+.gpre { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; white-space: nowrap; }
+.gi:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 1px; }
+.gi.gbad { border-color: var(--late); background: var(--late-soft); }
+.gf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.gf label { font-weight: 600; }
+.gf .gi { width: 8em; }
+.gline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 46px; padding: 4px 8px; border: 1px dashed var(--line); border-radius: 10px; margin-bottom: 8px; }
+.gj { min-width: 44px; min-height: 40px; padding: 6px 12px; border: 1.5px solid var(--accent); border-radius: 10px; background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer; }
+.gj:hover { background: var(--accent-soft); }
+.gj.on { background: var(--accent); color: var(--card); }
+.gph .chip { min-height: 40px; border-radius: 10px; text-align: left; }
+.gfb:empty { display: none; }
+.gfb { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; display: grid; gap: 4px; }
+.gfb.no { border-color: var(--late); background: var(--late-soft); }
+.gfb p { margin: 0; }
+.gdone { display: grid; gap: 8px; border-left: 4px solid var(--line); padding-left: 12px; }
+.gdone.ok { border-color: var(--ok); }
+.gdone.ok > p:first-child b { color: var(--ok); }
+.gsheet { display: grid; gap: 14px; margin-top: 8px; }
+.gsheet > div { display: grid; gap: 6px; }
+.gend { display: grid; gap: 8px; }
+.gscore { margin: 0; font-size: 1.05rem; } .gscore b { font-family: var(--font-display); font-size: 2.1rem; color: var(--accent); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; } .two p { margin: 0; }
+.prs { display: grid; }
+.pr { display: grid; grid-template-columns: minmax(0, 11em) minmax(60px, 1fr) 3.2em minmax(0, 13em); gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.pr:first-child { border-top: 0; }
+.pv { font-variant-numeric: tabular-nums; text-align: right; }
+.mt { display: block; height: 10px; border-radius: 6px; background: var(--accent-soft); overflow: hidden; } .mt i { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 620px) { .pr { grid-template-columns: minmax(0, 1fr) 3.2em; } .pr .mt { grid-column: 1 / -1; grid-row: 2; } .pr .small { grid-column: 1 / -1; } .gph { padding: 12px 10px; } }
+.tg { display: flex; gap: 8px; align-items: baseline; font-size: 0.95rem; }
 @media print {
-  .side, .tabs, .topbar, footer, .toc, .btnrow, .donerow, .exrow, #lab, .result, .skip { display: none !important; }
+  .side, .tabs, .topbar, footer, .toc, .btnrow, .donerow, .exrow, #lab, .result, .guide, .clock, .skip { display: none !important; }
   body { padding: 0; background: #fff; color: #000; font-size: 10.5pt; }
   main { max-width: none; padding: 0; gap: 8px; } .card { border: 0; padding: 4px 0; break-inside: avoid-page; }
   .dt { font-size: 8.5pt; }
@@ -417,8 +459,8 @@ a.btn.primary { color: var(--card); }
 <main id="app" tabindex="-1"></main>
 <nav class="tabs" aria-label="Sezioni">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <a href="#guida"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3"/></svg>Fallo tu</a>
   <a href="#esercizi"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/></svg>Esercizi</a>
-  <a href="#riconosci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Riconosci</a>
   <a href="#ripasso"><svg viewBox="0 0 24 24"><path d="M4 8h13v12H4zM8 8V4h12v12h-3"/></svg>Ripasso</a>
   <a href="#prova"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2M9.5 2.5h5"/></svg>Prova</a>
 </nav>
@@ -2557,7 +2599,9 @@ const DONE = new Set();
 try { JSON.parse(store.get('spil-done') || '[]').forEach((s) => DONE.add(s)); } catch (e) { /* dato non leggibile: si riparte da zero */ }
 const saveDone = () => store.set('spil-done', JSON.stringify([...DONE]));
 const allSlugs = () => ALGOS.map((a) => a.slug).concat(TOPICS.map((t) => t.slug));
-const doneCount = () => allSlugs().filter((s) => DONE.has(s)).length;
+// le schede che entrano nel conteggio: senza T1–T13 se nel calendario le hai tolte
+const planned = () => allSlugs().filter((s) => TEO || !STAT.has(s));
+const doneCount = () => planned().filter((s) => DONE.has(s)).length;
 const doneRow = (slug) => `<div class="btnrow donerow"><button type="button" class="btn donebtn" data-done="${slug}" aria-pressed="${DONE.has(slug)}">${DONE.has(slug) ? '✓ Studiata' : 'Segna come studiata'}</button><span class="small muted">Solo quando rifai l'esercizio da solo e rispondi alle domande a voce.</span></div>`;
 
 function countdownHTML() {
@@ -2572,7 +2616,7 @@ function countdownHTML() {
   const head = `<section class="card cd"><div class="cd-top"><div><span class="eyebrow">Conto alla rovescia</span><h2>Esame di SPIL</h2></div>${seg}</div>`;
   if (!me) return `${head}<div class="cd-pick">${opts}</div><p class="small">Gli appelli in elenco sono passati: aggiorna le date nel file (elenco EXAMS).</p></section>`;
   const days = cdParts(me.when - now).g;
-  const total = ALGOS.length + TOPICS.length;
+  const total = planned().length;
   const done = doneCount();
   const left = total - done;
   const quando = days >= 1 ? `Mancano <b>${days} ${days === 1 ? 'giorno' : 'giorni'}</b>` : 'Manca <b>meno di un giorno</b>';
@@ -2639,8 +2683,9 @@ function renderTopic(t) {
   const lab = t.lab ? `<section class="card" id="lab"><h2>${t.lab.title || 'Prova con i numeri'}</h2><div class="exrow" id="exrow"></div><p class="small muted" id="exnote"></p><div id="editor"></div><div class="err" id="err" hidden></div></section><section class="card"><h2>Passo per passo</h2><div id="steps" class="stepper"></div></section><div id="exam"></div>` : '';
   const qa = t.qa ? qaHTML(t.qa) : '';
   const traps = t.traps ? `<section class="card"><h2>Occhio a</h2><ul class="traps">${t.traps.map((r) => `<li>${r}</li>`).join('')}</ul></section>` : '';
-  app.innerHTML = head + secs + recipe + lab + qa + traps + (t.slug === 'contratti' ? relatedCard('contratti') : doneRow(t.slug)) + topicNav(t);
+  app.innerHTML = head + (t.slug === 'contratti' ? lezCard(t.slug) : '') + secs + recipe + guideCard(t.slug) + lab + qa + traps + (t.slug === 'contratti' ? relatedCard('contratti') : doneRow(t.slug)) + topicNav(t);
   if (t.lab) mountLab(t);
+  mountGuide(t.slug, () => tdataOf(t).vals);
 }
 function mountLab(t) {
   const d = tdataOf(t);
@@ -4464,6 +4509,7 @@ add('corso', [
   { id: '3.12', a: 'smithmod', t: 'Cinque lotti. Ogni giorno di permanenza di un lotto costa 10 000; in più paghi 15 000 per ogni giorno di ritardo del lotto più in ritardo. In che ordine conviene lavorarli?', rows: J('1 2 3 4 5', { p: '2 3 3 2 4', d: '9 6 10 10 14' }), extra: { wf: '10000', wt: '15000' }, k: 'a·ΣF + b·Tmax' },
   { id: '3.13', a: 'piano', t: 'Due sequenze di 5 operazioni su due centri. Non possono andare insieme, perché vogliono lo stesso utensile, le coppie A2–B3, A4–B4, A5–B5. Minimizza il tempo di completamento totale.', extra: { A: '10, 3x, 5, 3y, 3z', B: '6, 5, 7x, 5y, 7z' }, k: 'due lavori con operazioni incompatibili' },
   { id: '3.14', a: 'gg', t: 'Una macchina deve processare un insieme di job. Il set-up per fare k dopo j vale |a di k − b di j|, con a = stato iniziale e b = stato finale. Minimizza il tempo totale di set-up.', rows: J('0 1 2 3 4 5 6', { b: '1 15 6 24 33 29 21', a: '3 28 46 41 14 35 18' }), k: 'set-up dipendenti dalla sequenza' },
+  { id: '3.15', a: 'fable', t: 'Una linea di assemblaggio deve produrre 32 unità in 24 ore. Dieci operazioni, con durate in minuti e precedenze date. Qual è il minimo numero di stazioni?', rows: J('a b c d e f g h i j', { p: '21 11 23 28 15 6 10 20 20 24' }), extra: { prec: 'a>b, a>c, a>d, b>h, c>f, c>h, d>e, d>f, e>g, f>g, f>i, h>i, g>j, i>j', C: '45' }, noC: 1, k: 'linea con produttività fissata + grafo delle precedenze + minimo numero di stazioni', n: 'Il tempo di ciclo va ricavato: 24·60/32 = 45 minuti per pezzo.' },
   { id: '3.16', a: 'johnson', t: 'Un solo TIR va a ritirare 5 componenti (2, 3, 4, 5, 7 giorni), uno per viaggio; ognuno va poi collaudato (6, 6, 5, 3, 5 giorni). Alla fine serve un giorno per montare e consegnare. In quanti giorni consegni? Avere 2 TIR aiuterebbe?', rows: J('A B C D E', { p1: '2 3 4 5 7', p2: '6 6 5 3 5' }), k: 'ritiro e poi collaudo: due macchine in serie', n: 'Al C<sub>max</sub> si aggiunge 1 giorno per montaggio e consegna: 28 in tutto. Il C<sub>max</sub> è già il ritiro più corto (2) + tutti i collaudi (25): il collo di bottiglia è il collaudo, un secondo TIR non serve.' },
   { id: '3.17', a: 'johnson', t: 'Otto lotti: A e B vanno solo allo stampaggio (M1), C solo alla piegatura (M2), gli altri prima M1 e poi M2. Qual è il tempo minimo per finirli tutti?', rows: J('A B C D E F G H', { p1: '1 4 0 2 8 5 5 7', p2: '0 0 3 6 3 4 9 6' }), k: 'tutti nello stesso verso; chi salta una macchina ha tempo 0' },
   { id: '3.18', a: 'sb', t: 'Quattro macchine e tre job, con percorsi e tempi in tabella. Minimizza C<sub>max</sub>.', rows: rt('M1 9, M2 8, M3 4, M4 4', 'M2 6, M1 5, M4 3, M3 6', 'M3 10, M1 4, M2 9, M4 2'), k: 'job shop a 4 macchine, nessuna già decisa' },
@@ -4488,9 +4534,731 @@ function exTable(e) {
   const out = [['i', ...rows.map((r) => esc(r.id))]];
   ['p', 'r', 'd', 'w', 'p1', 'p2', 'a', 'b'].forEach((k) => { if (rows.some((r) => r[k] !== undefined && r[k] !== '')) out.push([lab[k], ...rows.map((r) => (r[k] === '' || r[k] === undefined || (r[k] === '0' && k[0] === 'p') ? '–' : r[k]))]); });
   if (e.dates) [0, 1, 2].forEach((i) => out.push(['d' + '′″‴'[i], ...e.dates.map((x) => x[i])]));
+  if (e.a === 'fable') { const F = fableData(exData(e)); return fableTable(F) + fableGraph(F); }
   if (e.a === 'lawler' && !e.h && !e.noh) out.push(['costo', ...rows.map((r) => esc(r.h.replace(/\*T\^2/, '·T²').replace(/\*/g, '·')))]);
   return htbl(out);
 }
+</script>
+<script>
+// ===================== 14 · FABLE: bilanciamento di una linea di assemblaggio =====================
+function fableData(data) {
+  const jobs = prepJobs(data, [COL.p]), prec = parsePrec(exVal(data, 'prec'), jobs), n = jobs.length, C = num(exVal(data, 'C'));
+  if (!(C > 0)) throw new Error('Scrivi il tempo di ciclo C.');
+  if (n > 14) throw new Error('Servono al massimo 14 operazioni.');
+  jobs.forEach((j) => { if (j.p > C) throw new Error(`Operazione ${j.id}: dura più del tempo di ciclo, nessuna stazione può farla.`); });
+  const succ = jobs.map(() => new Set()), pred = jobs.map(() => new Set());
+  prec.forEach(([a, b]) => { succ[a].add(b); pred[b].add(a); });
+  const all = jobs.map((_, i) => { const s = new Set(), st = [i]; while (st.length) succ[st.pop()].forEach((x) => { if (!s.has(x)) { s.add(x); st.push(x); } }); return s; });
+  if (all.some((s, i) => s.has(i))) throw new Error('Le precedenze formano un ciclo.');
+  return { n, C, id: ids(jobs), t: jobs.map((j) => j.p), succ, pred, all };
+}
+function fable(F) {
+  const { n, C, t, pred, all } = F, sum = t.reduce((a, b) => a + b, 0), K0 = Math.ceil(sum / C - 1e-9), w = t.map((x, i) => x + [...all[i]].reduce((s, j) => s + t[j], 0));
+  // ordine lessicografico compatibile con le precedenze
+  const lex = []; while (lex.length < n) { const i = byIdx(t).find((k) => !lex.includes(k) && [...pred[k]].every((p) => lex.includes(p))); lex.push(i); }
+  const ini = [[]]; let load = 0; lex.forEach((i) => { if (load + t[i] > C + 1e-9) { ini.push([]); load = 0; } ini[ini.length - 1].push(i); load += t[i]; });
+  // RPW: prima stazione in cui entra, non prima dei predecessori
+  const order = byIdx(t).sort((a, b) => w[b] - w[a] || a - b), st = Array(n).fill(-1), fr = [];
+  order.forEach((i) => { let k = Math.max(0, ...[...pred[i]].map((p) => st[p])); while ((fr[k] ?? C) < t[i] - 1e-9) k++; st[i] = k; for (let q = 0; q <= k; q++) if (fr[q] === undefined) fr[q] = C; fr[k] -= t[i]; });
+  const rpwL = fr.map((_, k) => order.filter((i) => st[i] === k));
+  // FABLE: enumerazione lessicografica dei carichi massimali di ogni stazione, con regole di taglio
+  let K = ini.length, best = ini.map((l) => l.slice()); const K1 = K, U = () => w.map((x) => K - Math.ceil(x / C - 1e-9)), U1 = U(), log = []; let stop = K === K0, cnt = 0;
+  const nm = (l) => l.map((i) => F.id[i]).join(' ');
+  const rec = (stations, done) => {
+    if (stop || cnt > 4000) return;
+    const seen = new Set();
+    const build = (cur, left) => {
+      if (stop || cnt > 4000) return;
+      const can = lex.filter((i) => !done.has(i) && !cur.includes(i) && t[i] <= left + 1e-9 && [...pred[i]].every((p) => done.has(p) || cur.includes(p)));
+      if (can.length) { can.forEach((i) => build(cur.concat([i]), left - t[i])); return; }
+      const key = cur.slice().sort((a, b) => a - b).join(); if (seen.has(key)) return; seen.add(key);
+      cnt++;
+      const h = stations.length + 1, part = stations.concat([cur]), d2 = new Set([...done, ...cur]), row = { part: part.map(nm), txt: '' }; if (log.length < 24) log.push(row);
+      // dominanza tra operazioni
+      for (const i of cur) for (let g = 0; g < n; g++) {
+        if (d2.has(g) || t[g] < t[i] || ![...all[i]].every((x) => all[g].has(x)) || cur.some((x) => all[i].has(x))) continue;
+        if (t[g] === t[i] && all[g].size === all[i].size && g > i) continue;
+        if (![...pred[g]].every((p) => done.has(p) || (cur.includes(p) && p !== i)) || left + t[i] < t[g] - 1e-9) continue;
+        row.txt = `taglio: ${F.id[g]} domina ${F.id[i]} (dura di più e ha tutti i suoi successori), meglio ${F.id[g]} al suo posto`; return;
+      }
+      if (d2.size === n) { if (part.length < K) { K = part.length; best = part; } row.txt = `soluzione con ${part.length} stazioni`; if (K === K0) { row.txt += ' = K₀: ottima, mi fermo'; stop = true; } return; }
+      const u = U(), viol = byIdx(t).find((i) => !d2.has(i) && u[i] <= h);
+      if (viol !== undefined) { row.txt = `taglio: ${F.id[viol]} doveva stare entro la stazione ${u[viol]}`; return; }
+      const idle = part.reduce((s, l) => s + C - l.reduce((a, i) => a + t[i], 0), 0), Tm = (K - 1) * C - sum;
+      if (idle > Tm + 1e-9) { row.txt = `taglio: tempo inattivo ${fmt(idle)} > ${fmt(Tm)}`; return; }
+      row.txt = 'nessun taglio, chiudo la stazione e proseguo';
+      rec(part, d2);
+    };
+    build([], C);
+  };
+  if (!stop) rec([], new Set());
+  return { sum, K0, w, lex, ini, K1, U: U1, rpw: { order, st, loads: rpwL, K: rpwL.length }, K, loads: best, log, cnt };
+}
+const fableTable = (F) => htbl([['op', ...F.id.map(esc)], ['t', ...F.t], ['dopo di', ...F.pred.map((s) => (s.size ? [...s].map((i) => esc(F.id[i])).join(' ') : '–'))]]);
+const fableBars = (F, loads) => gantt(loads.map((l, k) => { let s = 0; return { label: 'S' + (k + 1), segs: l.map((i) => { const g = { s, e: s + F.t[i], txt: F.id[i], ci: i }; s += F.t[i]; return g; }) }; }), { T: F.C });
+function fableGraph(F) {
+  const lv = F.t.map(() => 0); for (let k = 0; k < F.n; k++) F.succ.forEach((s, i) => s.forEach((j) => { lv[j] = Math.max(lv[j], lv[i] + 1); }));
+  const L = Math.max(...lv) + 1, cols = Array.from({ length: L }, (_, l) => byIdx(lv).filter((i) => lv[i] === l)), H = Math.max(...cols.map((c) => c.length)) * 52 + 12, W = L * 84, id = ++SVGID, P = [];
+  cols.forEach((c, l) => c.forEach((i, k) => { P[i] = [l * 84 + 38, H / 2 + (k - (c.length - 1) / 2) * 52]; }));
+  let o = `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Grafo delle precedenze"><defs><marker id="fa${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>`;
+  F.succ.forEach((s, i) => s.forEach((j) => { const [x1, y1] = P[i], [x2, y2] = P[j], d = Math.hypot(x2 - x1, y2 - y1), u = (x2 - x1) / d, v = (y2 - y1) / d; o += `<line x1="${x1 + u * 19}" y1="${y1 + v * 19}" x2="${x2 - u * 20}" y2="${y2 - v * 20}" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#fa${id})"/>`; }));
+  P.forEach(([x, y], i) => { o += `<circle cx="${x}" cy="${y}" r="18" style="fill:${JC(i)};stroke:var(--ink)"/><text x="${x}" y="${y - 1}" text-anchor="middle" class="g-txt">${esc(F.id[i])}</text><text x="${x}" y="${y + 11}" text-anchor="middle" class="g-tick" style="fill:var(--jt)">${fmt(F.t[i])}</text>`; });
+  return o + '</svg></div>';
+}
+insertAfter('pettine', {
+  slug: 'fable', unit: 'operazione', num: 14, name: 'FABLE', full: 'Bilanciamento di una linea, minimo numero di stazioni', nota: 'linea | C dato | min K',
+  goal: 'Assegnare le operazioni al minor numero di stazioni, rispettando le precedenze e il tempo di ciclo C.',
+  idea: 'Ogni stazione è una scatola da C minuti. Riempi le scatole una alla volta e provi le alternative in ordine alfabetico, ma <span class="hl">tagli subito i rami che non possono usare meno stazioni</span> della migliore soluzione trovata.',
+  analog: 'Come fare le valigie con il peso massimo per ognuna: riempi la prima il meglio possibile, e se vedi che ne servirà comunque una di troppo torni indietro subito.',
+  recipe: ['Tempo di ciclo C = tempo disponibile / pezzi da produrre. Controlla che ogni t<sub>i</sub> ≤ C.', 'Lower bound K<sub>0</sub> = Σt / C, arrotondato per eccesso.', 'Soluzione iniziale: ordine alfabetico, oppure (meglio) RPW, cioè per peso posizionale decrescente. K = stazioni che usa.', 'Per ogni operazione U<sub>i</sub> = K − ⌈(t<sub>i</sub> + Σ successori) / C⌉: ultima stazione utile per migliorare K.', 'Riempi le stazioni in ordine alfabetico; quando una è piena applica i tagli: dominanza, violazione di U, troppo tempo inattivo.', 'Trovi una soluzione con K<sub>0</sub> stazioni? È ottima, fermati. Altrimenti aggiorna K e torna indietro.'],
+  traps: ['Il tempo di ciclo quasi mai è dato: 32 pezzi in 24 ore → C = 24·60/32 = 45 minuti.', 'Il peso posizionale somma <b>tutti</b> i successori, anche quelli indiretti, ognuno una volta sola.', 'Dominanza: h domina i se dura almeno quanto i, ha tra i successori tutti quelli di i, e può prendere il suo posto nella stazione.', 'Se RPW arriva già a K<sub>0</sub> hai finito: scrivi che è ottima perché uguale al lower bound.'],
+  cols: [COL.p],
+  extras: [{ k: 'prec', l: 'Precedenze', ph: 'a>b, a>c, b>d' }, { k: 'C', l: 'Tempo di ciclo C', ph: '45' }],
+  examples: [
+    { name: 'Problema 3.15 del corso', note: '32 pezzi in 24 ore: C = 45 minuti. Dieci operazioni.', rows: mkRows([...'abcdefghij'], { p: [21, 11, 23, 28, 15, 6, 10, 20, 20, 24] }), extra: { prec: 'a>b, a>c, a>d, b>h, c>f, c>h, d>e, d>f, e>g, f>g, f>i, h>i, g>j, i>j', C: '45' } },
+    { name: '7 operazioni, C = 10', note: 'Piccolo, da rifare a mano.', rows: mkRows([...'abcdefg'], { p: [4, 6, 5, 3, 4, 5, 3] }), extra: { prec: 'a>b, a>c, b>d, c>e, d>f, e>f, f>g', C: '10' } },
+  ],
+  rand() { const n = R(6, 8), id = [...'abcdefgh'].slice(0, n), pr = []; for (let i = 1; i < n; i++) { const a = R(Math.max(0, i - 3), i - 1); pr.push(`${id[a]}>${id[i]}`); if (Math.random() < 0.3 && i > 2) { const b = R(0, i - 1); if (b !== a) pr.push(`${id[b]}>${id[i]}`); } } return { rows: id.map((x) => ({ id: x, p: String(R(2, 8)) })), extra: { prec: pr.join(', '), C: String(R(10, 14)) } }; },
+  solve(data) {
+    const F = fableData(data), r = fable(F), ls = (l) => l.map((s) => s.map((i) => esc(F.id[i])).join(' ')).join(' <b>||</b> ');
+    const steps = [
+      { t: 'Grafo e lower bound', x: `<p>Σt = ${fmt(r.sum)}, C = ${fmt(F.C)} → K<sub>0</sub> = ⌈${fmt(r.sum)}/${fmt(F.C)}⌉ = <b>${r.K0}</b> stazioni almeno.</p>`, v: fableGraph(F) },
+      { t: 'Soluzione iniziale in ordine alfabetico', x: `<p>Metto le operazioni in fila e apro una stazione nuova quando la prossima non entra: ${ls(r.ini)}. Usa K = <b>${r.K1}</b> stazioni.</p>`, v: fableBars(F, r.ini) },
+      { t: 'Upper bound U<sub>i</sub>', x: `<p>U<sub>i</sub> = K − ⌈(t<sub>i</sub> + Σ successori)/C⌉ con K = ${r.K1}: se l'operazione i finisce in una stazione dopo U<sub>i</sub>, non posso scendere sotto K.</p>`, v: htbl([['op', ...F.id.map(esc)], ['t + successori', ...r.w], ['U', ...r.U]]) },
+      { t: 'Enumerazione con i tagli', x: r.K1 === r.K0 ? '<p>La soluzione iniziale usa già K<sub>0</sub> stazioni: è ottima, non serve enumerare.</p>' : `<p>Riempio una stazione alla volta in ordine alfabetico. Ogni riga è una soluzione parziale con l'ultima stazione appena chiusa.</p>${r.cnt > 24 ? `<p class="small muted">Mostro le prime 24 righe su ${r.cnt}.</p>` : ''}`, v: r.K1 === r.K0 ? '' : tbl(['soluzione parziale', 'esito'], r.log.map((l) => [{ h: l.part.map(esc).join(' <b>||</b> ') }, { h: esc(l.txt) }])).replace('class="dt"', 'class="dt wrap"') },
+      { t: 'Euristica RPW, la strada veloce', x: `<p>Peso posizionale = t + tutti i successori. In ordine di peso: ${seqStr(r.rpw.order.map((i) => F.id[i]))}. Ognuna va nella prima stazione in cui entra: ${ls(r.rpw.loads)}, cioè ${r.rpw.K} stazioni${r.rpw.K === r.K0 ? ' = K<sub>0</sub>: <b>ottima</b>, senza enumerare' : ''}.</p>`, v: htbl([['op', ...r.rpw.order.map((i) => esc(F.id[i]))], ['peso', ...r.rpw.order.map((i) => r.w[i])], ['stazione', ...r.rpw.order.map((i) => r.rpw.st[i] + 1)]]) },
+      { t: 'Soluzione', x: `<p>${ls(r.loads)} → <b>${r.K}</b> stazioni.${r.K === r.K0 ? ' È uguale a K<sub>0</sub>, quindi è ottima.' : ' Tutti gli altri rami sono stati tagliati o esplorati: è ottima.'}</p><p>Efficienza = Σt / (K·C) = ${fmt(r.sum)} / ${fmt(r.K * F.C)} = ${fmt((r.sum / (r.K * F.C)) * 100)}%.</p>`, v: fableBars(F, r.loads) },
+    ];
+    return { r, val: ['numero minimo di stazioni', r.K], steps, exam: examBox([`K<sub>0</sub> = ⌈${fmt(r.sum)}/${fmt(F.C)}⌉ = ${r.K0}`, `Assegnazione: ${ls(r.loads)}`, `K = ${r.K} stazioni${r.K === r.K0 ? ' = K<sub>0</sub> → ottima' : ''}`, 'Scrivi gli U<sub>i</sub>, i tagli applicati e il motivo di ognuno.']) };
+  },
+});
+BYSLUG.get('fable').fc = { rows: [
+  { id: 'a', k: 't', s: 'Grafo, tempi t_{i},\ntempo di ciclo C' },
+  { id: 'b', k: 'p', s: 'K_{0} = Σt / C\narrotondato per eccesso' },
+  { id: 'c', k: 'p', s: 'Soluzione iniziale con RPW:\nusa K stazioni' },
+  { id: 'd', k: 'd', s: 'K = K_{0}\no rami finiti?', go: [['f', 'sì'], ['e', 'no']] },
+  { id: 'e', k: 'p', s: 'FABLE: riempi le stazioni,\ntaglia i rami, aggiorna K', go: [['d']] },
+  { id: 'f', k: 't', s: 'Ottima', end: true },
+] };
+EXPLAIN.fable = {
+  riconosci: ['una linea che ripete sempre lo stesso pezzo, con un <b>grafo di precedenze</b> tra operazioni;', 'c\'è un vincolo di produttività ("32 unità in 24 ore") → tempo di ciclo;', 'si chiede il <b>minimo numero di stazioni</b> (o "bilanciare la linea").'],
+  come: ['ogni stazione ha C minuti a disposizione per pezzo;', 'K<sub>0</sub> = Σt/C arrotondato in su è il meglio che si può sperare;', 'RPW mette per prime le operazioni che hanno più lavoro dopo di loro; FABLE controlla se si può fare meglio, tagliando i rami inutili.'],
+  scrivo: ['calcolo di C e di K<sub>0</sub>;', 'pesi posizionali e soluzione RPW;', 'se RPW non basta: U<sub>i</sub>, enumerazione con il motivo di ogni taglio;', 'assegnazione finale stazione per stazione.'],
+  teoria: [
+    { q: 'Che problema risolve FABLE e con quali regole taglia i rami?', a: ul(['bilanciamento di linea: minimo numero di stazioni con tempo di ciclo e precedenze dati, soluzione <b>esatta</b> per enumerazione implicita;', '<b>dominanza tra operazioni</b>: se h può prendere il posto di i, dura di più e ha tra i successori tutti quelli di i, il ramo con i si taglia;', '<b>violazione dei bound</b>: resta fuori un\'operazione che doveva stare entro la stazione appena chiusa (U<sub>i</sub>);', '<b>tempo inattivo eccessivo</b>: supera (K − 1)·C − Σt;', '<b>dominanza tra stazioni</b>: un insieme già esaminato non si riesamina;', '<b>dominanza della soluzione</b>: trovata una soluzione con K<sub>0</sub> stazioni ci si ferma.']) },
+    { q: 'Cos\'è l\'euristica RPW?', a: ul(['Ranked Positional Weight: peso = durata dell\'operazione + durate di tutti i suoi successori;', 'si assegnano in ordine di peso decrescente, ognuna alla prima stazione in cui entra rispettando le precedenze;', 'veloce, spesso ottima, ma non garantita: è ottima se usa K<sub>0</sub> stazioni.']) },
+  ],
+};
+const QUIZ_ADD = [['Assegnare le operazioni di una linea al minor numero di stazioni (tempo di ciclo dato)', '=fable']];
+// ===================== LE LEZIONI: un algoritmo da zero, con un esempio piccolissimo =====================
+// {parti: [[titolo, html]], cambia: [[nel testo, cosa cambia]]}
+const mj = (s) => s.split(' ').map((x, i) => { const [id, ...v] = x.split(':'); return { id, _i: i, r: 0, ...Object.fromEntries(v.map((q) => [q[0], num(q.slice(1))])) }; });
+const mg = (js, seq, o) => ganttSeq(cumulate([...seq].map((id) => js.find((j) => j.id === id))), o);
+const P_ = (...a) => a.map((x) => `<p>${x}</p>`).join('');
+const LEZ = {
+  spt: () => { const j = mj('A:p5 B:p2 C:p3'); return { parti: [
+    ['Il problema', P_('Hai una macchina e tre lotti pronti: A dura 5 ore, B 2, C 3. La macchina ne fa uno alla volta. Il tempo totale di lavoro è 10 ore comunque li metti: non puoi cambiarlo. Puoi cambiare <b>quando finisce ognuno</b>, e quindi quanto aspettano i clienti.')],
+    ['Proviamo due ordini', P_('Ordine A, B, C: finiscono a 5, 7 e 10. Somma = <b>22</b>.') + mg(j, 'ABC') + P_('Ordine B, C, A: finiscono a 2, 5 e 10. Somma = <b>17</b>.') + mg(j, 'BCA') + P_('Nel primo caso le 5 ore di A le aspettano tutti. Nel secondo le aspetta solo A. La regola è questa: <b>in testa i più corti</b>.')],
+    ['Perché è proprio la migliore', P_('Prendi due lotti vicini, prima il lungo i e poi il corto k, che cominciano a t. La somma dei loro C è (t + p<sub>i</sub>) + (t + p<sub>i</sub> + p<sub>k</sub>). Scambiali: diventa (t + p<sub>k</sub>) + (t + p<sub>k</sub> + p<sub>i</sub>). Hai guadagnato p<sub>i</sub> − p<sub>k</sub>, e tutti gli altri finiscono come prima. Finché c\'è un lungo davanti a un corto puoi migliorare: quando non ce ne sono più, sei in SPT. Si chiama <b>dimostrazione per scambio</b>, e vale anche per WSPT ed EDD.')]],
+  cambia: [['"100 € per ogni giorno di permanenza"', 'Costo = 100 · ΣF. Con r = 0 è 100 · ΣC.'], ['"costo per ogni giorno di attesa"', 'L\'attesa non conta la lavorazione: ΣC − Σp.'], ['"penale per ogni giorno di ritardo, premio uguale per ogni giorno di anticipo"', 'È ΣL = ΣC − Σd: Σd è fisso, quindi la sequenza è sempre SPT. Se viene negativo, incassi.'], ['"tempo medio"', 'Dividi per n: la sequenza non cambia.']] }; },
+  wspt: () => { const j = mj('A:p6:w2 B:p4:w4'); return { parti: [
+    ['Il problema', P_('Stessa macchina, ma ora i lotti non contano tutti uguale: ognuno ha un peso w (il cliente importante, la merce che costa tenere ferma). Vuoi Σw·C piccola.', 'A dura 6 e pesa 2. B dura 4 e pesa 4.')],
+    ['Proviamo', P_('A, B: C = 6 e 10 → 2·6 + 4·10 = <b>52</b>.') + mg(j, 'AB') + P_('B, A: C = 4 e 10 → 4·4 + 2·10 = <b>36</b>.') + mg(j, 'BA') + P_('Per decidere basta un numero per lotto: p/w, cioè quanto tempo di macchina spendi per ogni punto di importanza. A: 6/2 = 3. B: 4/4 = 1. Prima il più piccolo.')],
+    ['Perché', P_('Scambio di due vicini. Se i sta davanti a k, k aspetta p<sub>i</sub> in più e questo costa w<sub>k</sub>·p<sub>i</sub>. Se k sta davanti, il costo è w<sub>i</sub>·p<sub>k</sub>. Conviene i davanti quando w<sub>k</sub>·p<sub>i</sub> ≤ w<sub>i</sub>·p<sub>k</sub>, cioè quando p<sub>i</sub>/w<sub>i</sub> ≤ p<sub>k</sub>/w<sub>k</sub>.')]],
+  cambia: [['"costo di attesa diverso per ogni lotto"', 'Il costo unitario è il peso w.'], ['tutti i pesi uguali', 'Torna SPT.'], ['ci sono release date o precedenze', 'WSPT non garantisce più l\'ottimo: dillo.']] }; },
+  edd: () => { const j = mj('A:p4:d9 B:p3:d4 C:p2:d6'); return { parti: [
+    ['Il problema', P_('Ogni lotto ha una data di consegna d. Il danno lo fa <b>il lotto messo peggio</b>: vuoi che il ritardo più grande sia il più piccolo possibile. Gli altri ritardi non si sommano.', 'A dura 4 e scade a 9. B dura 3 e scade a 4. C dura 2 e scade a 6.')],
+    ['Proviamo', P_('Con i più corti davanti (C, B, A): C = 2, 5, 9 e L = C − d = −4, +1, 0. Il peggiore è +1.') + mg(j, 'CBA', { showLate: true }) + P_('In ordine di scadenza (B, C, A): C = 3, 5, 9 e L = −1, −1, 0. Il peggiore è 0: nessun ritardo.') + mg(j, 'BCA', { showLate: true }) + P_('Vedi che le durate non servono per decidere l\'ordine: servono dopo, per calcolare i C.')],
+    ['Perché', P_('Di due lotti vicini, il secondo finisce sempre allo stesso istante t + p<sub>i</sub> + p<sub>k</sub>, qualunque sia l\'ordine. Il problema è solo chi sta lì: meglio quello con la scadenza più lontana, perché il suo L è più piccolo.')]],
+  cambia: [['"danno legato al ritardo maggiore"', 'Costo = unitario · T<sub>max</sub>.'], ['"esiste una sequenza senza ritardi?"', 'Fai EDD: se T<sub>max</sub> = 0 sì, altrimenti nessuna ce la fa.'], ['i lotti arrivano in istanti diversi', 'EDD non basta: serve Branch & Bound.']] }; },
+  moore: () => { const j = mj('A:p4:d5 B:p3:d6 C:p2:d8'); return { parti: [
+    ['Il problema', P_('Paghi una penale fissa per ogni lotto in ritardo: un giorno o un mese costano uguale. Quindi conta solo <b>quanti</b> sono in ritardo. E se uno è già in ritardo, tanto vale buttarlo in fondo a tutto: non peggiora niente.', 'A dura 4 e scade a 5. B dura 3 e scade a 6. C dura 2 e scade a 8.')],
+    ['Facciamolo insieme', P_('Parti in ordine di scadenza: A, B, C. Metti A: finisce a 4, scade a 5, va bene. Metti B: finisce a 7 ma scade a 6. Troppo tardi: qualcuno deve uscire. Chi? In fila ci sono A (4 ore) e B (3 ore): esce <b>A, il più lungo</b>. Ora B finisce a 3. Metti C: finisce a 5, scade a 8, va bene. In fondo A.') + mg(j, 'BCA', { showLate: true }) + P_('Un solo lotto in ritardo.')],
+    ['Perché il più lungo', P_('Quando sfori, uno deve uscire per forza: il conto dei ritardatari sale di 1 chiunque tu scelga. Allora scegli chi libera più tempo per quelli che devono ancora arrivare. Nota che B, quello che ha fatto scattare il problema, alla fine è puntuale.')]],
+  cambia: [['"1-2 lotti in ritardo 4 milioni, 3 o più 6 milioni"', 'Trova ΣU con Moore, poi leggi lo scaglione.'], ['"nessuna penale entro 2 giorni di ritardo"', 'Rifai Moore con d\' = d + 2.'], ['penale diversa per ogni lotto', 'Moore non è più garantito: ragiona su chi conviene sacrificare.']] }; },
+  lawler: () => ({ parti: [
+    ['Il problema', P_('Ogni lotto ha un suo costo h(C) che cresce quando finisce più tardi, e paghi solo <b>il costo più alto</b>. In più possono esserci precedenze: questo prima di quello. Nei compiti il segnale sono i contenitori riutilizzabili: ne servono tanti quanti ne chiede il lotto peggiore, poi si riusano.', 'Esempio: A dura 3, scade a 4, costa 2·T. B dura 2, scade a 3, costa 1·T. C dura 4, scade a 6, costa 3·T.')],
+    ['Si parte dal fondo', P_('Decidere chi va per primo è difficile. Chi va per <b>ultimo</b> invece è facile: finirà comunque a Σp = 9. Quanto costa a ognuno finire a 9? A: 2·(9−4) = 10. B: 1·(9−3) = 6. C: 3·(9−6) = 9. Il meno caro è B: va in fondo.', 'Restano A e C, e il penultimo finisce a 9 − 2 = 7. A: 2·3 = 6. C: 3·1 = 3. Va C. Resta A, che finisce a 3 e non paga.', 'Sequenza A, C, B con costi 0, 3 e 6: il massimo è <b>6</b>.') + ganttSeq(cumulate(mj('A:p3 C:p4 B:p2')))],
+    ['Perché', P_('Qualcuno a Σp ci deve finire. Se ci metti quello a cui costa meno, tutti gli altri finiscono prima o uguale, e siccome i costi non scendono mai con il tempo, nessuno ci rimette. Con le precedenze scegli solo tra chi non ha nessuno che deve venire dopo di lui.')]],
+  cambia: [['"contenitori riutilizzabili", "camion della stessa flotta"', 'Si paga il massimo, non la somma: Lawler.'], ['"si paga solo il costo più alto"', 'Lawler, con h preso dal testo.'], ['costo che parte solo dopo la scadenza', 'h = w·T = w·max(0, C − d).'], ['nessuna precedenza e h = T', 'Viene la stessa cosa di EDD.']] }),
+  bnb: () => { const j = [{ id: 'A', _i: 0, p: 4, r: 0, d: 8 }, { id: 'B', _i: 1, p: 2, r: 1, d: 3 }]; return { parti: [
+    ['Il problema', P_('I lotti non sono tutti pronti a zero: ognuno arriva a r. Vuoi il ritardo massimo più piccolo. EDD da sola non basta, perché il più urgente potrebbe non essere ancora arrivato.', 'A arriva a 0, dura 4, scade a 8. B arriva a 1, dura 2, scade a 3.')],
+    ['Il dilemma', P_('A è già lì: comincio subito? Allora B aspetta fino a 4, finisce a 6 e ha 3 di ritardo.') + ganttSeq(cumulate(j), { showLate: true }) + P_('Oppure tengo ferma la macchina per un\'ora e faccio prima B: finisce a 3, in tempo, e A finisce a 7. Ritardo massimo 0.') + ganttSeq(cumulate([j[1], j[0]]), { showLate: true }) + P_('<b>A volte conviene aspettare</b>. Per questo bisogna provare più strade, ma in modo furbo.')],
+    ['Come si prova in modo furbo', P_('Bari: fai finta di poter interrompere un lavoro quando ne arriva uno più urgente. A comincia a 0, B lo interrompe a 1, A riprende a 3. Il risultato (qui 0) è un limite: senza barare non puoi fare meglio. Si chiama <b>lower bound</b>.', 'Se barando nessuno è stato interrotto, non hai barato davvero: è già la soluzione. Altrimenti apri i rami: chi metto per primo? Per ogni scelta ricalcoli il limite. Un ramo con limite 3 non ti interessa più se altrove hai trovato una soluzione da 0.')]],
+  cambia: [['"il primo lotto è già deciso"', 'Fissalo e fai partire l\'albero da lì.'], ['sottoproblema dello shifting bottleneck', 'È proprio questo: r e d si leggono dal grafo.'], ['tutti gli r uguali', 'Basta EDD.']] }; },
+  smith: () => { const j = mj('A:p5:d6 B:p2:d9 C:p1:d8'); return { parti: [
+    ['Il problema', P_('Il cliente dice: <b>nessun lotto in ritardo</b>. Rispettato questo, vuoi che i lotti stiano in azienda il meno possibile (ΣC piccola). SPT da sola potrebbe violare le scadenze.', 'A dura 5 e scade a 6. B dura 2 e scade a 9. C dura 1 e scade a 8. SPT direbbe C, B, A: ma A finirebbe a 8, in ritardo.')],
+    ['Facciamolo dal fondo', P_('L\'ultimo finisce a τ = 8. Chi può permetterselo? Chi scade a 8 o dopo: B e C. Tra i due metto in fondo il <b>più lungo</b>, B, perché SPT vuole i lunghi in fondo.', 'Ora τ = 6. A scade a 6: può. C scade a 8: può. Il più lungo è A. In testa resta C.') + mg(j, 'CAB', { showLate: true }) + P_('C = 1, 6, 8: ΣC = <b>15</b>, nessun ritardo. EDD (A, C, B) dava 19.')],
+    ['Perché', P_('È SPT letta al contrario. Se due lotti possono entrambi stare in fondo, metterci il più lungo costa meno: è lo stesso scambio di vicini. La scadenza serve solo a dire chi è ammesso.')]],
+  cambia: [['"ritardo massimo ammesso Δ"', 'Allarga: d\' = d + Δ, poi Smith uguale.'], ['nessun candidato a un certo τ', 'Il vincolo è impossibile. Te lo dice già EDD all\'inizio.'], ['"e se tolleriamo di più?"', 'Più Δ → più libertà → ΣC scende: sei nella curva di Pareto, Smith modificato.']] }; },
+  smithmod: () => { const j = mj('A:p5:d6 B:p2:d9 C:p1:d8'); return { parti: [
+    ['Il problema', P_('Due costi insieme: ogni giorno in azienda di ogni lotto costa, e il ritardo del lotto peggiore costa. SPT cura il primo, EDD il secondo. In mezzo ci sono dei compromessi: vuoi l\'elenco di quelli sensati.', 'Prendo gli stessi lotti della scheda Smith: A (5, scade a 6), B (2, scade a 9), C (1, scade a 8).')],
+    ['Facciamolo', P_('<b>Primo estremo, SPT</b>: C, B, A finiscono a 1, 3, 8. Flusso 12, ritardo massimo 2.') + mg(j, 'CBA', { showLate: true }) + P_('<b>Secondo estremo, EDD</b>: ritardo massimo 0. Sotto non si va.', '<b>In mezzo</b>: chiedo un ritardo più piccolo di 2, quindi Δ = 1. Allargo le scadenze di 1 e faccio Smith: viene C, A, B. Flusso 15, ritardo 0.') + mg(j, 'CAB', { showLate: true }) + P_('Sono arrivato a 0, il minimo: finito. I punti sono (12 ; 2) e (15 ; 0). Scegli con i costi: se il flusso costa a e il ritardo b, confronta 12a + 2b con 15a.')],
+    ['Perché Δ = ritardo trovato − 1', P_('Se la sequenza di adesso ha ritardo 2, con Δ = 2 ritrovi la stessa. Con numeri interi il primo valore che può cambiare qualcosa è 1. E se la sequenza trovata ha ritardo 0, salti direttamente lì.')]],
+  cambia: [['"5 € per giorno di permanenza e 20 € per giorno del ritardo massimo"', 'F.O. = 5·ΣF + 20·T<sub>max</sub> su ogni punto, vince la più bassa.'], ['chiede il flusso medio F̄', 'F̄ = ΣF/n: se il costo a è su F̄, su ΣF vale a/n.'], ['EDD viene con più flusso a pari ritardo', 'È un punto dominato: si scarta.']] }; },
+  gg: () => ({ parti: [
+    ['Il problema', P_('Un forno fa un lavoro alla volta. Ogni lavoro parte da una certa temperatura <b>a</b> e lascia il forno a una temperatura <b>b</b>. Tra un lavoro e l\'altro devi scaldare o raffreddare: il tempo perso è |a del prossimo − b di quello prima|. Le durate non contano, sono sempre le stesse.', 'Esempio con due lavori: A vuole 10 e lascia 12. B vuole 50 e lascia 48. Il ciclo si ripete.')],
+    ['Abbinare è facile, fare un giro no', P_('Se potessi abbinare a piacere, metteresti vicini i numeri vicini: dopo 12 il più comodo è 10, dopo 48 è 50. Costo 2 + 2 = <b>4</b>. Ma guarda che cosa vuol dire: dopo A viene A, dopo B viene B. Sono <b>due giri separati</b>, non una sequenza.') + cycleGraph(2, [0, 1], [0, 1], ['A', 'B']) + P_('Serve un ponte tra i due giri. Il ponte si attraversa due volte, andata e ritorno: da 12 a 48 sono 36, quindi 2·36 = 72 in più. Totale 4 + 72 = <b>76</b>. Controllo: |50 − 12| + |10 − 48| = 38 + 38 = 76.')],
+    ['Con tanti lavori', P_('Stessa storia: ordini b, ordini a, abbini. Conti i giri. Ogni ponte possibile è tra due posizioni vicine (k, k+1) e costa il doppio del "buco" tra i due archi; se i due archi si sovrappongono costa 0. Prendi i ponti più economici finché il giro è uno solo.', 'Alla fine i ponti vanno applicati in un certo ordine (tipo 1 dal più grande, tipo 2 dal più piccolo): serve a non pagare due volte lo stesso buco.')]],
+  cambia: [['"il forno parte da 20° e deve tornare a 20°"', 'Aggiungi un lavoro finto con a = b = 20.'], ['"pressione", "apertura", "diametro"', 'È sempre |a − b|: cambia solo il nome.'], ['chiede il tempo totale', 'Somma le durate ai set-up.']] }),
+  nowait: () => { const j = mj('A:x3:y2 B:x1:y4').map((q) => ({ ...q, p1: q.x, p2: q.y })), G = (s) => flowG(noWait(s)); return { parti: [
+    ['Il problema', P_('Due macchine in fila, e appena un pezzo esce dalla prima deve entrare <b>subito</b> nella seconda: non c\'è posto dove aspettare, o il pezzo si raffredda. Se M2 è occupata, il pezzo non può nemmeno cominciare su M1.', 'A: 3 su M1, 2 su M2. B: 1 su M1, 4 su M2.')],
+    ['Proviamo', P_('A poi B: B deve partire in ritardo su M1, così quando esce M2 è libera. Fine a <b>9</b>.') + G([j[0], j[1]]) + P_('B poi A: A comincia a 2 e a 5, quando M2 si libera, è pronto. Fine a <b>7</b>.') + G([j[1], j[0]])],
+    ['Perché è Gilmore e Gomory', P_('Guarda il passaggio da un pezzo al prossimo. Quello che esce tiene occupata M2 per b = p<sub>2</sub>. Quello che entra tiene occupata M1 per a = p<sub>1</sub>. Se i due tempi sono uguali si incastrano senza buchi; se no il buco è |a − b|. È lo stesso costo del forno. Aggiungi un pezzo finto (0, 0) per l\'inizio e la fine.', 'Qui, con B, A: |1 − 0| + |3 − 4| + |0 − 2| = 4, e C<sub>max</sub> = (Σp<sub>1</sub> + Σp<sub>2</sub> + 4)/2 = (4 + 6 + 4)/2 = 7.')]],
+  cambia: [['"subito dopo", "senza interruzione", "non può raffreddarsi"', 'No-wait: Gilmore e Gomory.'], ['"magazzino intermedio", "buffer sufficiente"', 'Può aspettare: Johnson.'], ['il testo non dice niente sul buffer', 'Scrivi l\'ipotesi che fai e vai con Johnson.']] }; },
+  johnson: () => { const j = mj('A:x5:y2 B:x1:y4 C:x3:y3').map((q) => ({ ...q, p1: q.x, p2: q.y })), S = (s) => [...s].map((id) => j.find((q) => q.id === id)); return { parti: [
+    ['Il problema', P_('Due macchine in fila: ogni pezzo passa prima su M1 e poi su M2, e in mezzo può aspettare. Vuoi finire tutto il prima possibile. M1 non si ferma mai; il tempo lo perdi quando <b>M2 resta ferma ad aspettare</b>.', 'A: 5 su M1, 2 su M2. B: 1 e 4. C: 3 e 3.')],
+    ['Proviamo', P_('A, C, B: M2 sta ferma le prime 5 ore. Fine a <b>15</b>.') + flowG(flow2(S('ACB'))) + P_('Regola: cerca il tempo più piccolo di tutta la tabella. È 1, B su M1: B in testa, così M2 parte quasi subito. Cancella B. Il più piccolo adesso è 2, A su M2: A in coda, così chiudi in fretta. C va in mezzo. Fine a <b>11</b>.') + flowG(flow2(S('BCA')))],
+    ['Perché', P_('In testa vuoi chi impegna poco M1 e tanto M2: riempie la seconda macchina di lavoro. In coda vuoi il contrario: quando M1 ha finito, su M2 deve restare poco da fare.')]],
+  cambia: [['"poi un giorno di consegna uguale per tutti"', 'Sommalo a C<sub>max</sub>, la sequenza non cambia.'], ['un pezzo ha una sola lavorazione', 'Metti 0 sull\'altra macchina.'], ['qualche pezzo va prima su M2', 'Non è più Johnson: Jackson.'], ['pezzi che non possono aspettare', 'No-wait.']] }; },
+  jackson: () => { const g = (r) => { const f = (m) => m.map((x) => ({ s: x.start, e: x.end, txt: x.job.id, ci: x.job._i })); return gantt([{ label: 'M1', segs: f(r.m1) }, { label: 'M2', segs: f(r.m2) }]); }, A = { id: 'A', _i: 0, v: 12, p1: 3, p2: 4 }, B = { id: 'B', _i: 1, v: 21, p1: 4, p2: 3 }; return { parti: [
+    ['Il problema', P_('Due macchine, ma i pezzi girano in versi diversi: alcuni M1 → M2, altri M2 → M1, altri usano una macchina sola. Vuoi finire tutto il prima possibile.', 'A: 3 su M1, poi 4 su M2. B: 3 su M2, poi 4 su M1.')],
+    ['Proviamo', P_('Se faccio A per primo su tutte e due, B aspetta all\'inizio e A occupa le macchine una alla volta: fine a <b>14</b>.') + g(jackSim([A, B], [A, B])) + P_('Se invece ogni macchina parte dal pezzo che comincia da lei, lavorano sempre insieme: fine a <b>7</b>.') + g(jackSim([A, B], [B, A]))],
+    ['La regola con tanti pezzi', P_('Dividi in quattro gruppi: S<sub>12</sub> (prima M1), S<sub>21</sub> (prima M2), S<sub>1</sub> e S<sub>2</sub> (una sola). Metti in ordine S<sub>12</sub> con Johnson, e S<sub>21</sub> con Johnson a macchine scambiate.', 'M1 fa prima S<sub>12</sub>, perché quei pezzi servono poi a M2. Poi S<sub>1</sub>. In fondo S<sub>21</sub>, che così ha tutto il tempo di arrivare da M2. Su M2 è il contrario: S<sub>21</sub>, S<sub>2</sub>, S<sub>12</sub>.')]],
+  cambia: [['"alcuni lotti prima tornitura poi fresatura, altri al contrario"', 'Jackson.'], ['ordine dentro S<sub>1</sub> e S<sub>2</sub>', 'Qualunque: non cambia C<sub>max</sub>.'], ['C<sub>max</sub> uguale al carico totale di una macchina', 'Scrivi che è ottimo: meno di così non si può.']] }; },
+  piano: () => { const pn = BYSLUG.get('piano').solve({ rows: [], extra: { A: '3 T1, 2 T2', B: '2 T1, 4 T3' } }); return { parti: [
+    ['Il problema', P_('Solo due lavori, A e B, ognuno con le sue operazioni in fila. Vanno in parallelo, ma certe operazioni vogliono lo stesso utensile, e l\'utensile è uno solo. Chi passa prima?', 'A: 3 ore con T1, poi 2 con T2. B: 2 ore con T1, poi 4 con T3. Tutti e due vogliono T1 all\'inizio.')],
+    ['Il disegno', P_('Metti il tempo di lavoro di B in orizzontale e quello di A in verticale. Un punto dice a che punto sono i due lavori. Se vanno avanti insieme ti muovi a <b>45°</b>. Se lavora solo A sali dritto, se lavora solo B vai a destra. Dove vogliono lo stesso utensile c\'è un rettangolo in cui non puoi entrare.') + pn.steps[0].v],
+    ['Chi passa prima?', P_('Il rettangolo è proprio nell\'origine. Se passa A: 3 ore, poi a B ne restano 6: totale 3 + 6 = <b>9</b>. Se passa B: 2 ore, poi ad A ne restano 5 e a B 4, insieme: 2 + 5 = <b>7</b>. Vince B.', 'Con tanti rettangoli ogni volta che ne tocchi uno hai due scelte. Per non provarle tutte usi A*: f = g + h, dove g è il tempo già passato e h il minimo che manca (il più lungo tra i due residui). Apri sempre il punto con f più piccola.')]],
+  cambia: [['"conviene comprare un secondo utensile?"', 'Rifai il piano senza quei rettangoli e confronta il risparmio con il costo.'], ['conflitto su una macchina invece che su un utensile', 'Stesso disegno: conta la risorsa condivisa.'], ['tre o più lavori', 'Il piano non basta: shifting bottleneck.']] }; },
+  sb: () => { const J = [{ id: '1', _i: 0, r: 0, ops: parseRoute('M1:3, M2:2', '1') }, { id: '2', _i: 1, r: 0, ops: parseRoute('M1:4, M2:3', '2') }]; const G0 = sbGraph(J, {}, []), fx = { M1: [1, 0] }, G1 = sbGraph(J, fx, []); return { parti: [
+    ['Il problema', P_('Un\'officina con più macchine: ogni lavoro ha il suo percorso. Per ogni macchina devi decidere l\'ordine. Le combinazioni sono tantissime, quindi si decide <b>una macchina alla volta</b>.', 'Esempio piccolo: il lavoro 1 fa 3 su M1 e 2 su M2; il lavoro 2 fa 4 su M1 e 3 su M2.')],
+    ['Passo 1: fai finta che non ci siano code', P_('Se ogni macchina potesse fare più lavori insieme, finiresti a 7 (il lavoro 2: 4 + 3). Disegna il grafo e scrivi per ogni operazione <b>r</b>, quando può cominciare al più presto, e <b>d</b>, quando deve finire per non far slittare i 7.') + jobGraph(J, {}, G0, []) + P_('Esempio: il lavoro 1 su M1 deve finire entro 7 − 2 = 5, perché dopo gli servono 2 ore.')],
+    ['Passo 2: qual è la macchina peggiore?', P_('Ora guarda M1 da sola: due lavori, r = 0 e 0, d = 5 e 4. Una macchina, date di arrivo, scadenze, ritardo massimo: è il problema del Branch & Bound. Meglio 2 e poi 1: finiscono a 4 e 7, ritardo 7 − 5 = <b>2</b>.', 'M2 da sola: ritardo 1. La peggiore è M1: è il <b>collo di bottiglia</b>. Fissi il suo ordine (2 → 1) con una freccia nel grafo. Il totale sale a 7 + 2 = 9.')],
+    ['Passo 3: ricomincia', P_('Con la freccia nuova r e d cambiano. Riguardi le macchine rimaste: M2 con r = 7 e 4, d = 9 e 9. Ordine 2, 1: finiscono a 7 e 9, nessun ritardo. Finito: <b>C<sub>max</sub> = 9</b>.') + jobGraph(J, fx, G1, []) + P_('Tutto l\'algoritmo è questo giro: r e d dal grafo, una macchina alla volta, fissi la peggiore, ricominci.')]],
+  cambia: [['"la sequenza su M2 è già decisa"', 'Metti subito quelle frecce, poi calcola r, d e C<sub>max</sub>. M2 non si risolve più.'], ['"su M1 comincia il lavoro 3"', 'Frecce da 3 verso tutti gli altri su M1.'], ['un lavoro arriva più tardi', 'Il suo primo nodo ha r = data di arrivo.'], ['tutti i ritardi ≤ 0', 'Hai finito: usa le sequenze trovate e disegna il Gantt.']] }; },
+  pettine: () => { const t = [2, 2, 2], q = [4, 1, 3]; return { parti: [
+    ['Il problema', P_('Una linea fa sempre lo stesso prodotto montando pezzi uno dopo l\'altro. Il "manico" del pettine sono le operazioni principali in fila (tempi t). A ogni punto del manico si attacca un "dente": una preparazione che può essere fatta in anticipo (tempi q). Devi dividere le sezioni tra m macchine, a blocchi vicini.', 'Esempio: tre sezioni, t = 2, 2, 2 e q = 4, 1, 3. Due macchine: dove taglio?')],
+    ['Un pezzo solo', P_('Taglio dopo la prima: la macchina 1 fa il suo dente (4), poi parte tutto il manico (2 + 2 + 2). Quel cammino vale 10. La macchina 2 da sola ha (2+1) + (2+3) = 8. Comanda il più lungo: <b>10</b>.', 'Taglio dopo la seconda: 4 + 1 + 6 = 11 contro 5. Vale 11. Meglio il primo taglio.')],
+    ['Tantissimi pezzi', P_('Se la linea lavora di continuo non conta più quanto ci mette un pezzo, ma ogni quanto ne esce uno: lo decide la macchina più carica. I carichi t + q sono 6, 3 e 5. Taglio dopo la prima: 6 contro 8 → 8. Taglio dopo la seconda: 9 contro 5 → 9. Vince ancora il primo: <b>un pezzo ogni 8</b>.')],
+    ['Con più macchine', P_('Dopo il primo taglio il resto è lo stesso problema con una macchina in meno. Per questo si riempie una tabella F<sub>k</sub>(p): la soluzione migliore dalla sezione k in poi con p macchine. Si parte da una macchina e si sale.')]],
+  cambia: [['q = 1 pezzo', 'Usa f: denti del blocco + tutto il manico che resta.'], ['produzione continua, q = ∞', 'Usa w: solo il carico t + q del blocco.'], ['q pezzi', 'T + (q − 1)·W, e confronta le partizioni.']] }; },
+  fable: () => { const F = fableData({ rows: mkRows([...'abcd'], { p: [5, 4, 3, 3] }), extra: { prec: 'a>b, a>c, b>d, c>d', C: '8' } }), r = fable(F); return { parti: [
+    ['Il problema', P_('Una linea di montaggio: il prodotto passa da una stazione all\'altra e ognuna ha lo stesso tempo a disposizione, il <b>tempo di ciclo C</b>. Vuoi usare meno stazioni possibile, rispettando l\'ordine tra le operazioni.', 'Esempio: C = 8 minuti. a dura 5, poi vengono b (4) e c (3), poi d (3).') + fableGraph(F)],
+    ['Quante ne servono almeno?', P_('In tutto ci sono 15 minuti di lavoro. In ogni stazione ne entrano 8. 15/8 = 1,9: con una non ci stai, quindi <b>almeno 2</b>.')],
+    ['Proviamo', P_('In ordine alfabetico: a da sola (con b farebbe 9), poi b e c, poi d. Tre stazioni.') + fableBars(F, r.ini) + P_('Con il <b>peso posizionale</b>: per ogni operazione somma la sua durata e tutto quello che viene dopo. a 15, b 7, c 6, d 3. Le metti in quest\'ordine, ognuna nella prima stazione dove entra: a in S1, b in S2, c torna in S1 (5 + 3 = 8), d in S2.') + fableBars(F, r.rpw.loads) + P_('Due stazioni, uguale al minimo: <b>è ottima</b>, puoi fermarti.')],
+    ['E se non basta?', P_('Se il peso posizionale usa più stazioni del minimo, FABLE prova le alternative: riempie una stazione alla volta in ordine alfabetico e torna indietro appena capisce che quel ramo non può migliorare. Le regole di taglio servono solo a questo: non perdere tempo.')]],
+  cambia: [['"32 pezzi in 24 ore"', 'C = 24·60/32 = 45 minuti.'], ['un\'operazione più lunga di C', 'Impossibile con una stazione: va divisa o duplicata.'], ['stazioni trovate = K<sub>0</sub>', 'Ottima, scrivilo e basta.']] }; },
+  contratti: () => ({ parti: [
+    ['Il problema', P_('Il cliente ti propone due contratti con penali scritte in modo diverso, e tu devi dire quale conviene. Errore classico: calcolare un\'unica sequenza e metterla in tutti e due. Invece <b>ogni contratto ha la sua sequenza migliore</b>. Confronti il minimo del primo con il minimo del secondo.')],
+    ['La domanda da farti', P_('Leggi la penale e chiediti che cosa stai contando.', '<b>Quanti</b> lotti sono in ritardo → Moore.', '<b>Quanto</b> è in ritardo il peggiore → EDD.', 'La <b>somma</b> dei giorni, con il premio per l\'anticipo → SPT.', 'Tempo in azienda <b>e</b> ritardo massimo → Smith modificato.')],
+    ['Alla fine', P_('Scrivi i due costi minimi, scegli il più basso e scrivi con quale sequenza lavori. Un costo negativo è un guadagno, quindi batte lo zero.')]],
+  cambia: [['"nessuna penale entro 2 giorni"', 'd\' = d + 2, poi Moore.'], ['scaglioni', 'Prima ΣU con Moore, poi leggi lo scaglione.'], ['premio per l\'anticipo', 'Usa L, non T: gli anticipi si sottraggono.']] }),
+};
+const lezCard = (slug) => { if (!LEZ[slug]) return ''; const z = LEZ[slug](); return `<section class="card prose lez"><h2>La lezione</h2>${z.parti.map(([h, x]) => `<h3>${h}</h3>${x}`).join('')}<h3>Che cosa cambia nei testi d'esame</h3>${tbl(['se leggi…', 'allora'], z.cambia.map((c) => [{ h: c[0] }, { h: c[1] }])).replace('class="dt"', 'class="dt wrap"')}</section>`; };
+</script>
+<script>
+// ===================== FALLO TU: esercizi guidati, un passaggio alla volta con correzione =====================
+// fase = { t: titolo, q: domanda, v: contesto, f: [campi], h: aiuto, ok: spiegazione, r: cosa resta scritto sul foglio, done(S, risposte) }
+// campi: {k:'n', l, v, tol} numero · {k:'tab', head, rows} con celle {in: valore} · {k:'seq', l, ids, def, test, live} · {k:'one'|'set', l, o:[{n, ok, why}], test, def}
+// una fase può essere una funzione di S (quello che lo studente ha già deciso); se restituisce null si salta
+const gnum = (s) => { const t = String(s ?? '').replace(/[−–]/g, '-').replace(/[\s€]/g, ''); const f = /^(-?\d+(?:[.,]\d+)?)\/(\d+(?:[.,]\d+)?)$/.exec(t); return f ? num(f[1]) / num(f[2]) : num(t); };
+const gOk = (v, x, tol) => Number.isFinite(v) && Math.abs(v - x) <= (tol ?? Math.max(0.0101, Math.abs(x) * 0.002));
+const I = (v, o) => ({ in: v, ...o });
+const nF = (l, v, o) => ({ k: 'n', l, v, ...o });
+const jobsOf = (slug, data) => prepJobs(data, BYSLUG.get(slug).cols);
+const pickIds = (jobs, a) => a.map((id) => jobs.find((j) => j.id === id));
+const rowT = (jobs, ...ks) => htbl([['job', ...ids(jobs)]].concat(ks.map(([l, k]) => [l, ...jobs.map((j) => j[k])])));
+const liveG = (jobs, late) => (a) => (a.length ? ganttSeq(cumulate(pickIds(jobs, a).map((j) => ({ ...j, r: 0 }))), late ? { showLate: true } : {}) : '');
+// controllo di un ordinamento per chiave crescente, con il primo punto sbagliato
+const sortedBy = (jobs, key, say) => (a) => { const s = pickIds(jobs, a); for (let i = 1; i < s.length; i++) if (key(s[i - 1]) > key(s[i]) + 1e-9) return `Guarda ${s[i - 1].id} e ${s[i].id}: ${say(s[i - 1], s[i])}.`; return true; };
+const seqF = (jobs, def, test, live, l = 'Tocca i job nell\'ordine giusto') => ({ k: 'seq', l, ids: ids(jobs), def: ids(def), test, live, save: 'seq' });
+const cPhase = (extra) => (S) => { const cum = cumulate(S.jobs.map((j) => ({ ...j, r: 0 }))); return { t: 'Tempi di completamento', q: 'Riempi la riga C: ogni valore è il C del job prima più la durata.', f: [{ k: 'tab', neg: !!extra, rows: [['job', ...ids(S.jobs)], ['p', ...S.jobs.map((j) => j.p)]].concat(extra ? [['d', ...S.jobs.map((j) => j.d)]] : []).concat([['C', ...cum.map((c) => I(c.C))]]).concat(extra ? [['L = C − d', ...cum.map((c) => I(c.C - c.job.d))]] : []) }], h: 'Il primo ha C = p. L\'ultimo deve venire Σp: è il controllo dei conti.', r: ganttSeq(cum, extra ? { showLate: true } : {}) }; };
+const setSeq = (jobs) => (S, a) => { S.jobs = pickIds(jobs, a.seq); };
+
+const GUIDE = {
+  spt(data) {
+    const jobs = jobsOf('spt', data), euro = num(exVal(data, 'euro')), hasD = jobs.every((j) => Number.isFinite(j.d)), sP = jobs.reduce((s, j) => s + j.p, 0);
+    return [
+      { t: 'Metti in fila i job', q: 'Una macchina, tutti pronti a t = 0, obiettivo = somma. Costruisci la sequenza.', v: rowT(jobs, ['p', 'p']), f: [seqF(jobs, sptOrder(jobs), sortedBy(jobs, (j) => j.p, (a, b) => `${a.id} dura ${fmt(a.p)} e sta davanti a ${b.id}, che dura ${fmt(b.p)}. In testa vanno i più corti`), liveG(jobs))], h: 'Chi sta in testa fa aspettare tutti gli altri: conviene che sia il più corto.', ok: 'Ordine per p crescente: è SPT. Se due durate sono uguali l\'ordine tra loro non conta.', r: (S) => htbl([['sequenza', ...ids(S.jobs)], ['p', ...S.jobs.map((j) => j.p)]]), done: setSeq(jobs) },
+      cPhase(false),
+      (S) => { const sC = cumulate(S.jobs.map((j) => ({ ...j, r: 0 }))).reduce((s, c) => s + c.C, 0); return { t: 'Funzione obiettivo', q: 'Calcola i totali.', f: [nF('ΣC', sC), nF('Tempo medio di completamento', sC / jobs.length)].concat(Number.isFinite(euro) ? [nF('Attesa totale, ΣC − Σp', sC - sP), nF(`Costo a ${fmt(euro)} € per unità di attesa`, euro * (sC - sP))] : hasD ? [nF('ΣL = ΣC − Σd', sC - jobs.reduce((s, j) => s + j.d, 0), { neg: true })] : [nF('Attesa totale, ΣC − Σp', sC - sP)]), h: `Σp = ${fmt(sP)}, n = ${jobs.length}.`, r: `<p>ΣC = <b>${fmt(sC)}</b>, media ${fmt(sC / jobs.length)}.</p>` }; },
+    ];
+  },
+  wspt(data) {
+    const jobs = jobsOf('wspt', data);
+    return [
+      { t: 'Rapporti p / w', q: 'Per ogni job calcola p diviso w (vanno bene anche le frazioni, es. 8/6).', f: [{ k: 'tab', rows: [['job', ...ids(jobs)], ['p', ...jobs.map((j) => j.p)], ['w', ...jobs.map((j) => j.w)], ['p / w', ...jobs.map((j) => I(j.p / j.w, { tol: 0.03 }))]] }], h: 'È il tempo di macchina che spendi per ogni punto di importanza.', r: htbl([['job', ...ids(jobs)], ['p / w', ...jobs.map((j) => j.p / j.w)]]) },
+      { t: 'Metti in fila i job', q: 'Chi va per primo? Usa i rapporti.', f: [seqF(jobs, wsptOrder(jobs), sortedBy(jobs, (j) => j.p / j.w, (a, b) => `p/w vale ${fmt(a.p / a.w)} per ${a.id} e ${fmt(b.p / b.w)} per ${b.id}. Il rapporto più piccolo va davanti`), liveG(jobs))], h: 'Rapporto più piccolo = più importanza per ogni ora di lavoro.', ok: 'Ordine per p/w crescente: WSPT.', r: (S) => `<p>Sequenza ${seqStr(ids(S.jobs))}.</p>`, done: setSeq(jobs) },
+      (S) => { const c = cumulate(S.jobs); return { t: 'C e w·C', q: 'Completa la tabella e la somma.', f: [{ k: 'tab', rows: [['job', ...ids(S.jobs)], ['p', ...S.jobs.map((j) => j.p)], ['w', ...S.jobs.map((j) => j.w)], ['C', ...c.map((x) => I(x.C))], ['w·C', ...c.map((x) => I(x.C * x.job.w))]] }, nF('Σw·C', c.reduce((s, x) => s + x.C * x.job.w, 0))], h: 'Prima tutta la riga C, poi moltiplica.', r: `<p>Σw·C = <b>${fmt(c.reduce((s, x) => s + x.C * x.job.w, 0))}</b></p>` + ganttSeq(c) }; },
+    ];
+  },
+  edd(data) {
+    const jobs = jobsOf('edd', data);
+    return [
+      { t: 'Metti in fila i job', q: 'Conta il lotto più in ritardo. In che ordine li lavori?', v: rowT(jobs, ['p', 'p'], ['d', 'd']), f: [seqF(jobs, eddOrder(jobs), sortedBy(jobs, (j) => j.d, (a, b) => `${a.id} scade a ${fmt(a.d)} e sta davanti a ${b.id}, che scade a ${fmt(b.d)}`), liveG(jobs, true))], h: 'Le durate non c\'entrano: guarda solo le scadenze.', ok: 'Ordine per d crescente: EDD.', r: (S) => `<p>Sequenza ${seqStr(ids(S.jobs))}.</p>`, done: setSeq(jobs) },
+      cPhase(true),
+      (S) => { const L = Math.max(...cumulate(S.jobs).map((c) => c.C - c.job.d)); return { t: 'Il peggiore', q: 'Leggi il risultato dalla riga L.', f: [nF('L<sub>max</sub>', L, { neg: true }), nF('T<sub>max</sub>', Math.max(0, L))], h: 'L<sub>max</sub> è il più grande degli L, anche se negativo. T<sub>max</sub> non scende sotto 0.', r: `<p>L<sub>max</sub> = <b>${fmt(L)}</b>, T<sub>max</sub> = ${fmt(Math.max(0, L))}.</p>` }; },
+    ];
+  },
+  moore(data) {
+    const jobs = jobsOf('moore', data), euro = num(exVal(data, 'euro')), n = jobs.length;
+    const it = (i) => (S) => {
+      const j = S.jobs[i], cur = S.cur.concat([j]), C = cur.reduce((s, x) => s + x.p, 0), late = C > j.d, mx = Math.max(...cur.map((x) => x.p));
+      return { t: `Aggiungo ${esc(j.id)}`, q: `In fila: ${S.cur.length ? seqStr(ids(S.cur)) : 'nessuno'}. Aggiungi <b>${esc(j.id)}</b> (p = ${fmt(j.p)}, d = ${fmt(j.d)}). Che succede?`, v: htbl([['in fila', ...ids(cur)], ['p', ...cur.map((x) => x.p)]]),
+        f: [nF(`C di ${esc(j.id)}`, C), { k: 'one', l: 'E adesso?', save: 'x', o: [{ n: 'È in tempo, resta', ok: !late, why: `C = ${fmt(C)} supera d = ${fmt(j.d)}: ${j.id} è in ritardo, bisogna togliere qualcuno.` }].concat(cur.map((x) => ({ n: `In ritardo: tolgo ${x.id}`, id: x.id, ok: late && x.p === mx, why: !late ? `C = ${fmt(C)} non supera d = ${fmt(j.d)}: nessuno è in ritardo.` : `${x.id} dura ${fmt(x.p)}, ma in fila c'è un job da ${fmt(mx)}: si toglie sempre il più lungo.` }))) }],
+        h: 'Somma le p di chi è in fila e confronta con la d dell\'ultimo arrivato. Se sfora, esce il più lungo di tutti, non per forza l\'ultimo.',
+        done(T, a) { const id = a.x.id; if (id) { T.late.push(cur.find((x) => x.id === id)); T.cur = cur.filter((x) => x.id !== id); } else T.cur = cur; },
+        r: (T) => `<p>C = ${fmt(C)} ${late ? `&gt; ${fmt(j.d)}: tolgo <b>${esc(T.late[T.late.length - 1].id)}</b>` : `≤ ${fmt(j.d)}: in tempo`}. In fila ${seqStr(ids(T.cur))}.</p>` };
+    };
+    return [
+      { t: 'Ordine di partenza', q: 'Moore parte da un ordine preciso. Quale?', v: rowT(jobs, ['p', 'p'], ['d', 'd']), f: [seqF(jobs, eddOrder(jobs), sortedBy(jobs, (j) => j.d, (a, b) => `${a.id} scade a ${fmt(a.d)}, ${b.id} a ${fmt(b.d)}. Moore parte dall'ordine per scadenze`))], h: 'Prima le scadenze più vicine.', ok: 'Si parte da EDD.', r: (S) => rowT(S.jobs, ['p', 'p'], ['d', 'd']), done(S, a) { S.jobs = pickIds(jobs, a.seq); S.cur = []; S.late = []; } },
+      ...jobs.map((_, i) => it(i)),
+      (S) => ({ t: 'Risultato', q: 'Quanti lotti sono in ritardo?', f: [nF('ΣU', S.late.length)].concat(Number.isFinite(euro) ? [nF('Costo totale', S.late.length * euro)] : []), h: 'Sono quelli che hai tolto.', r: `<p>Sequenza: ${seqStr(ids(S.cur.concat(S.late)))}. In ritardo: ${S.late.length ? ids(S.late).map(esc).join(', ') : 'nessuno'}.</p>` + ganttSeq(cumulate(S.cur.concat(S.late)), { showLate: true }) }),
+    ].slice(0, n + 2);
+  },
+  lawler(data) {
+    const jobs = jobsOf('lawler', data), prec = parsePrec(exVal(data, 'prec'), jobs), fns = jobs.map((j) => compileH(j.h)), H = (j, C) => fns[j._i]({ C, p: j.p, d: j.d, w: j.w });
+    const has = (k) => jobs.some((j) => Number.isFinite(j[k])), desc = htbl([['job', ...ids(jobs)], ['p', ...jobs.map((j) => j.p)]].concat(has('d') ? [['d', ...jobs.map((j) => (Number.isFinite(j.d) ? j.d : '–'))]] : []).concat(has('w') ? [['w', ...jobs.map((j) => (Number.isFinite(j.w) ? j.w : '–'))]] : []).concat([['h(C)', ...jobs.map((j) => esc(j.h.replace(/\*/g, '·')))]])) + (prec.length ? `<p class="small">Precedenze: ${prec.map(([a, b]) => `${esc(jobs[a].id)} prima di ${esc(jobs[b].id)}`).join(', ')}.</p>` : '');
+    const left = (S) => jobs.filter((j) => !S.back.includes(j)), cand = (S) => left(S).filter((j) => prec.every(([a, b]) => a !== j._i || S.back.includes(jobs[b])));
+    const neg = jobs.some((j) => /-|L/.test(j.h));
+    const ph = [];
+    for (let i = 0; i < jobs.length - 1; i++) {
+      if (prec.length) ph.push((S) => { const l = left(S), c = cand(S), tau = l.reduce((s, j) => s + j.p, 0); return { t: `Posizione ${jobs.length - i}: chi può stare in fondo?`, q: `Da piazzare: ${l.map((j) => esc(j.id)).join(', ')}.`, v: desc, f: [nF('τ, istante in cui finisce l\'ultimo', tau), { k: 'set', l: 'Candidati (anche più di uno)', o: l.map((j) => ({ n: j.id, ok: c.includes(j) })) }], h: 'τ = somma delle durate non ancora piazzate. Un job può stare in fondo solo se tutti quelli che devono venire dopo di lui sono già piazzati.', r: `<p>τ = ${fmt(tau)}, candidati ${c.map((j) => esc(j.id)).join(', ')}.</p>` }; });
+      ph.push((S) => { const l = left(S), c = cand(S), tau = l.reduce((s, j) => s + j.p, 0), hv = c.map((j) => H(j, tau)), mn = Math.min(...hv); return { t: `Posizione ${jobs.length - i}: chi metto in fondo?`, q: `${prec.length ? '' : `Da piazzare: ${l.map((j) => esc(j.id)).join(', ')}. `}Calcola quanto costerebbe a ogni candidato finire a τ.`, v: desc, f: (prec.length ? [] : [nF('τ', tau)]).concat([{ k: 'tab', neg, rows: [['candidato', ...ids(c)], [prec.length ? `h(${fmt(tau)})` : 'h(τ)', ...hv.map((x) => I(x))]] }, { k: 'one', l: 'In fondo va', save: 'x', o: c.map((j, k) => ({ n: j.id, id: j.id, ok: Math.abs(hv[k] - mn) < 1e-9, why: `A ${j.id} costa ${fmt(hv[k])}, ma c'è chi costa ${fmt(mn)}: in fondo va il costo minimo.` })) }]), h: 'Metti τ al posto di C in ogni formula. T = max(0, C − d). Vince il costo più basso.', done(T, a) { T.back.push(jobs.find((j) => j.id === a.x.id)); }, r: (T) => `<p>τ = ${fmt(tau)}: ${c.map((j, k) => `${esc(j.id)} ${fmt(hv[k])}`).join(', ')} → in fondo <b>${esc(T.back[T.back.length - 1].id)}</b>. Coda: ${seqStr(ids(T.back.slice().reverse()))}.</p>` }; });
+    }
+    ph[0] = ((f) => (S) => { S.back = []; return f(S); })(ph[0]);
+    ph.push((S) => { const s = left(S).concat(S.back.slice().reverse()), c = cumulate(s.map((j) => ({ ...j, r: 0 }))), h = c.map((x, i) => H(s[i], x.C)); return { t: 'Valore ottimo', q: 'La sequenza è completa. Calcola i costi veri e il massimo.', f: [{ k: 'tab', neg, rows: [['job', ...ids(s)], ['C', ...c.map((x) => I(x.C))], ['h(C)', ...h.map((x) => I(x))]] }, nF('Costo massimo', Math.max(...h), { neg })], v: desc, h: 'Il valore ottimo è il più grande degli h(C), non la somma.', r: `<p>Sequenza ${seqStr(ids(s))}, h<sub>max</sub> = <b>${fmt(Math.max(...h))}</b>.</p>` }; });
+    return ph;
+  },
+  smith(data) {
+    const jobs = jobsOf('smith', data), D = num(exVal(data, 'delta')) || 0, dp = (j) => j.d + D, e = cumulate(eddOrder(jobs).map((j) => ({ ...j, r: 0 }))), Lp = Math.max(...e.map((c) => c.C - dp(c.job))), feas = Lp <= 0, dl = D ? 'd\'' : 'd';
+    const T = rowT(jobs, ['p', 'p'], ['d', 'd']) , T2 = htbl([['job', ...ids(jobs)], ['p', ...jobs.map((j) => j.p)], [dl, ...jobs.map(dp)]]);
+    const ph = [];
+    if (D) ph.push({ t: 'Scadenze allargate', q: `Il testo ammette fino a ${fmt(D)} di ritardo. Riscrivi le scadenze.`, f: [{ k: 'tab', rows: [['job', ...ids(jobs)], ['d', ...jobs.map((j) => j.d)], ['d\' = d + Δ', ...jobs.map((j) => I(dp(j)))]] }], h: 'Aggiungi Δ a ogni scadenza.', r: T2 });
+    ph.push({ t: 'Esiste una soluzione?', q: `Controlla con EDD (scadenze ${dl}).`, v: D ? T2 : T, f: [nF(`L<sub>max</sub> della sequenza EDD con le ${dl}`, Lp, { neg: true }), { k: 'one', l: 'Quindi', o: [{ n: 'Si può rispettare il vincolo', ok: feas, why: 'EDD ha il ritardo massimo più piccolo possibile, ed è positivo: nessuna sequenza ce la fa.' }, { n: 'Nessuna sequenza rispetta il vincolo', ok: !feas, why: 'EDD non ha ritardi, quindi almeno una sequenza va bene.' }] }], h: 'Metti in ordine di scadenza, cumula i C e guarda il C − d più grande.', r: `<p>EDD ${seqStr(ids(e.map((c) => c.job)))}: L<sub>max</sub> = ${fmt(Lp)} → ${feas ? 'esiste una soluzione' : 'nessuna soluzione'}.</p>`, done(S) { S.back = []; } });
+    if (!feas) return ph;
+    const left = (S) => jobs.filter((j) => !S.back.includes(j));
+    for (let i = 0; i < jobs.length - 1; i++) ph.push((S) => { const l = left(S), tau = l.reduce((s, j) => s + j.p, 0), c = l.filter((j) => dp(j) >= tau), mx = Math.max(...c.map((j) => j.p)); return { t: `Posizione ${jobs.length - i}`, q: `Da piazzare: ${l.map((j) => esc(j.id)).join(', ')}. Chi va in fondo?`, v: T2, f: [nF('τ', tau), { k: 'set', l: `Chi può finire a τ senza ritardo (${dl} ≥ τ)?`, o: l.map((j) => ({ n: j.id, ok: c.includes(j) })) }, { k: 'one', l: 'In fondo va', save: 'x', o: l.map((j) => ({ n: j.id, id: j.id, ok: c.includes(j) && j.p === mx, why: !c.includes(j) ? `${j.id} ha ${dl} = ${fmt(dp(j))}: a τ = ${fmt(tau)} sarebbe in ritardo.` : `${j.id} dura ${fmt(j.p)}, ma tra i candidati c'è uno da ${fmt(mx)}: in fondo va il più lungo.` })) }], h: 'τ = somma delle durate rimaste. Prima guarda chi non tarda, poi tra questi prendi il più lungo.', done(X, a) { X.back.push(jobs.find((j) => j.id === a.x.id)); }, r: (X) => `<p>τ = ${fmt(tau)}, candidati ${c.map((j) => esc(j.id)).join(', ')} → <b>${esc(X.back[X.back.length - 1].id)}</b>. Coda: ${seqStr(ids(X.back.slice().reverse()))}.</p>` }; });
+    ph.push((S) => { const s = left(S).concat(S.back.slice().reverse()), c = cumulate(s.map((j) => ({ ...j, r: 0 }))), sC = c.reduce((x, y) => x + y.C, 0); return { t: 'Risultato', q: 'Calcola i C e la somma.', f: [{ k: 'tab', rows: [['job', ...ids(s)], ['p', ...s.map((j) => j.p)], ['d', ...s.map((j) => j.d)], ['C', ...c.map((x) => I(x.C))]] }, nF('ΣC', sC), nF('T<sub>max</sub> con le d vere', Math.max(0, ...c.map((x) => x.C - x.job.d)))], h: 'Per il ritardo usa le scadenze originali, non quelle allargate.', r: `<p>${seqStr(ids(s))}, ΣC = <b>${fmt(sC)}</b>.</p>` + ganttSeq(c, { showLate: true }) }; });
+    return ph;
+  },
+  smithmod(data) {
+    const jobs = jobsOf('smithmod', data), r = smithMod(jobs), wf = num(exVal(data, 'wf')), wt = num(exVal(data, 'wt')), J0 = (p) => p.seqIdx.map((i) => jobs[i]);
+    const val = (a) => { const s = evalSeq(jobs, a.map((id) => jobs.findIndex((j) => j.id === id))); return s; };
+    const T = rowT(jobs, ['p', 'p'], ['d', 'd']);
+    const ph = [
+      { t: 'Primo estremo: flusso minimo', q: 'Quale sequenza dà il flusso totale più basso? Calcolane ΣF e T<sub>max</sub>.', v: T, f: [seqF(jobs, J0(r.spt), (a) => { const s = val(a); if (s.sumC !== r.spt.sumC) return 'Non è la sequenza con ΣF minimo: serve SPT, per p crescente.'; if (s.Tmax !== r.spt.Tmax) return 'Il flusso è giusto, ma a parità di p metti prima chi ha la scadenza più vicina.'; return true; }, liveG(jobs, true)), nF('ΣF', r.spt.sumC), nF('T<sub>max</sub>', r.spt.Tmax)], h: 'Con r = 0 il flusso è ΣC: è il campo di SPT.', r: `<p>SPT ${seqStr(ids(J0(r.spt)))}: ΣF = ${fmt(r.spt.sumC)}, T<sub>max</sub> = ${fmt(r.spt.Tmax)}.</p>` },
+      { t: 'Secondo estremo: ritardo minimo', q: 'Fin dove può scendere T<sub>max</sub>?', v: T, f: [nF('T<sub>max</sub> di EDD', r.dmin)], h: 'Ordina per scadenza e guarda il C − d più grande.', ok: 'Sotto questo valore Smith non trova più soluzioni: è lì che ci si ferma.', r: `<p>EDD ${seqStr(ids(J0(r.edd)))}: T<sub>max</sub> minimo = ${fmt(r.dmin)}.</p>` },
+    ];
+    let prev = r.spt.Tmax;
+    r.runs.filter((x) => !x.sm.fail).forEach((x, i) => {
+      const pt = x.point, pv = prev; prev = pt.Tmax;
+      ph.push({ t: `Punto ${i + 2}`, q: `Il punto prima ha T<sub>max</sub> = ${fmt(pv)}. Abbassa Δ, allarga le scadenze e applica Smith.`, v: T, f: [nF('Δ', x.delta), { ...seqF(jobs, J0(pt), (a) => { const s = val(a); if (s.Tmax > x.delta) return `Con questa sequenza T<sub>max</sub> = ${fmt(s.Tmax)}: supera Δ = ${fmt(x.delta)}.`; if (s.sumC > pt.sumC) return `Il vincolo è rispettato, ma ΣF = ${fmt(s.sumC)} e si può scendere a ${fmt(pt.sumC)}. In fondo metti il più lungo tra chi può starci.`; if (s.Tmax > pt.Tmax) return 'ΣF è giusto, ma a parità di durata in fondo va chi ha la scadenza più lontana.'; return true; }, liveG(jobs, true)) }, nF('ΣF', pt.sumC), nF('T<sub>max</sub>', pt.Tmax)], h: `Δ = T<sub>max</sub> di prima − 1. Poi d' = d + Δ e dal fondo: tra chi ha d' ≥ τ, il più lungo.`, r: `<p>Δ = ${fmt(x.delta)} → ${seqStr(ids(J0(pt)))}: ΣF = ${fmt(pt.sumC)}, T<sub>max</sub> = ${fmt(pt.Tmax)}.</p>` });
+    });
+    const uniq = []; r.points.forEach((p) => { if (!uniq.some((q) => q.sumC === p.sumC && q.Tmax === p.Tmax)) uniq.push(p); });
+    if (Number.isFinite(wf) && Number.isFinite(wt)) {
+      const eff = uniq.filter((p) => !p.dominated), fo = eff.map((p) => wf * p.sumC + wt * p.Tmax), mn = Math.min(...fo);
+      ph.push({ t: 'Scegli con i costi', q: `F.O. = ${fmt(wf)}·ΣF + ${fmt(wt)}·T<sub>max</sub>. Calcolala su ogni punto.`, f: [{ k: 'tab', head: ['sequenza', 'ΣF', 'T<sub>max</sub>', 'F.O.'], rows: eff.map((p, i) => [{ h: seqStr(ids(J0(p))) }, p.sumC, p.Tmax, I(fo[i])]) }, { k: 'one', l: 'Conviene', o: eff.map((p, i) => ({ n: ids(J0(p)).join(' → '), ok: fo[i] === mn, why: 'C\'è un punto con F.O. più bassa.' })) }], h: 'L\'ottimo sta sempre su un punto efficiente.', r: `<p>Costo minimo <b>${fmt(mn)}</b>.</p>` });
+    } else ph.push({ t: 'Quali punti sono efficienti?', q: 'Un punto è dominato se un altro è migliore o uguale in tutti e due i criteri.', f: [{ k: 'set', l: 'Segna i punti efficienti', o: uniq.map((p) => ({ n: `ΣF = ${fmt(p.sumC)}, Tmax = ${fmt(p.Tmax)}`, ok: !p.dominated })) }], h: 'Se il flusso sale mentre il ritardo scende, sono efficienti tutti e due.', r: '<p>Questi punti formano la curva di Pareto.</p>' + paretoChart(uniq.map((p) => ({ x: p.sumC, y: p.Tmax, lbl: `(${fmt(p.sumC)}, ${fmt(p.Tmax)})`, dom: p.dominated }))) });
+    return ph;
+  },
+  bnb(data) {
+    const jobs = jobsOf('bnb', data);
+    const forced = exVal(data, 'first').split(/[\s,;]+/).filter(Boolean).map((id) => jobs.find((q) => q.id === id)).filter(Boolean);
+    parsePrec(exVal(data, 'prec'), jobs).forEach(([a, b]) => { (jobs[b].after = jobs[b].after || []).push(jobs[a].id); });
+    const res = bnb(jobs, forced), T = rowT(jobs, ['p', 'p'], ['r', 'r'], ['d', 'd']);
+    const segs = (nd) => gantt([{ label: nd.prefix.length ? '⟨' + ids(nd.prefix).join(',') + '⟩' : 'radice', segs: nd.fixed.map((f) => ({ s: f.start, e: f.end, txt: f.job.id, ci: f.job._i })).concat(nd.pr.segs.map((s) => ({ s: s.start, e: s.end, txt: s.job.id, ci: s.job._i, ghost: true }))) }]);
+    const nm = (nd) => (nd.prefix.length ? '⟨' + ids(nd.prefix).join(', ') + ', …⟩' : 'radice');
+    const root = res.events[0].node, C = (nd, j) => { const f = nd.fixed.find((x) => x.job === j); return f ? f.C : nd.pr.L.find((x) => x.job === j).C; };
+    const ph = [{ t: 'Radice: EDD con interruzioni', q: `${forced.length ? `Il testo fissa in testa ${seqStr(ids(forced))}. ` : ''}In ogni istante lavora il job già arrivato con la scadenza più vicina; se ne arriva uno più urgente, interrompi. Quando finisce ognuno?`, v: T, f: [{ k: 'tab', neg: true, rows: [['job', ...ids(jobs)], ['r', ...jobs.map((j) => j.r)], ['d', ...jobs.map((j) => j.d)], ['C', ...jobs.map((j) => I(C(root, j)))], ['L = C − d', ...jobs.map((j) => I(C(root, j) - j.d))]] }, nF('LB della radice', root.LB, { neg: true })], h: 'Segna sull\'asse del tempo gli arrivi. A ogni arrivo ricontrolla: chi è il più urgente tra i presenti?', r: segs(root) + `<p>LB = max L = <b>${fmt(root.LB)}</b>.</p>` },
+      { t: 'La radice è già una soluzione?', q: 'Guarda il Gantt qui sopra.', f: [{ k: 'one', l: '', o: [{ n: 'Sì: nessun job è interrotto, ho finito', ok: root.feasible, why: `${ids(root.pr.preempted).join(', ')} viene interrotto: non è una sequenza ammissibile, è solo un lower bound.` }, { n: 'No: c\'è un\'interruzione, devo ramificare', ok: !root.feasible, why: 'Nessun job è spezzato: la soluzione è ammissibile e vale quanto il lower bound, quindi è ottima.' }] }], h: 'Un job spezzato in due pezzi = interruzione.', r: root.feasible ? '<p>Nessuna interruzione: è ottima.</p>' : `<p>Interrotto: ${ids(root.pr.preempted).join(', ')}. Si ramifica.</p>` }];
+    let openN = [];
+    res.events.slice(1).forEach((ev, i) => {
+      const nd = ev.node, rest = jobs.filter((j) => !nd.prefix.includes(j)), gen = ev.kids.filter((k) => k.status !== 'pruned' && k.LB !== undefined), okIds = gen.map((k) => k.job);
+      if (i > 0 && openN.length > 1) { const mn = Math.min(...openN.map((o) => o.LB)); ph.push({ t: 'Quale nodo apro?', q: 'Nodi ancora aperti:', f: [{ k: 'one', l: '', o: openN.map((o) => ({ n: `${nm(o)} LB = ${fmt(o.LB)}`, ok: o.LB === mn, why: 'C\'è un nodo aperto con LB più basso.' })) }], h: 'Sempre quello con il lower bound più basso.', r: `<p>Apro ${nm(nd)}${openN.filter((o) => o.LB === mn).length > 1 ? ' (a pari merito proseguo da questo)' : ''}.</p>` }); }
+      ph.push({ t: `Figli di ${nm(nd)}`, q: `Parte fissata finita a t = ${fmt(nd.t)}. Chi può stare in posizione ${nd.prefix.length + 1}?`, v: T, f: [{ k: 'set', l: 'Segna solo i figli da generare', o: rest.map((j) => ({ n: j.id, ok: okIds.includes(j) })) }], h: 'Scarta j se un altro job k finirebbe tutto prima che j arrivi: max(t, r<sub>k</sub>) + p<sub>k</sub> ≤ r<sub>j</sub>.', r: `<p>Genero ${okIds.map((j) => esc(j.id)).join(', ')}.${rest.length > okIds.length ? ` Scartati: ${rest.filter((j) => !okIds.includes(j)).map((j) => esc(j.id)).join(', ')}.` : ''}</p>` });
+      ph.push({ t: 'Lower bound dei figli', q: 'Per ogni figlio: parte fissata, poi EDD con interruzioni sul resto. Qual è il L più grande?', v: T, f: [{ k: 'tab', neg: true, head: ['figlio', 'LB'], rows: gen.map((k) => [nm(k), I(k.LB)]) }], h: 'Il job fissato lavora senza interruzioni, anche se ne arriva uno più urgente.', r: gen.map((k) => segs(k) + `<p class="small">${nm(k)}: LB = <b>${fmt(k.LB)}</b>${k.feasible ? ', senza interruzioni: è una soluzione' : ''}.</p>`).join('') });
+      openN = openN.filter((o) => o !== nd).concat(gen.filter((k) => !k.feasible)).filter((o) => !ev.best || o.LB < ev.best.val);
+    });
+    const best = res.best, pre = (j, a) => !j.after || j.after.every((x) => a.indexOf(x) < a.indexOf(j.id));
+    if (!root.feasible) ph.push({ t: 'Soluzione ottima', q: 'Scrivi la sequenza migliore trovata.', v: T, f: [seqF(jobs, best.node.seq, (a) => { const s = pickIds(jobs, a), L = Math.max(...cumulate(s).map((c) => c.C - c.job.d)); if (forced.some((f, i) => s[i] !== f) || s.some((j) => !pre(j, a))) return 'Non rispetta i vincoli del testo.'; return L > best.val ? `Questa ha L<sub>max</sub> = ${fmt(L)}, ma l'albero ne ha trovata una con ${fmt(best.val)}.` : true; }, (a) => (a.length ? ganttSeq(cumulate(pickIds(jobs, a)), { showLate: true }) : '')), nF('L<sub>max</sub> ottimo', best.val, { neg: true })], h: 'È il nodo senza interruzioni con il valore più basso.', r: `<p>${seqStr(ids(best.node.seq))}, L<sub>max</sub> = <b>${fmt(best.val)}</b>: nessun nodo aperto ha LB più basso, quindi è ottima.</p>` });
+    return ph;
+  },
+  gg(data, wrap) {
+    const jobs = jobsOf('gg', data), g = gilmoreGomory(jobs), n = jobs.length, B = g.B, A = g.A, nmO = (k) => jobs[g.ord[k]].id, sumP = jobs.reduce((t, j) => t + (j.p || 0), 0);
+    const T = htbl([['nuovo', ...byIdx(jobs)], ['orig.', ...g.ord.map((i) => jobs[i].id)], ['b', ...B], ['a', ...A]]);
+    const diff = g.swaps.filter((s) => !s.same), minC = g.extra;
+    const conn = (sel) => { const par = byIdx(g.cycles), f = (x) => (par[x] === x ? x : (par[x] = f(par[x]))); let c = g.cycles.length; sel.forEach((s) => { const x = f(s.ck), y = f(s.ck1); if (x !== y) { par[x] = y; c--; } }); return c; };
+    const ph = [
+      { t: 'Abbina b e a in ordine', q: 'I job sono già rinumerati per b crescente. φ(k) = numero del job con la k-esima <b>a</b> più piccola (a parità, prima il numero più basso; si conta da 0).', v: T, f: [{ k: 'tab', rows: [['k', ...byIdx(jobs)], ['b', ...B], ['φ(k)', ...g.phi.map((x) => I(x))]] }, nF('LB = Σ |a<sub>φ(k)</sub> − b<sub>k</sub>|', g.LB)], h: 'Metti in fila le a dalla più piccola: sotto ognuna scrivi di chi è.', r: htbl([['k', ...byIdx(jobs)], ['b', ...B], ['a di φ(k)', ...g.phi.map((x) => A[x])], ['φ(k)', ...g.phi]]) + `<p>LB = <b>${fmt(g.LB)}</b></p>` },
+      { t: 'Conta i cicli', q: 'Segui le frecce k → φ(k) finché torni al punto di partenza. Quanti giri separati ci sono?', f: [nF('Numero di cicli', g.cycles.length)], h: 'Parti da 0, poi dal primo numero che non hai ancora toccato.', r: `<p>Cicli: ${g.cycles.map((c) => '{' + c.join(', ') + '}').join(' ')}${g.cycles.length > 1 ? ` → servono ${g.cycles.length - 1} scambi.` : ': è già un giro solo, il LB è l\'ottimo.'}</p>` + cycleGraph(n, g.phi, g.cyc, byIdx(jobs)) },
+    ];
+    if (g.cycles.length > 1) {
+      ph.push({ t: 'Costo degli scambi utili', q: 'Solo le coppie vicine di cicli diversi. Costo = 2·max(0, min(b<sub>k+1</sub>, a<sub>φ(k+1)</sub>) − max(b<sub>k</sub>, a<sub>φ(k)</sub>)).', v: htbl([['k', ...byIdx(jobs)], ['b', ...B], ['a di φ(k)', ...g.phi.map((x) => A[x])]]), f: [{ k: 'tab', head: ['scambio', 'costo'], rows: diff.map((s) => [`(${s.k}, ${s.k + 1})`, I(s.cost)]) }, { k: 'set', l: 'Quali prendi per unire tutto spendendo il meno possibile?', save: 'x', o: diff.map((s) => ({ n: `(${s.k}, ${s.k + 1})`, s, ok: g.chosen.includes(s) })), test(sel) { const ss = sel.map((o) => o.s); if (conn(ss) > 1) return 'Con questi scambi restano ancora cicli separati.'; if (ss.length > g.cycles.length - 1) return `Ne bastano ${g.cycles.length - 1}: uno di quelli scelti non unisce niente di nuovo.`; return ss.reduce((a, s) => a + s.cost, 0) > minC + 1e-9 ? 'Uniscono tutto, ma c\'è una scelta più economica.' : true; } }], h: 'Parti dal più economico e prendilo solo se unisce due cicli ancora separati.', done(S, a) { S.sel = a.x.map((o) => o.s); }, r: (S) => `<p>Scelti ${S.sel.map((s) => `(${s.k}, ${s.k + 1})`).join(', ')}: costo totale ${fmt(g.LB)} + ${fmt(minC)} = <b>${fmt(g.LB + minC)}</b>.</p>` });
+      ph.push((S) => { const ty = S.sel.map((s) => (B[s.k] <= A[g.phi[s.k]] ? 1 : 2)); const o1 = S.sel.filter((_, i) => ty[i] === 1).sort((x, y) => y.k - x.k), o2 = S.sel.filter((_, i) => ty[i] === 2).sort((x, y) => x.k - y.k), ord = o1.concat(o2); const cur = g.phi.slice(); ord.forEach((s) => { [cur[s.k], cur[s.k + 1]] = [cur[s.k + 1], cur[s.k]]; }); S.phi = cur; return { t: 'Applica gli scambi', q: 'Tipo 1 (b<sub>k</sub> ≤ a<sub>φ(k)</sub>) prima, dal k più grande; poi tipo 2, dal k più piccolo. Ogni scambio (k, k+1) scambia φ(k) e φ(k+1).', v: htbl([['k', ...byIdx(jobs)], ['b', ...B], ['a di φ(k)', ...g.phi.map((x) => A[x])], ['φ(k)', ...g.phi]]) + `<p class="small">Scambi scelti: ${S.sel.map((s) => `(${s.k}, ${s.k + 1})`).join(', ')}.</p>`, f: [{ k: 'tab', rows: [['k', ...byIdx(jobs)], ['φ finale', ...cur.map((x) => I(x))]] }], h: `Ordine giusto: ${ord.map((s) => `(${s.k}, ${s.k + 1})`).join(', poi ')}.`, r: htbl([['k', ...byIdx(jobs)], ['φ finale', ...cur]]) }; });
+    }
+    ph.push((S) => { const f = S.phi || g.phi, st = g.ord.indexOf(0), tour = []; let x = st; do { tour.push(x); x = f[x]; } while (x !== st && tour.length <= n); const names = tour.map(nmO), J1 = Object.fromEntries(jobs.map((j) => [j.id, j])); const cost = (a) => a.reduce((s, id, i) => s + Math.abs(J1[a[(i + 1) % a.length]].a - J1[id].b), 0); S.order = names.slice(1);
+      return { t: 'Leggi il giro', q: `Parti dal job <b>${esc(jobs[0].id)}</b> e segui φ. Usa i nomi originali.`, v: htbl([['nuovo', ...byIdx(jobs)], ['orig.', ...g.ord.map((i) => jobs[i].id)], ['φ', ...f]]), f: [{ k: 'seq', l: 'Sequenza', ids: ids(jobs), def: names, save: 'seq', test: (a) => (a[0] !== jobs[0].id ? `Comincia da ${jobs[0].id}.` : cost(a) > g.total + 1e-9 ? `Questa costa ${fmt(cost(a))}, l'ottimo è ${fmt(g.total)}.` : true) }, nF('Set-up totale (ritorno compreso)', g.total)].concat(sumP > 0 ? [nF('Tempo totale = Σp + set-up', sumP + g.total)] : []), h: 'Deve venire LB + costo degli scambi.', done(Z, a) { Z.order = a.seq.slice(1); }, r: (Z) => `<p>${seqStr([jobs[0].id].concat(Z.order))}, set-up <b>${fmt(g.total)}</b>.</p>` }; });
+    return ph;
+  },
+  nowait(data) {
+    const jobs = jobsOf('nowait', data), S1 = jobs.reduce((s, j) => s + j.p1, 0), S2 = jobs.reduce((s, j) => s + j.p2, 0);
+    const rows = [{ id: '0', b: '0', a: '0' }].concat(jobs.map((j) => ({ id: j.id, b: String(j.p2), a: String(j.p1) })));
+    return [{ t: 'Riconduci a Gilmore e Gomory', q: 'Finito su M1, il job passa subito su M2. Che cosa sono a e b di ogni job?', v: rowT(jobs, ['M1', 'p1'], ['M2', 'p2']), f: [{ k: 'one', l: '', o: [{ n: 'a = tempo su M1, b = tempo su M2', ok: true }, { n: 'a = tempo su M2, b = tempo su M1', why: 'Il job che entra chiede M1 (a), quello che esce lascia occupata M2 (b).' }, { n: 'Non serve: uso Johnson', why: 'Johnson vuole un buffer dove il pezzo può aspettare. Qui non si aspetta.' }] }, nF('a e b del job finto 0', 0)], h: 'b = stato lasciato da chi esce, a = stato chiesto da chi entra.', r: htbl([['job', '0', ...ids(jobs)], ['a = p<sub>1</sub>', 0, ...jobs.map((j) => j.p1)], ['b = p<sub>2</sub>', 0, ...jobs.map((j) => j.p2)]]) }]
+      .concat(GUIDE.gg({ rows, extra: {} }))
+      .concat([(S) => { const s = pickIds(jobs, S.order), G = noWait(s), sg = (m) => m.filter((x) => x.end > x.start).map((x) => ({ s: x.start, e: x.end, txt: x.job.id, ci: x.job._i })); return { t: 'C<sub>max</sub>', q: `Sequenza ${seqStr(ids(s))}, Σp<sub>1</sub> = ${fmt(S1)}, Σp<sub>2</sub> = ${fmt(S2)}. Quando finisce tutto?`, f: [nF('C<sub>max</sub>', G.Cmax)], h: 'C<sub>max</sub> = (Σp<sub>1</sub> + Σp<sub>2</sub> + costo) / 2.', r: `<p>C<sub>max</sub> = <b>${fmt(G.Cmax)}</b></p>` + gantt([{ label: 'M1', segs: sg(G.m1) }, { label: 'M2', segs: sg(G.m2) }]) }; }]);
+  },
+  johnson(data) {
+    const jobs = jobsOf('johnson', data), R0 = johnson(jobs), T = rowT(jobs, ['M1', 'p1'], ['M2', 'p2']);
+    return [
+      { t: 'Costruisci la sequenza', q: 'Regola del minimo: il tempo più piccolo di tutta la tabella dice dove va il job.', v: T, f: [seqF(jobs, R0.seq, johnTest(jobs, true), (a) => (a.length ? flowG(flow2(pickIds(jobs, a))) : ''))], h: 'Minimo su M1 → primo posto libero in testa. Minimo su M2 → primo posto libero in coda. Cancella e ripeti.', ok: 'In testa chi libera subito M1, in coda chi finisce in fretta su M2.', r: (S) => `<p>Sequenza ${seqStr(ids(S.jobs))}.</p>`, done: setSeq(jobs) },
+      (S) => { const G = flow2(S.jobs); return { t: 'Tempi sulle due macchine', q: 'Riempi le fini. Su M2 un job parte quando ha finito su M1 <b>e</b> M2 è libera.', f: [{ k: 'tab', rows: [['job', ...ids(S.jobs)], ['p su M1', ...S.jobs.map((j) => j.p1)], ['p su M2', ...S.jobs.map((j) => j.p2)], ['fine M1', ...G.m1.map((x) => I(x.end))], ['fine M2', ...G.m2.map((x) => I(x.end))]] }, nF('C<sub>max</sub>', G.Cmax)], h: 'fine M2 = max(fine M1 dello stesso job, fine M2 del job prima) + p su M2.', r: `<p>C<sub>max</sub> = <b>${fmt(G.Cmax)}</b></p>` + flowG(G) }; },
+    ];
+  },
+  jackson(data) {
+    const jobs = jobsOf('jackson', data).map((j) => ({ ...j, v: { 12: 12, 21: 21, 1: 1, 2: 2 }[String(j.v).replace(/M|\s|→|>|-/gi, '')], p1: j.p1 || 0, p2: j.p2 || 0 }));
+    const by = (v) => jobs.filter((j) => j.v === v), A = by(12), B = by(21), O1 = by(1), O2 = by(2), r0 = jackson(jobs), nm = (a) => (a.length ? ids(a).join(', ') : '–');
+    const T = htbl([['job', ...ids(jobs)], ['percorso', ...jobs.map((j) => ({ 12: 'M1→M2', 21: 'M2→M1', 1: 'solo M1', 2: 'solo M2' }[j.v]))], ['M1', ...jobs.map((j) => (j.v === 2 ? '–' : j.p1))], ['M2', ...jobs.map((j) => (j.v === 1 ? '–' : j.p2))]]);
+    const Bx = B.map((j) => ({ ...j, p1: j.p2, p2: j.p1 }));
+    const ph = [{ t: 'Che problema è?', q: 'Due macchine, percorsi diversi.', v: T, f: [{ k: 'one', l: '', o: [{ n: 'Jackson: quattro gruppi, Johnson nei due misti', ok: true }, { n: 'Johnson su tutti i job', why: 'Johnson vuole che tutti vadano nello stesso verso.' }, { n: 'Gilmore e Gomory', why: 'Non c\'è il vincolo di no-wait: i pezzi possono aspettare.' }] }], h: 'Guarda i versi: ci sono M1→M2 e anche M2→M1.', r: `<p>S<sub>12</sub> = {${nm(A)}}, S<sub>1</sub> = {${nm(O1)}}, S<sub>2</sub> = {${nm(O2)}}, S<sub>21</sub> = {${nm(B)}}.</p>`, done(S) { S.A = A; S.B = B; } }];
+    if (A.length > 1) ph.push({ t: 'Ordina S<sub>12</sub>', q: 'Prima lavorazione su M1, seconda su M2.', v: rowT(A, ['M1', 'p1'], ['M2', 'p2']), f: [seqF(A, r0.sA, johnTest(A, false))], h: 'Regola di Johnson normale.', done(S, a) { S.A = pickIds(A, a.seq); }, r: (S) => `<p>S<sub>12</sub> = ${seqStr(ids(S.A))}</p>` });
+    if (B.length > 1) ph.push({ t: 'Ordina S<sub>21</sub>', q: 'Attento: per questi la <b>prima</b> lavorazione è su M2.', v: rowT(B, ['M2 (prima)', 'p2'], ['M1 (seconda)', 'p1']), f: [seqF(B, r0.sB, johnTest(Bx, false, 'M2', 'M1'))], h: 'Johnson a macchine scambiate: tempo piccolo su M2 → in testa, piccolo su M1 → in coda.', done(S, a) { S.B = pickIds(B, a.seq); }, r: (S) => `<p>S<sub>21</sub> = ${seqStr(ids(S.B))}</p>` });
+    ph.push((S) => { const o1 = S.A.concat(O1, S.B), o2 = S.B.concat(O2, S.A), w = (x) => x.filter((y) => y[1].length).map((y) => y[0]).join(', '); return { t: 'Componi le due sequenze', q: 'Chi fa per primo ogni macchina?', f: [{ k: 'one', l: 'M1 lavora', o: [{ n: w([['S₁₂', A], ['S₁', O1], ['S₂₁', B]]), ok: true }, { n: w([['S₂₁', B], ['S₁', O1], ['S₁₂', A]]), why: 'In testa vanno i job che poi servono all\'altra macchina: quelli che cominciano da M1.' }] }, { k: 'one', l: 'M2 lavora', o: [{ n: w([['S₁₂', A], ['S₂', O2], ['S₂₁', B]]), why: 'Su M2 in testa vanno i job che cominciano da M2, cioè S₂₁.' }, { n: w([['S₂₁', B], ['S₂', O2], ['S₁₂', A]]), ok: true }] }], h: 'Prima chi deve ancora andare sull\'altra macchina, in fondo chi da lì arriva.', r: `<p>M1: ${seqStr(ids(o1))}<br>M2: ${seqStr(ids(o2))}</p>` }; });
+    ph.push((S) => { const sg = jackSim(S.A.concat(O1, S.B), S.B.concat(O2, S.A)); const f = (m) => m.map((x) => ({ s: x.start, e: x.end, txt: x.job.id, ci: x.job._i })); return { t: 'Gantt e C<sub>max</sub>', q: 'Calcola le fini. La seconda lavorazione parte quando la prima è finita e la macchina è libera.', v: T, f: [{ k: 'tab', rows: [['su M1', ...sg.m1.map((x) => x.job.id)], ['fine', ...sg.m1.map((x) => I(x.end))]] }, { k: 'tab', rows: [['su M2', ...sg.m2.map((x) => x.job.id)], ['fine', ...sg.m2.map((x) => I(x.end))]] }, nF('C<sub>max</sub>', sg.Cmax)], h: 'Compila le due macchine insieme: quando un job arriva dall\'altra, controlla lì quando ha finito.', r: `<p>C<sub>max</sub> = <b>${fmt(sg.Cmax)}</b>${sg.Cmax === Math.max(r0.S1, r0.S2) ? ', uguale al carico di una macchina: è ottimo.' : '.'}</p>` + gantt([{ label: 'M1', segs: f(sg.m1) }, { label: 'M2', segs: f(sg.m2) }]) }; });
+    return ph;
+  },
+  piano(data) {
+    const A = parseOps(exVal(data, 'A'), 'A'), B = parseOps(exVal(data, 'B'), 'B'), res = piano(A, B, []), P = res.P, sv = BYSLUG.get('piano').solve({ rows: [], extra: { A: exVal(data, 'A'), B: exVal(data, 'B') } }).steps;
+    const real = P.rects.map((r) => `A${r.ai + 1}–B${r.bj + 1}`), all = []; A.forEach((a, i) => B.forEach((b, j) => { const n = `A${i + 1}–B${j + 1}`; if (!real.includes(n)) all.push(n); }));
+    const opts = real.concat(all.filter((_, i) => i % Math.max(1, Math.floor(all.length / 4)) === 0).slice(0, 4)).sort();
+    const T = htbl([['op', ...Array.from({ length: Math.max(A.length, B.length) }, (_, i) => i + 1)], ['A', ...A.map((o) => fmt(o.p) + (o.tool ? ' ' + o.tool : ''))], ['B', ...B.map((o) => fmt(o.p) + (o.tool ? ' ' + o.tool : ''))]]) + `<p class="small">Tempi cumulati: A ${P.A.map((o) => fmt(o.e)).join(', ')} · B ${P.B.map((o) => fmt(o.e)).join(', ')}.</p>`;
+    const ph = [{ t: 'Trova i conflitti', q: 'Quali coppie di operazioni vogliono la stessa risorsa? Sono i rettangoli proibiti.', v: T, f: [{ k: 'set', l: '', o: opts.map((n) => ({ n, ok: real.includes(n) })) }, nF('Lower bound di partenza, max(ΣA, ΣB)', Math.max(P.TA, P.TB))], h: 'Confronta l\'utensile di ogni operazione di A con quelli di B.', r: sv[0].v }];
+    res.steps.forEach((st, i) => {
+      const nd = st.node, prev = res.steps[i - 1];
+      if (i > 0) { const op = prev.openIds.map((id) => res.nodes.find((n) => n.id === id)), mn = Math.min(...op.map((o) => o.f)); if (op.length > 1) ph.push({ t: 'Quale nodo apro?', q: `Nodi aperti${prev.best ? ` (soluzione già trovata: ${fmt(prev.best.cost)})` : ''}:`, f: [{ k: 'one', l: '', o: op.map((o) => ({ n: `${o.label} f = ${fmt(o.f)}`, ok: o.f === mn, why: 'C\'è un nodo con f più basso.' })) }], h: 'A* apre sempre il nodo con f minimo.', r: `<p>Apro ${esc(nd.label)}, f = ${fmt(nd.f)}.</p>` }); }
+      const at = `Sei in (B = ${fmt(nd.x)}, A = ${fmt(nd.y)}) con g = ${fmt(nd.g)}. Vai a 45°.`;
+      if (!st.hit) ph.push({ t: 'Strada libera', q: at + ' Non tocchi altri rettangoli fino alla fine.', v: T, f: [nF('Costo della soluzione', st.kids[0].f)], h: `g + max(residuo A, residuo B) = ${fmt(nd.g)} + max(${fmt(P.TA - nd.y)}, ${fmt(P.TB - nd.x)}).`, r: sv[i + 1].v });
+      else {
+        const nmR = `A${st.hit.r.ai + 1}–B${st.hit.r.bj + 1}`;
+        ph.push({ t: `Dal nodo ${nd.label === 'O' ? 'origine' : esc(nd.label)}`, q: at + ' Quale rettangolo tocchi per primo?', v: T, f: [{ k: 'one', l: '', o: real.map((n) => ({ n, ok: n === nmR, why: 'Non è il primo che incontri in diagonale. Aggiungi lo stesso tempo a tutti e due i job e guarda quali operazioni fanno.' })) }], h: 'Fai avanzare A e B dello stesso tempo finché chiedono la stessa risorsa.', r: `<p>Primo conflitto: ${nmR}.</p>` });
+        ph.push({ t: `Aggira ${nmR}`, q: 'Due scelte, due nodi. Calcola g, h e f.', v: T + `<p class="small">Partenza: (B = ${fmt(nd.x)}, A = ${fmt(nd.y)}), g = ${fmt(nd.g)}. Totali: A ${fmt(P.TA)}, B ${fmt(P.TB)}.</p>`, f: [{ k: 'tab', head: ['nodo', 'arrivo (B, A)', 'g', 'h', 'f'], rows: st.kids.map((k) => [k.first === 'A' ? `A${k.rect.ai + 1} prima di B${k.rect.bj + 1}` : `B${k.rect.bj + 1} prima di A${k.rect.ai + 1}`, `(${fmt(k.x)}, ${fmt(k.y)})`, I(k.g), I(k.h), I(k.f)]) }], h: 'g = g di prima + max(quanto avanza B, quanto avanza A). h = max(residuo di B, residuo di A). f = g + h.', r: sv[i + 1].v });
+      }
+    });
+    ph.push({ t: 'Conclusione', q: 'Quanto vale il tempo minimo, e perché ti puoi fermare?', f: [nF('C<sub>max</sub>', res.best.cost), { k: 'one', l: '', o: [{ n: 'Nessun nodo aperto ha f più bassa della soluzione', ok: true }, { n: 'Ho trovato la prima soluzione completa', why: 'La prima soluzione non basta: un nodo aperto con f più bassa potrebbe fare meglio.' }] }], h: '', r: sv[res.steps.length + 1].v });
+    return ph;
+  },
+  sb(data) {
+    const jobs = jobsOf('sb', data).map((j) => ({ id: j.id, _i: j._i, r: j.r || 0, ops: parseRoute(j.route, j.id) }));
+    const opt = { fixed: parseMach(exVal(data, 'fix'), jobs, 'fix'), first: parseMach(exVal(data, 'first'), jobs, 'first') };
+    const sb = shiftingBottleneck(jobs, opt), nm = (s) => seqStr(s.map((j) => jobs[j].id)), nM = Math.max(...jobs.map((J) => J.ops.length));
+    const G0 = sbGraph(jobs, opt.fixed, sb.arcs), given = Object.keys(opt.fixed);
+    const cell = (f) => jobs.map((J, j) => [{ h: `<b>${esc(J.id)}</b>` }].concat(Array.from({ length: nM }, (_, k) => (J.ops[k] ? { pre: `${J.ops[k].m}·${fmt(J.ops[k].p)}`, ...I(f(j + ':' + k)) } : ''))));
+    const head = ['job'].concat(Array.from({ length: nM }, (_, k) => `op ${k + 1}`));
+    const why = [given.length ? `Il testo fissa ${given.map((m) => `${esc(m)} ${nm(opt.fixed[m])}`).join(', ')}` : '', Object.entries(opt.first).filter(([m]) => !opt.fixed[m]).map(([m, f]) => `${esc(m)} comincia con ${nm(f)}`).join(', '), jobs.filter((J) => J.r).map((J) => `il job ${esc(J.id)} non parte prima di ${fmt(J.r)}`).join(', ')].filter(Boolean).join('; ');
+    const gr = jobGraph(jobs, opt.fixed, null, sb.arcs) + (why ? `<p class="small">${why}.</p>` : '');
+    const ph = [
+      { t: 'Inizi più presto: r', q: 'Per ogni operazione scrivi r: il cammino più lungo per arrivarci, seguendo gli archi del job e quelli delle macchine già fissate.', v: gr, f: [{ k: 'tab', head, rows: cell((x) => G0.head.get(x)) }, nF('C<sub>max</sub> iniziale', G0.Cmax)], h: 'Da sinistra a destra. Se in un nodo entrano due archi, r = il massimo tra (r + p) dei due nodi prima.', r: `<p>C<sub>max</sub> iniziale = <b>${fmt(G0.Cmax)}</b>. Gli r sono scritti nel grafo insieme alle d.</p>` },
+      { t: 'Fini più tardi: d', q: `Ora d = C<sub>max</sub> − cammino più lungo che resta dopo l'operazione, con C<sub>max</sub> = ${fmt(G0.Cmax)}.`, v: gr, f: [{ k: 'tab', head, rows: cell((x) => G0.Cmax - G0.tail.get(x)) }], h: `Da destra a sinistra. Le ultime operazioni hanno d = ${fmt(G0.Cmax)}. Se escono due archi, d = il minimo tra (d − p) dei due nodi dopo.`, r: jobGraph(jobs, opt.fixed, G0, sb.arcs) },
+    ];
+    sb.iters.forEach((it, n) => {
+      const big = it.subs.filter((s) => s.jobs.length > 1);
+      big.forEach((s) => {
+        const js = s.jobs.map((j, i) => ({ ...j, _i: i }));
+        const chk = (a) => { const q = pickIds(js, a); if (s.forced.some((f, i) => q[i].id !== f)) return `Il testo dice che ${s.m} comincia con ${s.forced.join(', ')}.`; const bad = q.find((j, i) => j.after.some((x) => a.indexOf(x) > i)); if (bad) return `Nel grafo c'è già un cammino che obbliga ${bad.after.join(', ')} prima di ${bad.id}.`; const L = Math.max(...cumulate(q).map((c) => c.C - c.job.d)); return L > s.Lmax ? `Con questa L<sub>max</sub> = ${fmt(L)}: si può fare meglio.` : true; };
+        ph.push({ t: `Iterazione ${n + 1}, macchina ${esc(s.m)}`, q: `C<sub>max</sub> attuale = ${fmt(it.Cmax)}. Risolvi 1 | r | L<sub>max</sub> su <b>${esc(s.m)}</b>.`, v: rowT(js, ['p', 'p'], ['r', 'r'], ['d', 'd']), f: [seqF(js, s.seq.map((j) => js.find((x) => x.jIdx === j)), chk, (a) => (a.length ? ganttSeq(cumulate(pickIds(js, a)), { showLate: true }) : '')), nF('L<sub>max</sub>', s.Lmax, { neg: true })], h: 'Con pochi job: prova a partire da chi arriva prima o da chi è più urgente, e guarda il L peggiore nel Gantt.', r: `<p>${esc(s.m)}: ${nm(s.seq)}, L<sub>max</sub> = <b>${fmt(s.Lmax)}</b>.</p>` });
+      });
+      if (it.allFixed) ph.push({ t: `Iterazione ${n + 1}, decisione`, q: `L<sub>max</sub>: ${it.subs.map((s) => `${esc(s.m)} ${fmt(s.Lmax)}`).join(', ')}. Cosa fai?`, f: [{ k: 'one', l: '', o: [{ n: 'Fisso tutte le sequenze trovate e chiudo con il Gantt', ok: true }, { n: 'Fisso solo la peggiore e ricomincio', why: 'Si può, ma non serve: tutti gli L_max sono ≤ 0, nessuna macchina allunga il lavoro.' }] }, nF('C<sub>max</sub>', it.CmaxAfter)], h: 'Se tutti gli L<sub>max</sub> sono ≤ 0 nessuna macchina è un collo di bottiglia.', r: jobGraph(jobs, it.fixedAfter, sbGraph(jobs, it.fixedAfter, sb.arcs), sb.arcs) });
+      else { const mx = Math.max(...it.subs.map((s) => s.Lmax)); ph.push({ t: `Iterazione ${n + 1}, collo di bottiglia`, q: `L<sub>max</sub>: ${it.subs.map((s) => `${esc(s.m)} ${fmt(s.Lmax)}`).join(', ')}.`, f: (it.subs.length > 1 ? [{ k: 'one', l: 'Quale macchina fissi?', o: it.subs.map((s) => ({ n: s.m, ok: s.Lmax === mx, why: 'C\'è una macchina con L_max più grande.' })) }] : []).concat([nF('Nuovo C<sub>max</sub>', it.CmaxAfter)]), h: 'La macchina con L<sub>max</sub> più grande. Nuovo C<sub>max</sub> = C<sub>max</sub> + L<sub>max</sub>.' + (Math.abs(it.Cmax + Math.max(0, mx) - it.CmaxAfter) > 1e-9 ? ' Qui però il ritardo si propaga: rileggi il cammino più lungo dal grafo.' : ''), ok: it.subs.filter((s) => s.Lmax === mx).length > 1 ? `A pari merito andava bene una qualunque: proseguo con ${esc(it.bottleneck)}.` : '', r: `<p>Fisso <b>${esc(it.bottleneck)}</b> ${nm(it.fixedAfter[it.bottleneck])}: C<sub>max</sub> = <b>${fmt(it.CmaxAfter)}</b>.</p>` + jobGraph(jobs, it.fixedAfter, sbGraph(jobs, it.fixedAfter, sb.arcs), sb.arcs) }); }
+    });
+    ph.push({ t: 'Gantt finale', q: `Sequenze: ${sb.machines.map((m) => `${esc(m)} ${nm(sb.fixed[m])}`).join(' · ')}. Disegna il Gantt su carta: quando finisce ogni macchina?`, f: [{ k: 'tab', head: ['macchina', 'finisce a'], rows: sb.gantt.map((g) => [g.m, I(Math.max(...g.ops.map((o) => o.end)))]) }, nF('C<sub>max</sub>', sb.Cmax)], h: 'Ogni operazione parte quando è finita quella prima nel suo job e quella prima sulla sua macchina.', r: gantt(sb.gantt.map((q) => ({ label: q.m, segs: q.ops.map((o) => ({ s: o.start, e: o.end, txt: jobs[o.j].id, ci: o.j })) }))) + (sb.Cmax <= sb.LB + 1e-9 ? '<p><span class="pill ok">è ottima</span> C<sub>max</sub> è uguale al lower bound della prima iterazione.</p>' : '') });
+    return ph;
+  },
+  pettine(data) {
+    const jobs = jobsOf('pettine', data), n = jobs.length, m = num(exVal(data, 'm')), t = jobs.map((j) => j.t), q = jobs.map((j) => j.q), P = pettine(t, q, m), T = rowT(jobs, ['t (manico)', 't'], ['q (dente)', 'q']);
+    const ph = [];
+    for (let p = 1; p <= m; p++) {
+      const ks = p === m ? [0] : byIdx(jobs).filter((k) => P.one.F[p][k] !== null), before = p > 1 ? htbl([['k', ...jobs.map((j) => j.id)], [`F<sub>k</sub>(${p - 1})`, ...P.one.F[p - 1].map((x) => (x === null ? '–' : x))]]) : '';
+      ph.push({ t: p === 1 ? 'Una macchina sola' : `${p} macchine`, q: p === 1 ? 'F<sub>k</sub>(1) = Σ(t + q) dalla sezione k all\'ultima.' : `F<sub>k</sub>(${p}) = min su r di max{ Σq da k a r−1 + Σt da k alla fine ; F<sub>r</sub>(${p - 1}) }.${p === m ? ' Basta k = prima sezione.' : ''}`, v: T + before, f: [{ k: 'tab', rows: [['k', ...ks.map((k) => jobs[k].id)], [`F<sub>k</sub>(${p})`, ...ks.map((k) => I(P.one.F[p][k]))]] }], h: p === 1 ? 'Parti dal fondo: ogni volta aggiungi t + q della sezione.' : 'Prova tutti i tagli r: per ognuno prendi il massimo tra i due termini, poi il minimo dei massimi.', r: `<p>F(${p}): ${ks.map((k) => `F<sub>${esc(jobs[k].id)}</sub> = ${fmt(P.one.F[p][k])}`).join(', ')}.</p>` });
+    }
+    const lab = (c) => c.map(([a, b]) => '{' + ids(jobs.slice(a, b)).join(', ') + '}').join(' ');
+    const best = P.all.filter((c) => c.T === P.one.best), oth = P.all.filter((c) => c.T !== P.one.best);
+    if (m > 1) ph.push({ t: 'Ricostruisci la partizione', q: `F = ${fmt(P.one.best)}. Quale divisione la ottiene?`, v: T, f: [{ k: 'one', l: '', o: [best[0]].concat(oth.slice(0, 3)).sort((a, b) => a.cut[0][1] - b.cut[0][1]).map((c) => ({ n: lab(c.cut), ok: c.T === P.one.best, why: `Questa finisce a ${fmt(c.T)}.` })) }], h: 'Segui le r scelte: ognuna dice dove comincia la macchina dopo.', r: `<p>${lab(P.one.cut)}, F = <b>${fmt(P.one.best)}</b>.</p>` });
+    ph.push({ t: 'Produzione continua', q: 'Con tantissimi pezzi conta solo la macchina più carica. Qual è il tempo di ciclo minimo?', v: T, f: [nF('W minimo', P.inf.best)], h: 'Dividi in ' + m + ' blocchi consecutivi rendendo più piccolo possibile il carico Σ(t + q) del blocco peggiore.', r: `<p>${lab(P.inf.cut)}, W = <b>${fmt(P.inf.best)}</b>.</p>` });
+    return ph;
+  },
+  contratti(v) {
+    const jobs = String(v.j).split('\n').filter((l) => l.trim()).map((l, i) => { const p = l.trim().split(/[\s;]+/); return { id: p[0], p: num(p[1]), d: num(p[2]), w: p[3] === undefined ? undefined : num(p[3]), _i: i }; });
+    const cs = [1, 2].map((i) => ({ t: v[`t${i}`], scag: v[`s${i}`], k: v[`k${i}`], k2: v[`b${i}`], tol: v[`o${i}`] })), so = cs.map((c) => solveContract(jobs, c));
+    const T = rowT(jobs, ['p', 'p'], ['d', 'd']) + (jobs.some((j) => j.w > 0) ? rowT(jobs, ['w', 'w']) : '');
+    const say = (c) => ({ scag: `penale a scaglioni sul numero di lotti in ritardo (${esc(c.scag)})`, lotto: `${esc(c.k)} per ogni lotto in ritardo${num(c.tol || '0') ? `, ma solo oltre ${esc(c.tol)} giorni` : ''}`, lmax: `${esc(c.k)} per ogni giorno di ritardo del lotto più in ritardo`, suml: `${esc(c.k)} per ogni giorno di ritardo di ogni lotto, meno ${esc(c.k)} per ogni giorno di anticipo`, biob: `${esc(c.k)} per ogni giorno di permanenza di ogni lotto, più ${esc(c.k2)} per ogni giorno di ritardo del lotto più in ritardo`, wu: `${esc(c.k)} × priorità w per ogni lotto in ritardo` }[c.t]);
+    const right = { scag: 'moore', lotto: 'moore', lmax: 'edd', suml: 'spt', biob: 'smithmod', wu: 'wu' };
+    const AL = [['moore', 'Moore: conto quanti sono in ritardo'], ['edd', 'EDD: conta il peggiore'], ['spt', 'SPT: somma con segno'], ['smithmod', 'Smith modificato: due costi insieme'], ['wu', 'Parto da EDD e scelgo chi sacrificare guardando i pesi']];
+    const WH = { moore: 'Moore serve quando si paga lo stesso per ogni lotto in ritardo, qualunque sia il ritardo.', edd: 'EDD serve quando si paga solo per il lotto più in ritardo.', spt: 'SPT serve quando ritardo e anticipo si sommano con lo stesso costo.', smithmod: 'Qui non c\'è un costo su permanenza e ritardo massimo insieme.', wu: 'Qui non ci sono penali legate ai pesi.' };
+    const ph = [];
+    cs.forEach((c, i) => {
+      ph.push({ t: `Contratto ${i + 1}: che cosa si paga?`, q: `Contratto ${i + 1}: <b>${say(c)}</b>. Come trovi la sequenza migliore?`, v: T, f: [{ k: 'one', l: '', o: AL.map(([k, n]) => ({ n, ok: k === right[c.t], why: WH[k] })) }], h: 'Chiediti: conto quanti, conto il peggiore, o sommo tutto?', r: `<p>F.O.: ${CONTR[c.t].f} → ${so[i].alg}.</p>` });
+      ph.push({ t: `Contratto ${i + 1}: sequenza e costo`, q: `${say(c)[0].toUpperCase() + say(c).slice(1)}.`, v: T, f: [seqF(jobs, so[i].seq, (a) => { const x = contractCost(jobs, pickIds(jobs, a), c); return x > so[i].v + 1e-9 ? `Con questa sequenza paghi ${fmt(x)}: si può scendere.` : true; }, (a) => (a.length ? ganttSeq(cumulate(pickIds(jobs, a)), { showLate: true }) : '')), nF('Costo minimo', so[i].v, { neg: true })], h: strip(so[i].how).length < 90 ? `Usa ${so[i].alg}. Un costo negativo vuol dire che incassi.` : `Usa ${so[i].alg}.`, r: `<p>${seqStr(ids(so[i].seq))}: ${so[i].how}.</p>` });
+    });
+    const eq = Math.abs(so[0].v - so[1].v) < 1e-9;
+    ph.push({ t: 'Quale conviene?', q: `Contratto 1: ${fmt(so[0].v)}. Contratto 2: ${fmt(so[1].v)}.`, f: [{ k: 'one', l: '', o: [{ n: 'Contratto 1', ok: so[0].v < so[1].v && !eq, why: 'Costa di più dell\'altro.' }, { n: 'Contratto 2', ok: so[1].v < so[0].v && !eq, why: 'Costa di più dell\'altro.' }, { n: 'Sono uguali', ok: eq, why: 'I due minimi sono diversi.' }] }], h: 'Vince il numero più piccolo, anche se negativo.', r: `<p>${eq ? 'Indifferenti.' : `Conviene il <b>contratto ${so[0].v < so[1].v ? 1 : 2}</b>. Scrivi anche la sequenza e i due costi.`}</p>` });
+    return ph;
+  },
+  fable(data) {
+    const F = fableData(data), r = fable(F), T = fableTable(F), ord = r.rpw.order;
+    return [
+      { t: 'Lower bound', q: `Tempo di ciclo C = ${fmt(F.C)}. Quante stazioni servono almeno?`, v: T, f: [nF('Σt', r.sum), nF('K<sub>0</sub>', r.K0)], h: 'K<sub>0</sub> = Σt / C, arrotondato per eccesso.', r: `<p>K<sub>0</sub> = ⌈${fmt(r.sum)} / ${fmt(F.C)}⌉ = <b>${r.K0}</b>.</p>` },
+      { t: 'Pesi posizionali', q: 'Peso di un\'operazione = sua durata + durate di <b>tutti</b> i suoi successori, anche indiretti.', v: T, f: [{ k: 'tab', rows: [['op', ...F.id], ['t', ...F.t], ['peso', ...r.w.map((x) => I(x))]] }], h: 'Parti dalle ultime. Se un successore si raggiunge per due strade contalo una volta sola.', r: htbl([['op', ...F.id], ['peso', ...r.w]]) },
+      { t: 'Riempi le stazioni con RPW', q: `Ordine per peso: ${seqStr(ord.map((i) => F.id[i]))}. Assegna ogni operazione alla prima stazione in cui entra (tempo ≤ ${fmt(F.C)}) e che non viene prima dei suoi predecessori.`, v: T, f: [{ k: 'tab', rows: [['op', ...ord.map((i) => F.id[i])], ['t', ...ord.map((i) => F.t[i])], ['stazione', ...ord.map((i) => I(r.rpw.st[i] + 1))]] }, nF('Stazioni usate', r.rpw.K)], h: 'Tieni il conto del tempo libero in ogni stazione.', r: fableBars(F, r.rpw.loads) },
+      { t: 'È ottima?', q: `RPW usa ${r.rpw.K} stazioni, il lower bound è ${r.K0}.`, f: [{ k: 'one', l: '', o: [{ n: 'Sì: è uguale a K₀, non si può scendere', ok: r.rpw.K === r.K0, why: 'Le stazioni usate sono più di K₀: non è dimostrato.' }, { n: 'Non lo so ancora: serve FABLE', ok: r.rpw.K > r.K0, why: 'È già uguale al lower bound: nessuna soluzione può usarne meno.' }] }], h: 'Confronta con K<sub>0</sub>.', r: r.rpw.K === r.K0 ? '<p>Ottima.</p>' : `<p>FABLE trova l'ottimo: ${r.K} stazioni.</p>` + fableBars(F, r.loads) },
+    ];
+  },
+};
+// regola di Johnson: condizione a coppie min(p1i, p2j) ≤ min(p1j, p2i); all = accetta anche altre sequenze con lo stesso Cmax
+function johnTest(jobs, all, a1 = 'M1', a2 = 'M2') {
+  const best = johnson(jobs).gantt.Cmax;
+  return (a) => {
+    const s = pickIds(jobs, a);
+    let ok = true;
+    for (let i = 0; i < s.length; i++) for (let k = i + 1; k < s.length; k++) if (Math.min(s[i].p1, s[k].p2) > Math.min(s[k].p1, s[i].p2)) ok = false;
+    if (ok) return true;
+    if (all && flow2(s).Cmax === best) return { note: 'Stesso C<sub>max</sub> ottimo. All\'esame però costruiscila con la regola, così si vede il metodo.' };
+    let lo = 0, hi = s.length - 1; const rem = s.slice();
+    while (rem.length) { const mv = Math.min(...rem.flatMap((j) => [j.p1, j.p2])); if (s[lo].p1 === mv) { rem.splice(rem.indexOf(s[lo]), 1); lo++; } else if (s[hi].p2 === mv) { rem.splice(rem.indexOf(s[hi]), 1); hi--; } else { const j = rem.find((x) => x.p1 === mv || x.p2 === mv), t = j.p1 === mv; return `Il tempo più piccolo tra quelli rimasti è ${fmt(mv)}: job ${j.id} su ${t ? a1 : a2}. Va ${t ? 'nel primo posto libero in testa' : 'nell\'ultimo posto libero in coda'}.`; } }
+    return 'La regola non è rispettata: riparti dal tempo più piccolo.';
+  };
+}
+const flowG = (G) => { const f = (m) => m.filter((x) => x.end > x.start).map((x) => ({ s: x.start, e: x.end, txt: x.job.id, ci: x.job._i })); return gantt([{ label: 'M1', segs: f(G.m1) }, { label: 'M2', segs: f(G.m2) }]); };
+function jackSim(o1, o2) {
+  const e1 = new Map(), e2 = new Map(), m1 = [], m2 = []; let t1 = 0, t2 = 0, i = 0, k = 0, go = true;
+  while (go && (i < o1.length || k < o2.length)) {
+    go = false;
+    if (i < o1.length) { const j = o1[i]; if (j.v !== 21 || e2.has(j)) { const s = Math.max(t1, j.v === 21 ? e2.get(j) : 0); t1 = s + j.p1; e1.set(j, t1); m1.push({ job: j, start: s, end: t1 }); i++; go = true; } }
+    if (k < o2.length) { const j = o2[k]; if (j.v !== 12 || e1.has(j)) { const s = Math.max(t2, j.v === 12 ? e1.get(j) : 0); t2 = s + j.p2; e2.set(j, t2); m2.push({ job: j, start: s, end: t2 }); k++; go = true; } }
+  }
+  return { m1, m2, Cmax: Math.max(t1, t2) };
+}
+// quanto si paga con una sequenza qualsiasi
+function contractCost(jobs, seq, c) {
+  const cum = cumulate(seq), k = num(c.k || ''), T = Math.max(0, ...cum.map((q) => q.C - q.job.d));
+  if (c.t === 'scag') { const u = cum.filter((q) => q.C > q.job.d).length; if (!u) return 0; const s = parseScag(c.scag).find((q) => u >= q.a && u <= q.b); return s ? s.v : Infinity; }
+  if (c.t === 'lotto') return k * cum.filter((q) => q.C > q.job.d + num(c.tol || '0')).length;
+  if (c.t === 'lmax') return k * T;
+  if (c.t === 'suml') return k * cum.reduce((s, q) => s + q.C - q.job.d, 0);
+  if (c.t === 'biob') return k * cum.reduce((s, q) => s + q.C, 0) + num(c.k2) * T;
+  return k * cum.reduce((s, q) => s + (q.C > q.job.d ? q.job.w : 0), 0);
+}
+// contratti a caso, plausibili
+function rndContr() {
+  const n = R(4, 5), j = Array.from({ length: n }, (_, i) => ({ id: letters[i], p: R(2, 7) })); let t = 0;
+  shuf(j).forEach((x) => { t += x.p; x.d = Math.max(x.p, t + R(-5, 2)); });
+  const c = () => { const k = ['scag', 'lotto', 'lmax', 'suml', 'lmax', 'scag'][R(0, 5)]; return k === 'scag' ? { t: k, s: `1: ${R(2, 4) * 100}; 2-3: ${R(5, 8) * 100}; 4+: ${R(9, 14) * 100}` } : { t: k, k: String({ lotto: R(1, 5) * 100, lmax: R(1, 5) * 50, suml: R(1, 4) * 50 }[k]), o: k === 'lotto' ? String(R(0, 2)) : '0' }; };
+  let a = c(), b = c(); while (b.t === a.t) b = c();
+  return { j: j.map((x) => `${x.id} ${x.p} ${x.d}`).join('\n'), t1: a.t, s1: a.s || '', k1: a.k || '', o1: a.o || '0', t2: b.t, s2: b.s || '', k2: b.k || '', o2: b.o || '0' };
+}
+const shuf = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const k = R(0, i); [b[i], b[k]] = [b[k], b[i]]; } return b; };
+
+// ---------- motore ----------
+function guida(host, slug, data, opt = {}) {
+  let ph;
+  try { ph = GUIDE[slug](data); } catch (e) { host.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const G = { S: {}, i: 0, first: 0, tot: 0, log: [], cur: null, tries: 0, help: false, shown: false, ans: [] };
+  const load = () => { while (G.i < ph.length) { const p = typeof ph[G.i] === 'function' ? ph[G.i](G.S) : ph[G.i]; if (p) { G.cur = p; break; } G.i++; } G.tries = 0; G.help = false; G.shown = false; G.ans = G.i < ph.length ? G.cur.f.map((f) => (f.k === 'seq' ? [] : f.k === 'set' ? new Set() : f.k === 'one' ? null : undefined)) : []; };
+  const inp = (fi, c, v, neg, lab) => `<input class="gi" id="g-${fi}-${c}" data-fi="${fi}" data-c="${c}" type="text" inputmode="${neg ? 'text' : 'decimal'}" autocomplete="off" aria-label="${esc(lab)}">`;
+  const field = (f, fi) => {
+    if (f.k === 'n') return `<div class="gf"><label for="g-${fi}-0">${f.l}</label>${inp(fi, 0, f.v, f.neg, strip(f.l))}</div>`;
+    if (f.k === 'tab') { let c = 0; f.cells = []; const cell = (x, ri, ci, r) => { if (x && typeof x === 'object' && x.in !== undefined) { f.cells.push(x); const lab = f.head ? `${strip(f.head[ci] || '')} ${strip(typeof r[0] === 'object' ? r[0].h || r[0].v || '' : r[0])}` : `${strip(String(r[0]))} ${strip(String((f.rows[0] || [])[ci] ?? ''))}`; return { h: (x.pre ? `<span class="gpre">${esc(x.pre)}</span>` : '') + inp(fi, c++, x.in, f.neg, lab) }; } return x; }; const rows = f.rows.map((r, ri) => r.map((x, ci) => cell(x, ri, ci, r))); return `<div class="gtab">${f.head ? tbl(f.head, rows) : htbl(rows)}</div>`; }
+    if (f.k === 'seq') return `<div class="gseq" data-seq="${fi}"></div>`;
+    return `<div class="gopt" role="group" aria-label="${esc(strip(f.l || 'Scelta'))}">${f.l ? `<p class="gl">${f.l}</p>` : ''}<div class="exrow">${f.o.map((o, i) => `<button type="button" class="chip" data-o="${fi}" data-i="${i}" aria-pressed="false">${esc(o.n)}</button>`).join('')}</div></div>`;
+  };
+  const drawSeq = (fi) => { const f = G.cur.f[fi], a = G.ans[fi], el = host.querySelector(`[data-seq="${fi}"]`); el.innerHTML = `<p class="gl">${f.l}</p><div class="gline" aria-label="Sequenza scelta">${a.length ? a.map((id, i) => `<button type="button" class="gj on" data-rm="${fi}" data-i="${i}" aria-label="Togli ${esc(id)}">${esc(id)}</button>`).join('<span aria-hidden="true">→</span>') : '<span class="muted small">ancora vuota</span>'}</div><div class="exrow">${f.ids.filter((id) => !a.includes(id)).map((id) => `<button type="button" class="gj" data-add="${fi}" data-id="${esc(id)}">${esc(id)}</button>`).join('')}${a.length ? `<button type="button" class="btn small" data-clr="${fi}">Svuota</button>` : ''}</div>${f.live ? f.live(a) : ''}`; };
+  const draw = (focus) => {
+    const n = ph.length;
+    if (G.i >= n) return end();
+    const p = G.cur, last = G.log[G.log.length - 1], old = G.log.slice(0, -1);
+    host.innerHTML = `<div class="gtop"><span class="eyebrow">Passaggio ${G.i + 1} di ${n}</span><div class="bar"><i style="width:${(G.i / n) * 100}%"></i></div></div>
+      ${old.length ? `<details class="more"><summary>Quello che hai già scritto (${old.length})</summary><div class="gsheet">${old.map((l) => `<div><b>${l.t}</b>${l.r}</div>`).join('')}</div></details>` : ''}
+      ${last ? `<div class="gdone ${last.ok ? 'ok' : ''}"><p><b>${last.ok ? '✓' : '→'} ${last.t}</b>${last.m ? ` · ${last.m}` : ''}</p>${last.r}</div>` : ''}
+      <form class="gph" novalidate><h3 tabindex="-1">${p.t}</h3><p>${p.q}</p>${p.v || ''}${p.f.map(field).join('')}
+      <div class="gfb" role="status"></div>
+      <div class="btnrow"><button type="submit" class="btn primary">Controlla</button><button type="button" class="btn" data-hp="1"${p.h ? '' : ' hidden'}>Aiuto</button><button type="button" class="btn" data-sh="1">Mostrami</button></div></form>`;
+    p.f.forEach((f, fi) => { if (f.k === 'seq') drawSeq(fi); });
+    if (focus) { host.querySelector('.gph h3').focus({ preventScroll: true }); const y = (host.querySelector('.gdone') || host).getBoundingClientRect().top; if (y < 60 || y > innerHeight * 0.6) scrollTo({ top: scrollY + y - 74 }); }
+  };
+  const fb = (h, c) => { const e = host.querySelector('.gfb'); e.className = 'gfb ' + (c || ''); e.innerHTML = h; };
+  const check = () => {
+    const p = G.cur, msg = []; let ok = true, empty = false, note = ''; const vals = {};
+    host.querySelectorAll('.gbad').forEach((e) => e.classList.remove('gbad'));
+    p.f.forEach((f, fi) => {
+      if (f.k === 'n' || f.k === 'tab') {
+        const cs = f.k === 'n' ? [{ in: f.v, tol: f.tol }] : f.cells; let bad = 0;
+        cs.forEach((c, k) => { const el = document.getElementById(`g-${fi}-${k}`); if (!el.value.trim()) { empty = true; el.classList.add('gbad'); return; } if (!gOk(gnum(el.value), c.in, c.tol)) { bad++; el.classList.add('gbad'); } });
+        if (bad) { ok = false; msg.push(f.k === 'n' ? `${f.l}: non torna.` : bad === 1 ? 'Una casella non torna, è in rosso.' : `${bad} caselle non tornano, sono in rosso.`); }
+      } else if (f.k === 'seq') {
+        const a = G.ans[fi];
+        if (a.length < f.ids.length) { empty = true; return; }
+        const r = f.test(a);
+        if (r === true || (r && r.note)) { vals[f.save || 'seq'] = a.slice(); if (r.note) note = r.note; } else { ok = false; msg.push(r); }
+      } else if (f.k === 'one') {
+        const i = G.ans[fi]; if (i === null) { empty = true; return; }
+        const o = f.o[i]; if (o.ok) vals[f.save || 'one'] = o; else { ok = false; msg.push(o.why ? esc(o.why) : 'Non è questa.'); }
+      } else {
+        const sel = [...G.ans[fi]].sort((a, b) => a - b).map((i) => f.o[i]); const r = f.test ? f.test(sel) : null;
+        if (f.test ? r === true : f.o.every((o, i) => !!o.ok === G.ans[fi].has(i))) vals[f.save || 'set'] = sel;
+        else { ok = false; const mis = f.o.filter((o, i) => o.ok && !G.ans[fi].has(i)).length, ex = f.o.filter((o, i) => !o.ok && G.ans[fi].has(i)).length; msg.push(f.test ? r : `Nella scelta multipla ${[ex ? `${ex} di troppo` : '', mis ? `${mis} da aggiungere` : ''].filter(Boolean).join(' e ')}.`); }
+      }
+    });
+    if (empty) { fb(msg.length ? msg.join(' ') + ' E manca ancora qualcosa.' : 'Completa tutte le risposte, poi controllo.', ''); return; }
+    if (!ok) { G.tries++; fb(msg.map((m) => `<p>${m}</p>`).join('') + (G.tries >= 2 && !G.help && p.h ? '<p class="small">Se ti blocchi, usa "Aiuto".</p>' : ''), 'no'); return; }
+    const good = G.tries === 0 && !G.help && !G.shown;
+    if (p.done) p.done(G.S, vals);
+    G.tot++; if (good) G.first++;
+    G.log.push({ t: p.t, first: good, ok: !G.shown, m: note || p.ok || (G.shown ? 'te l\'ho mostrato: riprovalo la prossima volta' : good ? 'giusto al primo colpo' : 'giusto'), r: (typeof p.r === 'function' ? p.r(G.S) : p.r) || '' });
+    G.i++; load(); draw(true);
+  };
+  const show = () => {
+    G.shown = true;
+    G.cur.f.forEach((f, fi) => {
+      if (f.k === 'n' || f.k === 'tab') (f.k === 'n' ? [{ in: f.v }] : f.cells).forEach((c, k) => { document.getElementById(`g-${fi}-${k}`).value = String(Math.round(c.in * 1e4) / 1e4).replace('.', ','); });
+      else if (f.k === 'seq') { G.ans[fi] = f.def.slice(); drawSeq(fi); } else { if (f.k === 'one') G.ans[fi] = f.o.findIndex((o) => o.ok); else G.ans[fi] = new Set(f.o.map((o, i) => (o.ok ? i : -1)).filter((i) => i >= 0)); press(fi); }
+    });
+    host.querySelectorAll('.gbad').forEach((e) => e.classList.remove('gbad'));
+    fb(`<p>Ecco la risposta. Leggila, rifai il conto e poi premi "Controlla" per andare avanti.</p>${G.cur.h ? `<p class="small">${G.cur.h}</p>` : ''}`, '');
+  };
+  const press = (fi) => host.querySelectorAll(`[data-o="${fi}"]`).forEach((b) => { const i = +b.dataset.i, a = G.ans[fi]; b.setAttribute('aria-pressed', a instanceof Set ? a.has(i) : a === i); });
+  const end = () => {
+    const pc = Math.round((G.first / G.tot) * 100);
+    host.innerHTML = `<div class="gend"><p class="gscore"><b>${G.first}</b> passaggi su ${G.tot} giusti al primo colpo</p><p>${pc >= 90 ? 'Questo lo sai fare. Passa a un esercizio dell\'archivio, senza guida.' : pc >= 60 ? 'Ci sei quasi. Rifanne uno e punta a non usare gli aiuti.' : 'Rileggi la lezione e la ricetta, poi riprova con numeri nuovi.'}</p><div class="btnrow">${opt.again ? '<button type="button" class="btn primary" data-ag="1">Un altro, con numeri nuovi</button>' : ''}${opt.after || ''}</div></div>
+      <details class="more" open><summary>Il tuo foglio, dall'inizio alla fine</summary><div class="gsheet">${G.log.map((l, i) => `<div><b>${i + 1}. ${l.t}</b>${l.r}</div>`).join('')}</div></details>`;
+    if (opt.onEnd) opt.onEnd(pc);
+    host.scrollIntoView({ block: 'start' });
+  };
+  host.onsubmit = (e) => { e.preventDefault(); check(); };
+  host.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b || b.type === 'submit') return; const d = b.dataset;
+    if (d.o !== undefined) { const fi = +d.o, i = +d.i, a = G.ans[fi]; if (a instanceof Set) { if (a.has(i)) a.delete(i); else a.add(i); } else G.ans[fi] = i; press(fi); } else if (d.add !== undefined) { G.ans[+d.add].push(d.id); drawSeq(+d.add); const nx = host.querySelector(`[data-add="${d.add}"]`); if (nx) nx.focus({ preventScroll: true }); } else if (d.rm !== undefined) { G.ans[+d.rm].splice(+d.i, 1); drawSeq(+d.rm); } else if (d.clr !== undefined) { G.ans[+d.clr] = []; drawSeq(+d.clr); } else if (d.hp) { G.help = true; fb(`<p>${G.cur.h}</p>`, ''); } else if (d.sh) show(); else if (d.ag) opt.again();
+  };
+  host.onkeydown = (e) => { if (e.key !== 'Enter' || !e.target.classList.contains('gi')) return; const l = [...host.querySelectorAll('.gi')], nx = l.slice(l.indexOf(e.target) + 1).find((x) => !x.value.trim()); if (nx) { e.preventDefault(); nx.focus(); } };
+  load(); draw(!!opt.focus);
+  guida.G = G; guida.ph = ph;
+}
+// ===================== FALLO TU: statistica e simulazione =====================
+const r2 = (x, k = 2) => Math.round(x * 10 ** k) / 10 ** k;
+const it = (x, k = 4) => String(r2(x, k)).replace('.', ',');
+const lst = (a) => a.map((x) => it(x)).join(' ');
+const tolS = (x) => Math.max(0.006, Math.abs(x) * 0.012); // si lavora con le tavole: accetto gli arrotondamenti
+const nS = (l, v, o) => nF(l, v, { tol: tolS(v), neg: v < 0, ...o });
+const IS = (v) => I(v, { tol: tolS(v) });
+function ciPhases(x, lv, lab, s2) {
+  const n = x.length, m = mean(x), Q = ssq(x, m), a = 1 - lv / 100, kn = Number.isFinite(s2), q = kn ? normInv(1 - a / 2) : tInv(1 - a / 2, n - 1), S = kn ? Math.sqrt(s2) : Math.sqrt(Q / (n - 1)), hw = q * S / Math.sqrt(n);
+  const ph = [{ t: 'Media', q: `${lab}: ${x.map((y) => it(y)).join('; ')}. Confidenza ${it(lv)}%${kn ? `, varianza nota σ² = ${it(s2)}` : ', varianza non nota'}.`, f: [nS('X̄', m)], h: 'Somma diviso N.', r: `<p>X̄ = <b>${f4(m)}</b>, N = ${n}.</p>` },
+    { t: 'Quale tavola?', q: 'Dipende da che cosa sai della varianza.', f: [{ k: 'one', l: '', o: [{ n: 'Normale standard, z', ok: kn, why: 'La varianza non è nota: la stimi dai dati e quindi usi la t.' }, { n: `t di Student con ${n - 1} gradi di libertà`, ok: !kn, why: 'La varianza è nota: basta la normale.' }, { n: `t di Student con ${n} gradi di libertà`, why: 'I gradi di libertà sono N − 1: uno si perde per stimare la media.' }] }, nF('Area da cercare, 1 − α/2', 1 - a / 2, { tol: 0.0006 })], h: `α = ${f4(a)}, diviso tra le due code.`, r: `<p>Dalla tavola: ${kn ? 'z' : `t<sub>${n - 1}</sub>`} = <b>${f4(q, 3)}</b>.</p>` }];
+  if (!kn) ph.push({ t: 'Varianza campionaria', q: 'Quella corretta, con N − 1.', f: [nS('Σ(x − X̄)²', Q), nS('Ŝ²', Q / (n - 1)), nS('Ŝ', S)], h: `Scarti da X̄ = ${f4(m)}, al quadrato, sommati.`, r: `<p>Ŝ² = ${f4(Q / (n - 1))}, Ŝ = <b>${f4(S)}</b>.</p>` });
+  ph.push({ t: 'Intervallo', q: `${kn ? 'z' : 't'} = ${f4(q, 3)}, ${kn ? 'σ' : 'Ŝ'} = ${f4(S)}, √N = ${f4(Math.sqrt(n), 3)}.`, f: [nS('Semiampiezza', hw), nS('Estremo sinistro', m - hw), nS('Estremo destro', m + hw)], h: `Semiampiezza = ${kn ? 'z·σ' : 't·Ŝ'}/√N, poi X̄ ∓ semiampiezza.`, r: `<p>[${f4(m - hw)} ; ${f4(m + hw)}] al ${it(lv)}%.</p>` });
+  return ph;
+}
+Object.assign(GUIDE, {
+  coda(v) {
+    const y = numList(v.y, 'y'), z = numList(v.z, 'z'), N = num(v.N), d = num(v.d), rd = (x) => Math.round(x * 1e9) / 1e9;
+    const arr = []; y.reduce((s, x) => { const q = rd(s + x); arr.push(q); return q; }, 0);
+    let t = 0, n = 0, na = 0, dep = null, who = null; const Q = [], Ni = [], Ti = [], ev = [], perm = [], add = (a, i, x) => { while (a.length <= i) a.push(0); a[i] = rd(a[i] + x); };
+    while (perm.filter((x) => x !== undefined).length < N) {
+      const isDep = dep !== null && (na >= arr.length || dep <= arr[na]), tn = isDep ? dep : arr[na], b = { t0: t, n0: n, nextA: na < arr.length ? arr[na] : null, nextD: dep, dw: who };
+      add(Ni, n, tn - t); add(Ti, Math.max(0, n - 1), tn - t); t = tn;
+      if (isDep) { perm[who] = rd(t - arr[who]); b.k = who; b.s = perm[who]; n--; who = null; dep = null; if (Q.length) { who = Q.shift(); dep = rd(t + z[who]); } } else { b.k = na; n++; if (who === null) { who = na; dep = rd(t + z[na]); } else Q.push(na); na++; }
+      ev.push({ ...b, dep: isDep, t, n, dNew: dep, who, q: Q.slice() });
+    }
+    const s = perm.slice(0, N), W = mean(s), nN = s.filter((x) => x > d + 1e-12).length, L = Math.max(Ni.length, Ti.length), TN = t;
+    const ph = [{ t: 'Tempi di arrivo', q: 'Trasforma gli interarrivi y negli istanti di arrivo.', f: [{ k: 'tab', rows: [['cliente', ...arr.map((_, i) => 'c' + (i + 1))], ['y', ...y.map((x) => f4(x))], ['arrivo', ...arr.map((x) => I(x))]] }], h: 'Ogni arrivo = arrivo prima + y.', r: htbl([['cliente', ...arr.map((_, i) => 'c' + (i + 1))], ['arrivo', ...arr.map((x) => f4(x))], ['servizio z', ...arr.map((_, i) => (z[i] === undefined ? '–' : f4(z[i])))]]) }];
+    const tab = htbl([['cliente', ...arr.map((_, i) => 'c' + (i + 1))], ['arrivo', ...arr.map((x) => f4(x))], ['servizio z', ...arr.map((_, i) => (z[i] === undefined ? '–' : f4(z[i])))]]);
+    ev.forEach((e, i) => ph.push({ t: `Evento ${i + 1}`, q: `Sei a t = ${f4(e.t0)} con ${e.n0} client${e.n0 === 1 ? 'e' : 'i'} nel sistema. Che cosa succede adesso?`, v: tab, f: [{ k: 'one', l: '', o: [{ n: 'Un arrivo', ok: !e.dep, why: `La partenza di c${(e.dw ?? 0) + 1} a ${f4(e.nextD ?? 0)} viene prima.` }, { n: 'Una partenza', ok: e.dep, why: e.nextD === null ? 'Non c\'è nessuno in servizio.' : `L'arrivo a ${f4(e.nextA ?? 0)} viene prima della partenza a ${f4(e.nextD)}.` }] }, nF('A che istante', e.t), nF('Clienti nel sistema dopo', e.n)].concat(e.dep ? [nF(`Permanenza di c${e.k + 1}`, e.s)] : []), h: `LEA: ${[e.nextA !== null ? `arrivo a ${f4(e.nextA)}` : '', e.nextD !== null ? `partenza a ${f4(e.nextD)}` : ''].filter(Boolean).join(', ')}. Vince il tempo più piccolo.`, r: `<p>t = <b>${f4(e.t)}</b>: ${e.dep ? `parte c${e.k + 1}, permanenza ${f4(e.s)}` : `arriva c${e.k + 1}`}. ${f4(rd(e.t - e.t0))} vanno in N(${e.n0}) e T(${Math.max(0, e.n0 - 1)}). Ora: ${e.n} nel sistema${e.who !== null && e.who !== undefined ? `, in servizio c${e.who + 1} fino a ${f4(e.dNew)}` : ''}${e.q.length ? `, in coda ${e.q.map((k) => 'c' + (k + 1)).join(', ')}` : ''}.</p>` }));
+    const evT = tbl(['da', 'a', 'nel sistema'], ev.map((e) => [f4(e.t0), f4(e.t), e.n0]));
+    ph.push({ t: 'Contatori N(i) e T(i)', q: 'Somma i tratti di tempo: N(i) con i clienti nel sistema, T(i) con i clienti in coda.', v: evT, f: [{ k: 'tab', head: ['i', 'N(i)', 'T(i)'], rows: Array.from({ length: L }, (_, i) => [i, I(Ni[i] || 0), I(Ti[i] || 0)]) }], h: 'La coda è uno in meno dei clienti nel sistema (0 se il sistema ha 0 o 1 cliente).', r: tbl(['i', 'N(i)', 'T(i)'], Array.from({ length: L }, (_, i) => [i, f4(Ni[i] || 0), f4(Ti[i] || 0)])) });
+    const rho = 1 - (Ni[0] || 0) / TN, Qm = Ti.reduce((a, x, i) => a + i * x, 0) / TN;
+    ph.push({ t: 'Stime finali', q: `N = ${N}, T<sub>N</sub> = ${f4(TN)}, soglia d = ${f4(d)}. Permanenze: ${s.map((x) => f4(x)).join('; ')}.`, f: [nS('W, permanenza media', W), nS('p̂, frazione con permanenza &gt; d', nN / N), nS('ρ̂, utilizzo', rho), nS('Q̂, coda media', Qm)], h: 'W e p̂ si dividono per N; ρ̂ = 1 − N(0)/T<sub>N</sub> e Q̂ = Σ i·T(i)/T<sub>N</sub>.', r: `<p>W = ${f4(W, 3)}, p̂ = ${f4(nN / N, 3)}, ρ̂ = ${f4(rho, 3)}, Q̂ = ${f4(Qm, 3)}.</p>` });
+    return ph;
+  },
+  stima(v) {
+    const x = numList(v.x, 'Campione'), n = x.length, m = mean(x), Q = ssq(x, m);
+    return [
+      { t: 'Media campionaria', q: `Campione: ${x.map((y) => f4(y)).join('; ')}.`, f: [nS('X̄', m)], h: `N = ${n}.`, r: `<p>X̄ = <b>${f4(m)}</b>.</p>` },
+      { t: 'Scarti al quadrato', q: 'Riempi le due righe.', f: [{ k: 'tab', neg: true, head: ['x', 'x − X̄', '(x − X̄)²'], rows: x.map((y) => [f4(y), IS(y - m), IS((y - m) ** 2)]) }], h: `X̄ = ${f4(m)}.`, r: `<p>Σ(x − X̄)² = <b>${f4(Q)}</b>.</p>` },
+      { t: 'Le due varianze', q: `Σ(x − X̄)² = ${f4(Q)}, N = ${n}.`, f: [nS('S², distorta (anche MLE della normale)', Q / n), nS('Ŝ², corretta', Q / (n - 1))], h: 'Una si divide per N, quella corretta per N − 1.', r: `<p>S² = ${f4(Q / n)}, Ŝ² = <b>${f4(Q / (n - 1))}</b>.</p>` },
+      { t: 'Massima verosimiglianza', q: 'I dati sono tempi: ipotizza una distribuzione esponenziale.', f: [{ k: 'one', l: 'Lo stimatore di λ è', o: [{ n: 'λ̂ = X̄', why: 'La media dell\'esponenziale è 1/λ, non λ.' }, { n: 'λ̂ = 1 / X̄', ok: true }, { n: 'λ̂ = 1 / Ŝ²', why: 'La varianza è 1/λ²; la massima verosimiglianza porta alla media.' }] }, nS('λ̂', 1 / m)], h: 'L(λ) = λⁿ·e^(−λΣx); ln L; derivata n/λ − Σx = 0.', r: `<p>λ̂ = 1/${f4(m)} = <b>${f4(1 / m)}</b>.</p>` },
+    ];
+  },
+  ic(v) { const s2 = num(v.s2); return ciPhases(numList(v.x, 'Campione'), num(v.lv), 'Campione', s2); },
+  chi2(v) {
+    const O = numList(v.R, 'R'), s = O.length; let p = numList(v.p, 'p'); if (!p.length) p = O.map(() => 1 / s); const sp = p.reduce((a, b) => a + b, 0); p = p.map((q) => q / sp);
+    const k = num(v.k) || 0, al = num(v.alpha), N = O.reduce((a, b) => a + b, 0), E = p.map((q) => q * N), c = O.map((r, i) => (r - E[i]) ** 2 / E[i]), V = c.reduce((a, b) => a + b, 0), df = s - 1 - k, x = chi2Inv(1 - al, df);
+    return [
+      { t: 'Frequenze attese', q: `N = ${f4(N)} osservazioni in ${s} classi. Se H<sub>0</sub> è vera, quante te ne aspetti in ogni classe?`, f: [{ k: 'tab', head: ['classe', 'R', 'p', 'N·p'], rows: O.map((r, i) => [i + 1, r, f4(p[i]), IS(E[i])]) }], h: 'N moltiplicato per la probabilità della classe.', r: `<p>N·p: ${E.map((e) => f4(e, 2)).join('; ')}.</p>` },
+      { t: 'Statistica V', q: 'Contributo di ogni classe: (R − Np)² / Np.', f: [{ k: 'tab', head: ['classe', 'R', 'N·p', 'contributo'], rows: O.map((r, i) => [i + 1, r, f4(E[i]), IS(c[i])]) }, nS('V', V, { tol: Math.max(0.05, V * 0.02) })], h: 'V è la somma dei contributi.', r: `<p>V = <b>${f4(V, 3)}</b>.</p>` },
+      { t: 'Gradi di libertà', q: `${s} classi, ${k} parametri stimati dai dati.`, f: [nF('gdl', df)], h: 'classi − 1 − parametri stimati.', r: `<p>gdl = ${df}; dalla tavola con α = ${f4(al)}: x = <b>${f4(x, 2)}</b>.</p>` },
+      { t: 'Decisione', q: `V = ${f4(V, 3)}, valore critico x = ${f4(x, 2)}.`, f: [{ k: 'one', l: '', o: [{ n: 'Accetto H₀', ok: V <= x, why: 'V supera il valore critico: cade nella regione di rifiuto.' }, { n: 'Rifiuto H₀', ok: V > x, why: 'V è sotto il valore critico: cade nella regione di accettazione.' }] }], h: 'V grande = osservato lontano dall\'atteso.', r: `<p>${V <= x ? 'V ≤ x: accetto H<sub>0</sub>.' : `V &gt; x: rifiuto H<sub>0</sub>, con errore di I specie α = ${f4(al)}.`}</p>` },
+    ];
+  },
+  ks(v) {
+    const xs = numList(v.x, 'Campione').sort((a, b) => a - b), n = xs.length, al = num(v.alpha), m = mean(xs), s2 = ssq(xs, m) / n;
+    let F, q, give = false; const ph = [];
+    if (v.dist === 'unif') { const a = num(v.a), b = num(v.b); F = (t) => Math.min(1, Math.max(0, (t - a) / (b - a))); q = `F(x) = (x − ${f4(a)})/${f4(b - a)}`; } else if (v.dist === 'exp') { const l = String(v.lam ?? '').trim() ? num(v.lam) : 1 / m; F = (t) => 1 - Math.exp(-l * t); q = `F(x) = 1 − e<sup>−${f4(l)}·x</sup>`; } else { const mu = v.dist === 'norm' ? num(v.mu) : m, ss = v.dist === 'norm' ? num(v.s2) : s2; F = (t) => normCdf((t - mu) / Math.sqrt(ss)); give = true; q = `N(${f4(mu)}; ${f4(ss)})`; }
+    const F0 = xs.map((_, i) => (i + 1) / n), FX = xs.map(F), D = xs.map((_, i) => Math.abs(F0[i] - FX[i])), DM = Math.max(...D), cr = ksCrit(n, al);
+    ph.push({ t: 'Distribuzione osservata', q: 'I dati sono già in ordine. Scrivi F<sub>0</sub> = i/N.', f: [{ k: 'tab', head: ['i', 'x', 'F₀'], rows: xs.map((x, i) => [i + 1, f4(x), I(F0[i], { tol: 0.006 })]) }], h: `N = ${n}.`, r: `<p>F<sub>0</sub> sale di ${f4(1 / n)} a ogni dato.</p>` });
+    if (!give) ph.push({ t: 'Distribuzione ipotizzata', q: `${q}. Calcolala in ogni punto.`, f: [{ k: 'tab', head: ['x', 'F(x)'], rows: xs.map((x, i) => [f4(x), IS(FX[i])]) }], h: 'Sostituisci x nella formula.', r: `<p>${q}.</p>` });
+    ph.push({ t: 'Distanza massima', q: give ? `Ipotesi ${q}: i valori F(x) sono letti dalla tavola.` : 'Calcola le distanze.', f: [{ k: 'tab', head: ['x', 'F₀', 'F(x)', '|F₀ − F|'], rows: xs.map((x, i) => [f4(x), f4(F0[i]), f4(FX[i]), IS(D[i])]) }, nS('D', DM)], h: 'D è la più grande.', r: `<p>D = <b>${f4(DM)}</b>.</p>` });
+    ph.push({ t: 'Decisione', q: `Tavola K-S con N = ${n}, α = ${f4(al, 2)}: d = ${f4(cr.d, 3)}.`, f: [{ k: 'one', l: '', o: [{ n: 'Accetto l\'ipotesi', ok: DM <= cr.d, why: 'D supera d.' }, { n: 'Rifiuto l\'ipotesi', ok: DM > cr.d, why: 'D non supera d.' }] }], h: 'D ≤ d → accetto.', r: `<p>D ${DM <= cr.d ? '≤ d: accetto' : '&gt; d: rifiuto'}.</p>` });
+    return ph;
+  },
+  input(v) {
+    const x = numList(v.x, 'Dati').sort((a, b) => a - b), n = x.length, w = num(v.w), x0 = num(v.x0) || 0, nc = Math.floor((x[n - 1] - x0) / w + 1e-9) + 1, c = Array(nc).fill(0); x.forEach((q) => { c[Math.min(nc - 1, Math.floor((q - x0) / w + 1e-9))]++; });
+    const lab = c.map((_, i) => `[${f4(x0 + i * w)} ; ${f4(x0 + (i + 1) * w)})`); let s = 0;
+    return [
+      { t: 'Conta le frequenze', q: `Dati ordinati: ${x.map((y) => f4(y)).join('; ')}. Classi di ampiezza ${f4(w)}.`, f: [{ k: 'tab', head: ['classe', 'frequenza'], rows: c.map((q, i) => [lab[i], I(q)]) }], h: 'L\'estremo destro è escluso: va nella classe dopo.', r: tbl(['classe', 'frequenza'], c.map((q, i) => [lab[i], q])) },
+      { t: 'Frequenze relative e cumulate', q: `N = ${n}.`, f: [{ k: 'tab', head: ['classe', 'relativa', 'cumulata'], rows: c.map((q, i) => { s += q; return [lab[i], IS(q / n), IS(s / n)]; }) }], h: 'Relativa = frequenza / N. La cumulata finisce a 1.', r: '<p>La forma dell\'istogramma suggerisce la famiglia, poi si stimano i parametri e si fa un test (χ² o K-S).</p>' },
+      { t: 'E adesso?', q: 'Hai scelto una famiglia di distribuzioni guardando l\'istogramma. Qual è il passo dopo?', f: [{ k: 'one', l: '', o: [{ n: 'Uso subito la distribuzione nella simulazione', why: 'Prima bisogna stimare i parametri e verificare che si adatti ai dati.' }, { n: 'Stimo i parametri, poi test di adattamento', ok: true }, { n: 'Faccio il test, poi stimo i parametri', why: 'Senza parametri la distribuzione ipotizzata non è completa: il test non si può fare.' }] }], h: 'Il test confronta i dati con una distribuzione completa di parametri.', r: '<p>Famiglia → parametri (massima verosimiglianza) → test di adattamento.</p>' },
+    ];
+  },
+  lcg(v) {
+    const a = num(v.a), c = num(v.c), m = num(v.m), x0 = num(v.x0), k = Math.min(8, num(v.n)), xs = [x0]; for (let i = 0; i < k; i++) xs.push((a * xs[i] + c) % m);
+    let per = 0; if (m <= 200) { const seen = new Map(); let cur = x0, i = 0; while (!seen.has(cur)) { seen.set(cur, i++); cur = (a * cur + c) % m; } per = i - seen.get(cur); }
+    const g = (p, q) => (q ? g(q, p % q) : p), pr = []; let r = m; for (let q = 2; q <= r; q++) if (r % q === 0) { pr.push(q); while (r % q === 0) r /= q; }
+    const c1 = c > 0 && g(m, c) === 1, c2 = pr.every((q) => (a - 1) % q === 0), c3 = m % 4 !== 0 || (a - 1) % 4 === 0;
+    return [
+      { t: 'Genera i numeri', q: `x<sub>k+1</sub> = (${a}·x<sub>k</sub> + ${c}) mod ${m}, seme x<sub>0</sub> = ${x0}.`, f: [{ k: 'tab', head: ['k', 'x', 'u = x/m'], rows: xs.slice(1).map((q, j) => [j + 1, I(q), I(q / m, { tol: 0.006 })]) }], h: 'Moltiplica, aggiungi c, tieni il resto della divisione per m.', r: `<p>x: ${xs.slice(1).join(', ')}.</p>` },
+      { t: 'Condizioni di periodo pieno', q: `a = ${a}, c = ${c}, m = ${m}. Quali sono vere?`, f: [{ k: 'set', l: '', o: [{ n: `MCD(m, c) = 1`, ok: c1 }, { n: 'Ogni primo che divide m divide a − 1', ok: c2 }, { n: 'Se 4 divide m, allora 4 divide a − 1', ok: c3 }] }, { k: 'one', l: 'Il periodo è pieno?', o: [{ n: 'Sì', ok: c1 && c2 && c3, why: 'Almeno una condizione è falsa.' }, { n: 'No', ok: !(c1 && c2 && c3), why: 'Le tre condizioni sono tutte vere.' }] }], h: `Primi di m: ${pr.join(', ')}. a − 1 = ${a - 1}.`, r: `<p>${c1 && c2 && c3 ? 'Tutte vere: periodo pieno.' : 'Non tutte vere: periodo minore di m.'}</p>` },
+      { t: 'Periodo', q: 'Dopo quanti numeri la sequenza si ripete?', f: [nF('Periodo', per)], h: c1 && c2 && c3 ? 'Se è pieno vale m.' : 'Continua a generare finché ritrovi un valore già uscito.', r: `<p>Periodo = <b>${per}</b>${per === m ? ' = m' : ` (m = ${m})`}.</p>` },
+    ].slice(0, per ? 3 : 2);
+  },
+  genva(v) {
+    const u = numList(v.u, 'u');
+    if (v.met === 'exp') { const l = num(v.lam), x = u.map((q) => -Math.log(1 - q) / l); return [{ t: 'Inverti la F', q: `Esponenziale con λ = ${f4(l)}: F(x) = 1 − e<sup>−λx</sup>.`, f: [{ k: 'one', l: 'x =', o: [{ n: '−ln(1 − u) / λ', ok: true }, { n: '−λ·ln(1 − u)', why: 'Da e^(−λx) = 1 − u viene −λx = ln(1 − u): λ va a dividere.' }, { n: '1 − e^(−λu)', why: 'Questa è F calcolata in u, non la sua inversa.' }] }], h: 'Poni F(x) = u e ricava x.', r: '<p>x = −ln(1 − u)/λ.</p>' }, { t: 'Genera i valori', q: 'Applica la formula a ogni u.', f: [{ k: 'tab', head: ['u', 'x'], rows: u.map((q, i) => [f4(q), IS(x[i])]) }], h: 'Prima 1 − u, poi il logaritmo, poi dividi per λ.', r: `<p>x: ${x.map((q) => f4(q, 3)).join('; ')}.</p>` }]; }
+    if (v.met === 'unif') { const a = num(v.a), b = num(v.b), x = u.map((q) => a + (b - a) * q); return [{ t: 'Genera i valori', q: `Uniforme su [${f4(a)} ; ${f4(b)}]: x = a + (b − a)·u.`, f: [{ k: 'tab', neg: a < 0, head: ['u', 'x'], rows: u.map((q, i) => [f4(q), IS(x[i])]) }], h: `b − a = ${f4(b - a)}.`, r: `<p>x: ${x.map((q) => f4(q, 3)).join('; ')}.</p>` }]; }
+    if (v.met === 'disc') { const xv = numList(v.vals, 'Valori'), p = numList(v.probs, 'Prob.'); let s = 0; const F = p.map((q) => (s = r2(s + q, 9))), X = u.map((q) => xv[F.findIndex((f) => q <= f + 1e-12)]); return [{ t: 'Cumulata', q: 'Somma le probabilità.', f: [{ k: 'tab', head: ['x', 'p', 'F(x)'], rows: xv.map((q, i) => [f4(q), f4(p[i]), I(F[i], { tol: 0.006 })]) }], h: 'L\'ultima deve fare 1.', r: tbl(['x', 'F(x)'], xv.map((q, i) => [f4(q), f4(F[i])])) }, { t: 'Leggi i valori', q: 'X = primo valore con u ≤ F(x).', v: tbl(['x', 'F(x)'], xv.map((q, i) => [f4(q), f4(F[i])])), f: [{ k: 'tab', neg: xv.some((q) => q < 0), head: ['u', 'X'], rows: u.map((q, i) => [f4(q), I(X[i])]) }], h: 'Scorri la cumulata dall\'alto e fermati alla prima che supera u.', r: `<p>X: ${X.map((q) => f4(q)).join('; ')}.</p>` }]; }
+    const pr = []; for (let i = 0; i + 1 < u.length; i += 2) pr.push([u[i], u[i + 1]]);
+    if (v.met === 'comp') {
+      const ed = numList(v.edges, 'Estremi'), hh = numList(v.heights, 'Altezze'), ar = hh.map((h, i) => h * (ed[i + 1] - ed[i])), tot = ar.reduce((x, y) => x + y, 0), p = ar.map((x) => x / tot); let s = 0; const F = p.map((q) => (s = r2(s + q, 9))), k = pr.map(([a]) => Math.max(0, F.findIndex((f) => a <= f + 1e-12))), pz = hh.map((_, i) => `[${f4(ed[i])} ; ${f4(ed[i + 1])}]`);
+      return [{ t: 'Aree dei gradini', q: `Ogni gradino è un'uniforme. Area = base × altezza${Math.abs(tot - 1) > 1e-6 ? `; il totale non è 1, quindi dividi per la somma` : ''}. Poi cumula.`, f: [{ k: 'tab', head: ['gradino', 'altezza', 'p', 'F'], rows: hh.map((h, i) => [pz[i], f4(h), IS(p[i]), IS(F[i])]) }], h: `Somma delle aree = ${f4(tot)}.`, r: tbl(['gradino', 'p', 'F'], p.map((q, i) => [pz[i], f4(q), f4(F[i])])) },
+        { t: 'Genera i valori', q: 'Con u<sub>1</sub> scegli il gradino (il primo con u<sub>1</sub> ≤ F), con u<sub>2</sub> il punto dentro il gradino.', f: [{ k: 'tab', head: ['u₁', 'u₂', 'gradino n.', 'x'], rows: pr.map(([a, b], i) => [f4(a), f4(b), I(k[i] + 1), IS(ed[k[i]] + (ed[k[i] + 1] - ed[k[i]]) * b)]) }], h: 'x = a + (b − a)·u₂, con a e b estremi del gradino scelto.', r: `<p>x: ${pr.map(([, b], i) => f4(ed[k[i]] + (ed[k[i] + 1] - ed[k[i]]) * b)).join('; ')}.</p>` }];
+    }
+    const c = 135 / 64, f = (x) => 20 * x * (1 - x) ** 3;
+    return [{ t: 'Il massimo della densità', q: 'f(x) = 20x(1 − x)³ su [0 ; 1]. Serve il rettangolo che la contiene.', f: [nF('x del massimo', 0.25, { tol: 0.002 }), nS('c = f(x) massimo', c)], h: 'f\'(x) = 20(1 − x)²(1 − 4x) = 0.', r: `<p>c = 135/64 = ${f4(c)}; efficienza 1/c = ${f4(1 / c, 3)}.</p>` }, { t: 'Prova le coppie', q: 'X = u<sub>1</sub>, Y = c·u<sub>2</sub>. Accetta se Y ≤ f(X).', f: [{ k: 'tab', head: ['u₁', 'u₂', 'Y', 'f(X)'], rows: pr.map(([a, b]) => [f4(a), f4(b), IS(c * b), IS(f(a))]) }, { k: 'set', l: 'Quali coppie accetti?', o: pr.map(([a, b], i) => ({ n: `coppia ${i + 1}`, ok: c * b <= f(a) })) }], h: `c = ${f4(c)}.`, r: `<p>Accettati: ${pr.filter(([a, b]) => c * b <= f(a)).map(([a]) => f4(a)).join('; ') || 'nessuno'}.</p>` }];
+  },
+  output(v) {
+    if (v.met === 'rep') return ciPhases(numList(v.L, 'L'), num(v.lv), 'Una osservazione per replica');
+    if (v.met === 'warm') {
+      const M = String(v.M).split('\n').filter((l) => l.trim()).map((l) => numList(l, 'Riga')), n = M[0].length, th = num(v.soglia), Y = Array.from({ length: n }, (_, i) => mean(M.map((r) => r[i]))), cd = Y.map((_, i) => mean(Y.slice(i))).slice(0, n - 1), vr = cd.map((q, i) => (i ? (Math.abs(q - cd[i - 1]) / Math.abs(cd[i - 1])) * 100 : 0)), st = vr.findIndex((q, i) => i >= 1 && q < th);
+      return [{ t: 'Media tra le repliche', q: `${M.length} repliche, ${n} batch. Per ogni batch fai la media in verticale.`, f: [{ k: 'tab', head: ['batch', ...M.map((_, i) => 'replica ' + (i + 1)), 'Ȳ'], rows: Y.map((q, i) => [i + 1, ...M.map((r) => f4(r[i])), IS(q)]) }], h: 'Somma i valori dello stesso batch e dividi per il numero di repliche.', r: `<p>Ȳ: ${Y.map((q) => f4(q, 3)).join('; ')}.</p>` },
+        { t: 'Media cumulata con d cancellazioni', q: 'Togli d batch all\'inizio e fai la media di quelli che restano.', v: htbl([['batch', ...Y.map((_, i) => i + 1)], ['Ȳ', ...Y.map((q) => f4(q, 3))]]), f: [{ k: 'tab', head: ['d', 'Ȳ(n, d)'], rows: cd.map((q, i) => [i, IS(q)]) }], h: 'd = 0: media di tutti. d = 1: dal secondo in poi.', r: tbl(['d', 'Ȳ(n, d)', 'variazione %'], cd.map((q, i) => [i, f4(q, 3), i ? f4(vr[i], 2) : '–'])) },
+        { t: 'Dove finisce il transitorio?', q: `Cerca il primo d in cui la media cambia meno del ${f4(th)}%.`, f: st < 1 ? [{ k: 'one', l: '', o: [{ n: 'Nessuno: servono run più lunghi', ok: true }, { n: 'L\'ultimo d disponibile', why: 'Anche lì la variazione supera la soglia.' }] }] : [nF('Punto di cancellazione: inizio del batch', st), nF('Batch da scartare come warm-up', st - 1)], h: 'Se togliere il batch d non cambia più la media, quel batch è già a regime e si tiene.', r: st < 1 ? '<p>Transitorio non finito.</p>' : `<p>Inizio del batch <b>${st}</b>: scarto i primi ${st - 1}.</p>` }];
+    }
+    const y = numList(v.y, 'Serie'), d = num(v.d) || 0, k = num(v.k), rest = y.slice(d), b = Math.floor(rest.length / k), M = Array.from({ length: k }, (_, i) => mean(rest.slice(i * b, (i + 1) * b)));
+    return [{ t: 'Warm-up e batch', q: `Run di ${y.length} osservazioni: ${y.map((x) => f4(x)).join('; ')}. Scarta le prime ${d}, dividi il resto in ${k} batch.`, f: [nF('Osservazioni per batch', b), { k: 'tab', head: ['batch', 'dati', 'media'], rows: M.map((q, i) => [i + 1, rest.slice(i * b, (i + 1) * b).map((x) => f4(x)).join('; '), IS(q)]) }], h: `Restano ${rest.length} dati.`, r: `<p>Medie dei batch: ${M.map((q) => f4(q)).join('; ')}.</p>` }].concat(ciPhases(M, num(v.lv), 'Medie dei batch'));
+  },
+});
+// numeri nuovi per ogni esercizio
+const rs = (n, a, b, k = 1) => Array.from({ length: n }, () => r2(a + Math.random() * (b - a), k));
+const RND = {
+  coda: () => ({ y: lst(rs(5, 0.3, 2)), z: lst(rs(4, 0.4, 2.2)), N: '4', d: '2' }),
+  stima: () => ({ x: lst(rs(6, 0.5, 5)) }),
+  ic: () => ({ x: lst(rs(R(4, 6), 2, 9)), s2: Math.random() < 0.5 ? String(R(1, 9)) : '', lv: ['90', '95', '99'][R(0, 2)] }),
+  chi2: () => { const s = R(4, 6), sk = Math.random() < 0.45; return { R: Array.from({ length: s }, (_, i) => R(14, 26) + (sk && i === 0 ? R(14, 24) : 0)).join(' '), p: '', k: '0', alpha: ['0,05', '0,01'][R(0, 1)] }; },
+  ks: () => (Math.random() < 0.5 ? { x: lst(rs(6, 0.02, 0.98, 2)), dist: 'unif', a: '0', b: '1', alpha: '0.05' } : { x: lst(rs(6, 0.2, 5)), dist: 'exp', lam: ['0,5', '0,4', '1'][R(0, 2)], alpha: '0.05' }),
+  input: () => ({ x: lst(rs(12, 0.2, 11.8)), w: '3', x0: '0' }),
+  lcg: () => { const [a, c, m] = [[5, 3, 16], [5, 7, 8], [4, 2, 9], [13, 5, 16], [3, 5, 16], [7, 4, 9], [6, 1, 10], [9, 3, 16], [11, 7, 10]][R(0, 8)]; return { a: String(a), c: String(c), m: String(m), x0: String(R(0, m - 1)), n: '6' }; },
+  genva: () => { const met = ['exp', 'unif', 'disc', 'ar', 'comp'][R(0, 4)]; const p = [[0.2, 0.5, 0.3], [0.1, 0.3, 0.4, 0.2], [0.25, 0.35, 0.4]][R(0, 2)]; return { met, u: lst(rs(met === 'ar' || met === 'comp' ? 6 : 4, 0.03, 0.97, 2)), lam: ['0,5', '2', '0,2'][R(0, 2)], a: String(R(0, 5)), b: String(R(8, 15)), vals: p.map((_, i) => i + 1).join(' '), probs: lst(p), ...[{ edges: '0 1 2 4', heights: '0,2 0,4 0,2' }, { edges: '0 2 3 5', heights: '0,1 0,4 0,2' }, { edges: '1 2 4 5', heights: '0,3 0,2 0,3' }][R(0, 2)] }; },
+  output: () => (Math.random() < 0.25 ? { met: 'warm', M: [0, 1, 2].map(() => lst([1, 2.8, 4.2, 5, 5, 5].map((x) => r2(x + Math.random() * 0.6 - 0.3, 1)))).join('\n'), soglia: '2', d: '', k: '', lv: '95' } : Math.random() < 0.5 ? { met: 'rep', L: lst(rs(5, 10, 15)), lv: ['90', '95'][R(0, 1)] } : { met: 'batch', y: lst(rs(3, 0.5, 3).concat(rs(12, 4, 6))), d: '3', k: '4', lv: '95' }),
+  contratti: () => rndContr(),
+};
 </script>
 <script>
 // ===================== BOOT: pagine, editor, routing =====================
@@ -4512,7 +5280,7 @@ const QUIZ = {
   r: { q: 'I job arrivano in istanti diversi (r<sub>i</sub> diverse)?', o: [['Sì, e minimizzo L<sub>max</sub>', '=bnb'], ['No, tutti pronti a t = 0', 'vinc']] },
   vinc: { q: 'C\'è un vincolo sul ritardo massimo?', o: [['T<sub>max</sub> = 0, nessuno in ritardo', '=smith'], ['T<sub>max</sub> ≤ Δ, oppure "curva di Pareto"', '=smithmod'], ['Nessun vincolo', 'obj']] },
   obj: { q: 'Cosa devi minimizzare?', o: [['Una somma: ΣC, ΣF, ΣL, attesa totale o media', '=spt'], ['Una somma pesata: Σw·C', '=wspt'], ['Il ritardo peggiore: L<sub>max</sub> o T<sub>max</sub>', '=edd'], ['Quanti job sono in ritardo: ΣU', '=moore'], ['Il massimo di un costo h(C), con precedenze', '=lawler'], ['Due costi insieme: a·ΣF + b·T<sub>max</sub>', '=smithmod']] },
-  mm: { q: 'Che officina è?', o: [['Flow shop a 2 macchine con buffer, tutti M1→M2', '=johnson'], ['Flow shop a 2 macchine senza attese (no-wait, senza buffer)', '=nowait'], ['2 macchine, ma i lotti hanno versi diversi (M1→M2, M2→M1, una sola)', '=jackson'], ['Job shop: 2 job e utensili condivisi', '=piano'], ['Job shop con m macchine', '=sb'], ['Linea monoprodotto con assiemature (pettine)', '=pettine']] },
+  mm: { q: 'Che officina è?', o: [['Flow shop a 2 macchine con buffer, tutti M1→M2', '=johnson'], ['Flow shop a 2 macchine senza attese (no-wait, senza buffer)', '=nowait'], ['2 macchine, ma i lotti hanno versi diversi (M1→M2, M2→M1, una sola)', '=jackson'], ['Job shop: 2 job e utensili condivisi', '=piano'], ['Job shop con m macchine', '=sb'], ['Linea monoprodotto con assiemature (pettine)', '=pettine'], ...QUIZ_ADD] },
 };
 let quizTrail = [];
 function renderQuiz(host) {
@@ -4561,9 +5329,9 @@ function renderAlgo(a) {
   const traps = `<section class="card"><h2>Occhio a</h2><ul class="traps">${a.traps.map((r) => `<li>${r}</li>`).join('')}</ul></section>`;
   const nav = navLinks(a);
   const flow = a.fc ? `<section class="card"><h2>Diagramma di flusso</h2>${flowchart(a.fc)}</section>` : '';
-  const simple = simpleCard(a);
+  const simple = lezCard(a.slug) + simpleCard(a) + guideCard(a.slug);
   if (a.static) { app.innerHTML = head + simple + recipe + flow + traps + doneRow(a.slug) + nav; return; }
-  app.innerHTML = head + simple + recipe + `
+  app.innerHTML = head + lezCard(a.slug) + simpleCard(a) + recipe + guideCard(a.slug) + `
   <section class="card" id="lab"><h2>Prova con i numeri</h2>
     <p class="small muted">I dati si possono cambiare: scrivi quelli del tuo esercizio e ottieni lo svolgimento.</p>
     <div class="exrow" id="exrow"></div>
@@ -4591,7 +5359,7 @@ function renderAlgo(a) {
     } catch (e) {
       err.hidden = false;
       err.textContent = e.message || String(e);
-      if (!(e instanceof Error) || !/^(Job|Il nome|Aggiungi|Scrivi|Precedenza|Le precedenze|Δ|Macchina|Costo|Servono)/.test(e.message)) console.error(e);
+      if (!(e instanceof Error) || !/^(Job|Il nome|Aggiungi|Scrivi|Precedenza|Le precedenze|Δ|Macchina|Costo|Servono|Operazione)/.test(e.message)) console.error(e);
     }
   };
   exrow.onclick = (e) => {
@@ -4631,6 +5399,7 @@ function renderAlgo(a) {
     }
   };
   drawChips(); drawEditor(); run();
+  mountGuide(a.slug, () => ({ rows: d.rows, extra: d.extra }));
 }
 function navLinks(a) {
   const i = ALGOS.indexOf(a);
@@ -4702,9 +5471,11 @@ const dueCards = (f) => { const d = dayN(); return CARDS.filter((c) => (f === 't
 const newCards = (f) => CARDS.filter((c) => (f === 'tutto' || (f === 'asked' ? c.asked : c.g === f)) && !FC[c.id]);
 
 // ---------- ordine di studio e calendario ----------
-const ORDER = ['intro-sched', 'spt', 'wspt', 'edd', 'moore', 'lawler', 'smith', 'smithmod', 'bnb', 'sb', 'johnson', 'jackson', 'gg', 'nowait', 'piano', 'pettine', 'modelli', 'sed', 'simulazione', 'coda', 'va', 'stima', 'ic', 'chi2', 'ks', 'input', 'lcg', 'genva', 'output', 'processi'];
+const ORDER = ['intro-sched', 'spt', 'wspt', 'edd', 'moore', 'lawler', 'smith', 'smithmod', 'bnb', 'sb', 'johnson', 'jackson', 'gg', 'nowait', 'piano', 'pettine', 'fable', 'modelli', 'sed', 'simulazione', 'coda', 'va', 'stima', 'ic', 'chi2', 'ks', 'input', 'lcg', 'genva', 'output', 'processi'];
 const cardOf = (s) => BYSLUG.get(s) || TOPIC_BY.get(s);
 const OFF = new Set(readJ('spil-off', []));
+let TEO = store.get('spil-teo') !== '0';     // la teoria T1–T13 entra nel calendario?
+const STAT = new Set(['modelli', 'sed', 'simulazione', 'coda', 'va', 'stima', 'ic', 'chi2', 'ks', 'input', 'lcg', 'genva', 'output']);
 function plan() {
   const e = myExam();
   if (!e) return null;
@@ -4713,7 +5484,7 @@ function plan() {
   const on = days.filter((x) => !x.off);
   const last = Math.min(7, Math.floor(on.length / 3));
   const study = on.slice(0, on.length - last), fin = on.slice(on.length - last);
-  const left = ORDER.filter((s) => !DONE.has(s));
+  const left = ORDER.filter((s) => !DONE.has(s) && (TEO || !STAT.has(s)));
   study.forEach((x, i) => { x.cards = left.slice(Math.round((i * left.length) / study.length), Math.round(((i + 1) * left.length) / study.length)); });
   const pr = PROVE.filter((p) => p.ex.length >= 2 && !PRV.some((r) => r.id === p.id)).reverse();
   fin.forEach((x, i) => { x.prova = i === fin.length - 1 ? null : pr[i % Math.max(1, pr.length)]; x.last = i === fin.length - 1; });
@@ -4733,9 +5504,10 @@ function renderCal() {
   const p = plan();
   if (!p) { app.innerHTML = '<article class="card"><h1>Calendario di studio</h1><p>Gli appelli in elenco sono passati.</p></article>'; return; }
   const t0 = dayN();
-  app.innerHTML = `<article class="card"><h1>Calendario di studio</h1><p class="lead">Da oggi al ${longDate(p.e.when)}: ${pl(p.study, 'giorno', 'giorni')} per le ${pl(p.left.length, 'scheda che manca', 'schede che mancano')}, poi ${pl(p.fin, 'giorno', 'giorni')} di prove e ripasso.</p><p class="muted">Si aggiorna da solo: se resti indietro o segni una scheda come studiata, le altre si ridistribuiscono. Tocca "pausa" nei giorni in cui non studi. Ogni giorno, oltre alla scheda: due esercizi dall'archivio e il ripasso.</p></article>
+  app.innerHTML = `<article class="card"><h1>Calendario di studio</h1><p class="lead">Da oggi al ${longDate(p.e.when)}: ${pl(p.study, 'giorno', 'giorni')} per le ${pl(p.left.length, 'scheda che manca', 'schede che mancano')}, poi ${pl(p.fin, 'giorno', 'giorni')} di prove e ripasso.</p><p class="muted">Si aggiorna da solo: se resti indietro o segni una scheda come studiata, le altre si ridistribuiscono. Tocca "pausa" nei giorni in cui non studi. Ogni giorno, oltre alla scheda: un esercizio guidato, uno dall'archivio e il ripasso.</p><label class="tg"><input type="checkbox" id="teo"${TEO ? ' checked' : ''}> Metti nel calendario anche la teoria T1–T13 (nei compiti raccolti non è mai uscita)</label></article>
   <section class="card"><div class="cal">${p.days.map((x) => `<div class="day${x.d === t0 ? ' now' : ''}${x.off ? ' off' : ''}"><b>${x.d === t0 ? 'Oggi' : dstr(x.d)}</b><span class="what">${dayWhat(x)}</span><button type="button" data-off="${x.d}">${x.off ? 'studio' : 'pausa'}</button></div>`).join('')}<div class="day"><b>${dstr(dayN(p.e.when))}</b><span class="what"><b>Esame</b></span></div></div></section>`;
   app.querySelector('.cal').onclick = (e) => { const b = e.target.closest('[data-off]'); if (!b) return; const d = +b.dataset.off; if (OFF.has(d)) OFF.delete(d); else OFF.add(d); saveJ('spil-off', [...OFF]); const y = scrollY; renderCal(); scrollTo(0, y); };
+  document.getElementById('teo').onchange = (e) => { TEO = e.target.checked; store.set('spil-teo', TEO ? '1' : '0'); renderCal(); document.getElementById('teo').focus(); };
 }
 
 // ---------- home ----------
@@ -4745,6 +5517,8 @@ function todayHTML() {
   const x = p.days[0] || { cards: [] }, due = dueCards('tutto').length, ko = EX.filter((e) => EXS[e.id] === 'ko');
   const it = [];
   if (!x.off) it.push([(x.cards && x.cards.length ? 'Studia ' : '') + dayWhat(x), '']);
+  const wk = readiness().find((r) => GUIDE[r.s] && (r.s === 'contratti' ? ['moore', 'edd', 'spt'].every((q) => DONE.has(q)) : DONE.has(r.s))) || scoreOf((x.cards || []).find((q) => GUIDE[q]) || 'spt');
+  it.push([`Fallo tu: <b>${nameOf(wk.s)}</b>${GD[wk.s] ? `, l'ultima volta ${GD[wk.s].l}%` : ''}`, `<a class="btn" href="#guida" data-gw="${wk.s}">Inizia</a>`]);
   it.push([due ? `Ripassa ${pl(due, 'domanda in scadenza', 'domande in scadenza')}` : 'Ripassa qualche domanda nuova', '<a class="btn" href="#ripasso">Ripasso</a>']);
   it.push([ko.length ? `Rifai ${pl(ko.length, 'esercizio sbagliato', 'esercizi sbagliati')}` : 'Fai due esercizi dall\'archivio', `<a class="btn" href="${ko.length ? '#es-' + ko[0].id : '#esercizi'}">Esercizi</a>`]);
   return `<section class="card"><h2>Oggi</h2><ul class="todo">${it.map((i) => `<li><span>${i[0]}</span>${i[1]}</li>`).join('')}</ul><p class="small"><a href="#calendario">Vedi tutto il calendario fino all'esame</a></p></section>`;
@@ -4757,6 +5531,8 @@ function renderHome() {
   ${todayHTML()}
   ${countdownHTML()}
   <section class="card"><h2>Allenati</h2><div class="tiles">
+    <a class="tile" href="#guida"><b>Fallo tu</b><span>Esercizi nuovi, corretti a ogni passaggio</span></a>
+    <a class="tile" href="#progressi"><b>A che punto sono</b><span>${readyPct(readiness(), (x) => 1 + 2 * x.f)}% dello scheduling, e cosa fare adesso</span></a>
     <a class="tile" href="#esercizi"><b>Archivio esercizi</b><span>${ok} giusti su ${EX.length}</span></a>
     <a class="tile" href="#riconosci"><b>Riconosci l'algoritmo</b><span>Leggi il testo, scegli il metodo</span></a>
     <a class="tile" href="#ripasso"><b>Ripasso</b><span>${CARDS.length} domande, quelle sbagliate tornano prima</span></a>
@@ -4771,7 +5547,7 @@ function renderHome() {
   <section class="card"><h2>I tuoi progressi</h2><p>Sono salvati solo in questo browser. Per portarli su un altro dispositivo, o per non perderli, scarica una copia e caricala dall'altra parte.</p><div class="btnrow"><button type="button" class="btn" data-bk="out">Scarica copia</button><button type="button" class="btn" data-bk="in">Carica copia</button><button type="button" class="btn" data-bk="del">Azzera</button><input type="file" id="bkf" accept="application/json,.json" hidden></div><p class="small" id="bkm" role="status"></p></section>`;
   renderQuiz(document.getElementById('quiz'));
 }
-const BKEYS = ['spil-done', 'spil-ex', 'spil-fc', 'spil-ric', 'spil-prove', 'spil-off', 'spil-exam', 'spil-theme'];
+const BKEYS = ['spil-done', 'spil-ex', 'spil-fc', 'spil-ric', 'spil-prove', 'spil-off', 'spil-gd', 'spil-teo', 'spil-exam', 'spil-theme'];
 let wipe = 0;
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-bk]');
@@ -4853,7 +5629,7 @@ function renderEsercizi() {
   document.getElementById('fal').onchange = (e) => { FIL.al = e.target.value; renderEsercizi(); };
 }
 // le scelte "quale algoritmo?" con distrattori plausibili
-const CONF = { spt: ['wspt', 'edd', 'smith'], wspt: ['spt', 'lawler', 'moore'], edd: ['moore', 'bnb', 'spt'], moore: ['edd', 'lawler', 'spt'], lawler: ['edd', 'wspt', 'moore'], bnb: ['edd', 'moore', 'sb'], smith: ['spt', 'edd', 'smithmod'], smithmod: ['smith', 'spt', 'edd'], gg: ['johnson', 'spt', 'bnb'], nowait: ['johnson', 'jackson', 'sb'], johnson: ['nowait', 'jackson', 'spt'], jackson: ['johnson', 'nowait', 'sb'], piano: ['sb', 'jackson', 'bnb'], sb: ['piano', 'jackson', 'johnson'], contratti: [] };
+const CONF = { spt: ['wspt', 'edd', 'smith'], wspt: ['spt', 'lawler', 'moore'], edd: ['moore', 'bnb', 'spt'], moore: ['edd', 'lawler', 'spt'], lawler: ['edd', 'wspt', 'moore'], bnb: ['edd', 'moore', 'sb'], smith: ['spt', 'edd', 'smithmod'], smithmod: ['smith', 'spt', 'edd'], gg: ['johnson', 'spt', 'bnb'], nowait: ['johnson', 'jackson', 'sb'], johnson: ['nowait', 'jackson', 'spt'], jackson: ['johnson', 'nowait', 'sb'], piano: ['sb', 'jackson', 'bnb'], sb: ['piano', 'jackson', 'johnson'], fable: ['pettine', 'sb', 'gg'], contratti: [] };
 const PAIR = (e) => { const v = e.vals, al = (i) => CONTR[v['t' + i]].al; return [al(1), al(2)]; };
 function choices(e) {
   if (e.a !== 'contratti') return shuffle([e.a, ...CONF[e.a]]).map((s) => ({ k: s, n: algoName(s), ok: s === e.a }));
@@ -4869,7 +5645,7 @@ function renderEx(e) {
   app.onclick = null;
   app.innerHTML = `<article class="card"><p class="small"><a href="#esercizi">Archivio</a> · ${SETS[e.set]}</p><h1>${exTitle(e)}</h1><p class="lead">${e.t}</p>${exTable(e)}${e.extra?.prec && e.set !== 'compito' ? '' : ''}${sub}</article>
   <section class="card"><h2>1. Quale algoritmo usi?</h2><div class="opts2">${ch.map((c, k) => `<button type="button" data-c="${k}">${c.n}</button>`).join('')}</div><div id="why" role="status"></div></section>
-  <section class="card" id="sol"><h2>2. Risolvilo su carta, poi controlla</h2><div class="btnrow"><button type="button" class="btn primary" id="go">Ho finito, controlla</button></div></section>
+  <section class="card" id="sol"><h2>2. Risolvilo su carta, poi controlla</h2><div class="btnrow"><button type="button" class="btn primary" id="go">Ho finito, controlla</button>${GUIDE[e.a] ? '<button type="button" class="btn" id="gd">Guidami passo per passo</button>' : ''}</div><p class="small muted">Se ti blocchi fatti guidare: ti chiedo un passaggio alla volta e lo correggo.</p><div id="ghost"></div></section>
   <nav class="btnrow" aria-label="Altri esercizi">${prev ? `<a class="btn" href="#es-${prev.id}">◀ ${exTitle(prev)}</a>` : ''}${next ? `<a class="btn" href="#es-${next.id}">${exTitle(next)} ▶</a>` : ''}</nav>`;
   app.querySelector('.opts2').onclick = (ev) => {
     const b = ev.target.closest('[data-c]');
@@ -4878,6 +5654,8 @@ function renderEx(e) {
     ricLog(e, ch[+b.dataset.c].ok);
     document.getElementById('why').innerHTML = whyHTML(e);
   };
+  const gd = document.getElementById('gd');
+  if (gd) gd.onclick = () => { gd.hidden = true; startGuide(document.getElementById('ghost'), e.a, exData(e), { focus: true, again: false, after: '<span class="small">Ora premi "Ho finito, controlla" per lo svolgimento completo e per segnare l\'esercizio.</span>' }); };
   document.getElementById('go').onclick = () => {
     const out = exSolve(e), sol = document.getElementById('sol');
     sol.outerHTML = `<div id="exam">${resultBox(out)}</div>${e.n ? `<section class="card">${noteHTML(e)}</section>` : ''}<section class="card"><h2>Svolgimento passo per passo</h2>${whyHTML(e)}<div id="steps" class="stepper"></div><p class="small"><button type="button" class="btn" id="edit">Apri nella scheda e cambia i dati</button></p></section>
@@ -4976,7 +5754,7 @@ function renderProva() {
   }
   const end = RUN.end, items = RUN.ex.map((id) => ({ k: id, e: EXBY.get(id) })).filter((x) => x.e).concat(RUN.q.map((s) => ({ k: 'q-' + s, s })));
   const pt = (k) => `<div class="pts"><label for="p-${k}">Quanto ti dai?</label><input type="range" min="0" max="10" step="1" id="p-${k}" data-pt="${k}" value="${RUN.pts[k] ?? 0}"><b data-pv="${k}">${RUN.pts[k] ?? '–'}/10</b></div>`;
-  app.innerHTML = `<h1>${RUN.n}</h1><div class="clock" id="clock"><span>${end ? `Consegnata dopo ${Math.round((end - RUN.t0) / 60000)} minuti` : 'Tempo rimasto'}</span>${end ? '' : '<b id="ck">–</b>'}<span class="btnrow">${end ? '' : '<button type="button" class="btn primary" id="cons">Consegna</button>'}<button type="button" class="btn" id="quit">${end ? 'Chiudi senza salvare' : 'Annulla'}</button></span></div>
+  app.innerHTML = `<h1>${RUN.n}</h1><div class="clock" id="clock"><span>${end ? `Consegnata dopo ${Math.round((end - RUN.t0) / 60000)} minuti` : 'Tempo rimasto'}</span>${end ? '' : '<b id="ck">–</b>'}<span class="btnrow">${end ? '' : '<button type="button" class="btn primary" id="cons">Consegna</button><button type="button" class="btn" onclick="print()">Stampa i testi</button>'}<button type="button" class="btn" id="quit">${end ? 'Chiudi senza salvare' : 'Annulla'}</button></span></div>
   ${items.map((x, i) => (x.e ? `<section class="card"><h2>Problema ${i + 1}</h2><p>${x.e.t}</p>${exTable(x.e)}${end ? `<hr style="width:100%;border:0;border-top:1px dashed var(--line)">${whyHTML(x.e)}${exSolve(x.e).exam}${noteHTML(x.e)}<p><a href="#es-${x.e.id}">Svolgimento passo per passo</a></p>${pt(x.k)}` : ''}</section>` : `<section class="card"><h2>Domanda</h2><p>${ASKED[x.s][0]}</p>${end ? `<div class="es">${ASKED[x.s][1]}</div>${pt(x.k)}` : ''}</section>`)).join('')}
   ${end ? '<section class="card"><h2>Risultato</h2><p id="tot"></p><div class="btnrow"><button type="button" class="btn primary" id="save">Salva la prova</button></div></section>' : ''}`;
   document.getElementById('quit').onclick = () => { RUN = null; saveRun(); renderProva(); };
@@ -5008,7 +5786,7 @@ function renderFormulario() {
     ['smith', 'dal fondo: tra chi ha d ≥ τ, il più lungo', 'ΣC con T<sub>max</sub> ≤ Δ (d\' = d + Δ)'], ['smithmod', 'Δ = T<sub>max</sub> trovato − 1, d\' = d + Δ, Smith; da SPT a EDD', 'curva ΣF – T<sub>max</sub>'],
     ['gg', 'b in ordine con a in ordine, poi scambi tra cicli', 'set-up |a<sub>k</sub> − b<sub>j</sub>|'], ['nowait', 'a = p<sub>1</sub>, b = p<sub>2</sub>, job 0, poi Gilmore e Gomory', '2 macchine senza attese'],
     ['johnson', 'minimo su M1 in testa, su M2 in coda', '2 macchine in serie con buffer'], ['jackson', 'M1: S<sub>12</sub>, S<sub>1</sub>, S<sub>21</sub>; M2: S<sub>21</sub>, S<sub>2</sub>, S<sub>12</sub>', '2 macchine, versi diversi'],
-    ['piano', '45°, due nodi per rettangolo, f = g + h', '2 job con risorse condivise'], ['sb', 'per ogni macchina 1 | r | L<sub>max</sub>, fissa la peggiore', 'job shop'], ['pettine', 'F<sub>k</sub>(p) = min<sub>r</sub> max{costo k..r−1 ; F<sub>r</sub>(p−1)}', 'linea con assiemature'],
+    ['piano', '45°, due nodi per rettangolo, f = g + h', '2 job con risorse condivise'], ['sb', 'per ogni macchina 1 | r | L<sub>max</sub>, fissa la peggiore', 'job shop'], ['pettine', 'F<sub>k</sub>(p) = min<sub>r</sub> max{costo k..r−1 ; F<sub>r</sub>(p−1)}', 'linea con assiemature'], ['fable', 'K<sub>0</sub> = ⌈Σt/C⌉; RPW per peso posizionale; poi tagli', 'minimo numero di stazioni'],
   ];
   const M = [['C<sub>i</sub>', 'max(C<sub>prec</sub>, r<sub>i</sub>) + p<sub>i</sub>', 'completamento'], ['F<sub>i</sub>', 'C<sub>i</sub> − r<sub>i</sub>', 'tempo nel sistema'], ['L<sub>i</sub>', 'C<sub>i</sub> − d<sub>i</sub>', 'negativa se in anticipo'], ['T<sub>i</sub>', 'max(0, L<sub>i</sub>)', 'solo il ritardo'], ['E<sub>i</sub>', 'max(0, −L<sub>i</sub>)', 'solo l\'anticipo'], ['U<sub>i</sub>', '1 se C<sub>i</sub> &gt; d<sub>i</sub>', 'conta i ritardatari'], ['attesa', 'C<sub>i</sub> − p<sub>i</sub> − r<sub>i</sub>', 'tempo in coda'], ['C<sub>max</sub>', 'max C<sub>i</sub>', 'makespan']];
   const F = [
@@ -5034,6 +5812,81 @@ function renderFormulario() {
   <section class="card"><h2>Simulazione e statistica</h2>${w(tbl(null, S.map((r) => [{ h: `<b>${r[0]}</b>` }, { h: r[1] }])))}<p>LEA, 6 passi: tolgo il primo evento, porto avanti il tempo, aggiorno lo stato, cancello gli eventi impossibili, aggiungo i nuovi, riordino.</p></section>`;
 }
 
+// ---------- fallo tu: esercizi guidati ----------
+const GD = readJ('spil-gd', {});            // guida: {scheda: {b: migliore, l: ultimo, n: volte, t: giorno, e: {errore: volte}}}
+const isT = (s) => TOPIC_BY.has(s) || s === 'contratti';
+const nameOf = (s) => (s === 'contratti' ? 'Due contratti' : cardOf(s).name);
+// dati a caso, scartando gli esercizi troppo facili o troppo lunghi
+function newData(s) {
+  const mk = () => (RND[s] ? RND[s]() : BYSLUG.get(s).rand()), lim = { bnb: [6, 13], piano: [6, 14], sb: [7, 15], coda: [8, 11], smithmod: [4, 8], jackson: [5, 9], fable: [4, 4] }[s] || [1, 99];
+  let d = null;
+  for (let i = 0; i < 80; i++) { try { const x = mk(), n = GUIDE[s](x).length; d = d || x; if (n >= lim[0] && n <= lim[1]) return x; } catch (e) { /* dati non validi: altri numeri */ } }
+  return d || mk();
+}
+const errKind = (t) => { const s = strip(t); return [[/^Aggiungo/, 'togliere il job giusto'], [/^Posizione/, 'scegliere chi va in fondo'], [/^Punto|estremo/, 'i punti della curva'], [/collo di/, 'trovare il collo di bottiglia'], [/^Iterazione.*macchina/, 'la sequenza di una macchina'], [/^Evento/, 'gli eventi della coda'], [/^Figli/, 'quali figli generare'], [/^Lower bound dei/, 'i lower bound dei figli'], [/^Aggira/, 'g, h e f dei nodi'], [/^Dal nodo/, 'il primo conflitto'], [/macchin.*sola|^\d+ macchine/, 'la tabella F'], [/^Contratto.*paga/, 'riconoscere la penale'], [/^Contratto/, 'sequenza e costo del contratto']].find(([r]) => r.test(s))?.[1] || s[0].toLowerCase() + s.slice(1); };
+function logGuide(s, pc, bad) {
+  const g = GD[s] = GD[s] || { b: 0, l: 0, n: 0, t: 0, e: {} };
+  g.b = Math.max(g.b, pc); g.l = pc; g.n++; g.t = dayN();
+  bad.forEach((t) => { const k = errKind(t); g.e[k] = (g.e[k] || 0) + 1; });
+  saveJ('spil-gd', GD);
+}
+function startGuide(host, s, data, o = {}) {
+  guida(host, s, data, { focus: o.focus, after: o.after, again: o.again === false ? null : () => startGuide(host, s, newData(s), { ...o, focus: true }), onEnd: (pc) => { logGuide(s, pc, guida.G.log.filter((l) => !l.first).map((l) => l.t)); if (o.onEnd) o.onEnd(pc); } });
+}
+// riquadro dentro la scheda
+const guideCard = (s) => (GUIDE[s] ? `<section class="card guide" id="gcard"><h2>Fallo tu</h2><p>Un passaggio alla volta: tu scrivi, io controllo subito e ti dico dove sbagli.${GD[s] ? ` L'ultima volta ${GD[s].l}% al primo colpo.` : ''}</p><div class="btnrow"><button type="button" class="btn primary" data-gs="new">Inizia con numeri nuovi</button><button type="button" class="btn" data-gs="cur">Usa l'esercizio scritto sotto</button></div><div id="ghost"></div></section>` : '');
+function mountGuide(s, cur) {
+  const c = document.getElementById('gcard'); if (!c) return;
+  c.addEventListener('click', (e) => { const b = e.target.closest('[data-gs]'); if (!b) return; startGuide(document.getElementById('ghost'), s, b.dataset.gs === 'new' ? newData(s) : clone(cur()), { focus: true }); });
+}
+let GP = null;
+function renderGuida() {
+  app.onclick = null;
+  const weak = readiness().filter((r) => GUIDE[r.s]);
+  const s = GP || weak[0].s;
+  const chip = (x) => `<button type="button" class="chip" data-gp="${x}" aria-pressed="${x === s}">${esc(strip(nameOf(x)))}${GD[x] ? ` · ${GD[x].l}%` : ''}</button>`;
+  app.innerHTML = `<article class="card"><h1>Fallo tu</h1><p class="lead">Esercizi sempre nuovi da risolvere un passaggio alla volta. Tieni carta e penna accanto: scrivi il conto, inseriscilo, e sai subito se è giusto.</p>${GP ? '' : `<p>Parto da <b>${nameOf(s)}</b>: è quello che ti serve di più adesso.</p>`}
+    <details class="more"><summary>Scegli un altro argomento</summary><p class="gl">Algoritmi</p><div class="exrow">${ALGOS.filter((a) => GUIDE[a.slug]).map((a) => chip(a.slug)).join('')}${chip('contratti')}</div><p class="gl">Simulazione e statistica</p><div class="exrow">${TOPICS.filter((t) => GUIDE[t.slug]).map((t) => chip(t.slug)).join('')}</div></details></article>
+    <section class="card guide"><h2>${nameOf(s)}</h2><p class="small"><a href="#${s}">Apri la scheda</a> se non ti ricordi la regola.</p><div id="ghost"></div></section>`;
+  startGuide(document.getElementById('ghost'), s, newData(s));
+  app.onclick = (e) => { const b = e.target.closest('[data-gp]'); if (b) { GP = b.dataset.gp; renderGuida(); scrollTo(0, 0); } };
+}
+
+// ---------- a che punto sono ----------
+// peso = in quanti compiti è uscito; punteggio = scheda + guida + esercizi + riconoscerlo + domande
+// i problemi con due contratti contano anche per gli algoritmi che servono a risolverli
+const FREQ = {}, INC = new Set();
+PROVE.forEach((p) => new Set(p.ex.flatMap((x) => { const e = EXBY.get(x); if (e.a !== 'contratti') return [e.a]; const q = PAIR(e); q.forEach((s) => INC.add(s)); return ['contratti', ...q]; })).forEach((s) => { FREQ[s] = (FREQ[s] || 0) + 1; }));
+const freqTxt = (x) => (x.f ? `${INC.has(x.s) ? 'serve in' : 'uscito in'} ${pl(x.f, 'compito', 'compiti')} su ${PROVE.length}` : SCHED().includes(x.s) ? 'mai uscito nei compiti raccolti' : '');
+function scoreOf(s) {
+  const ex = EX.filter((e) => e.a === s), ok = ex.filter((e) => EXS[e.id] === 'ok').length, qs = CARDS.filter((c) => c.slug === s), kn = qs.filter((c) => FC[c.id] && FC[c.id].b >= 2).length, r = RIC[s];
+  const p = [];
+  if (s !== 'contratti') p.push(['scheda', 15, DONE.has(s) ? 1 : 0, 'Studia la scheda', '#' + s]);
+  if (GUIDE[s]) p.push(['guida', 35, GD[s] ? (GD[s].l * 0.6 + GD[s].b * 0.4) / 100 : 0, 'Fallo tu, passo per passo', '#guida']);
+  if (ex.length) p.push(['esercizi', 30, Math.min(1, ok / Math.min(3, ex.length)), 'Risolvi un esercizio dell\'archivio', '#es-' + (ex.find((e) => EXS[e.id] === 'ko') || ex.find((e) => EXS[e.id] !== 'ok') || ex[0]).id]);
+  if (ex.length) p.push(['riconoscerlo', 10, r ? (r[0] / r[1]) * Math.min(1, r[1] / 3) : 0, 'Allenati a riconoscerlo', '#riconosci']);
+  if (qs.length) p.push(['domande', 10, kn / qs.length, 'Ripassa le domande', '#ripasso']);
+  const w = p.reduce((a, x) => a + x[1], 0), v = p.reduce((a, x) => a + x[1] * x[2], 0) / w;
+  const next = p.filter((x) => x[2] < 0.8).sort((a, b) => (a[0] === 'scheda' ? -1 : b[0] === 'scheda' ? 1 : b[1] * (1 - b[2]) - a[1] * (1 - a[2])))[0];
+  return { s, v, p, next, f: FREQ[s] || 0 };
+}
+const SCHED = () => ALGOS.map((a) => a.slug).concat('contratti');
+const readiness = () => SCHED().map(scoreOf).sort((a, b) => (1 - b.v) * (1 + 2 * b.f) - (1 - a.v) * (1 + 2 * a.f));
+const readyPct = (l, w) => Math.round((l.reduce((a, x) => a + x.v * w(x), 0) / l.reduce((a, x) => a + w(x), 0)) * 100);
+const meter = (v) => `<span class="mt" role="img" aria-label="${Math.round(v * 100)}%"><i style="width:${Math.round(v * 100)}%"></i></span>`;
+function renderProgressi() {
+  app.onclick = null;
+  const l = readiness(), t = TOPICS.map((x) => scoreOf(x.slug)), A = readyPct(l, (x) => 1 + 2 * x.f), B = readyPct(t, () => 1);
+  const errs = Object.entries(GD).flatMap(([s, g]) => Object.entries(g.e || {}).map(([k, n]) => ({ s, k, n }))).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 6);
+  const go = (x) => (x.next ? `<a class="btn" href="${x.next[4]}"${x.next[0] === 'guida' ? ` data-gw="${x.s}"` : ''}>${x.next[3]}</a>` : '<span class="st ok">✓ ci sei</span>');
+  const row = (x) => `<div class="pr"><b><a href="#${x.s}">${nameOf(x.s)}</a></b>${meter(x.v)}<span class="pv">${Math.round(x.v * 100)}%</span><span class="small muted">${freqTxt(x)}</span></div>`;
+  app.innerHTML = `<article class="card"><h1>A che punto sono</h1><div class="two"><div><p class="gscore"><b>${A}%</b></p><p>Scheduling, pesato su quello che esce nei compiti</p></div><div><p class="gscore"><b>${B}%</b></p><p>Teoria del corso, T1–T15</p></div></div><p class="small muted">Non è un voto: misura quello che hai fatto qui. Contano la scheda studiata, l'esercizio guidato, gli esercizi dell'archivio, riconoscere l'algoritmo dal testo e le domande di ripasso.</p></article>
+  <section class="card"><h2>Da dove ripartire</h2><ul class="todo">${l.slice(0, 4).map((x) => `<li><span><b>${nameOf(x.s)}</b><br><span class="small muted">${Math.round(x.v * 100)}%${x.f ? ' · ' + freqTxt(x) : ''}</span></span>${go(x)}</li>`).join('')}</ul></section>
+  ${errs.length ? `<section class="card"><h2>Dove inciampi</h2><p class="small muted">Passaggi sbagliati, o fatti con l'aiuto, più di una volta negli esercizi guidati.</p>${tbl(['algoritmo', 'passaggio', 'volte'], errs.map((e) => [{ h: `<a href="#${e.s}">${nameOf(e.s)}</a>` }, { h: esc(e.k) }, e.n])).replace('class="dt"', 'class="dt wrap"')}</section>` : ''}
+  <section class="card"><h2>Tutti gli algoritmi</h2><div class="prs">${l.slice().sort((a, b) => b.f - a.f).map(row).join('')}</div></section>
+  <section class="card"><h2>Teoria del corso</h2><div class="prs">${t.map(row).join('')}</div></section>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-gw]'); if (b) GP = b.dataset.gw; });
 // ---------- ricerca ----------
 const norm = (s) => strip(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let SIDX = null;
@@ -5061,7 +5914,7 @@ document.getElementById('sdlg').addEventListener('keydown', (e) => { if (e.key =
 document.getElementById('sres').onclick = (e) => { if (e.target.closest('a')) document.getElementById('sdlg').close(); };
 
 // ---------- routing ----------
-const PAGES = { home: ['Home', renderHome], esame: ['Come è fatto l\'esame', renderExam], calendario: ['Calendario di studio', renderCal], esercizi: ['Archivio esercizi', renderEsercizi], riconosci: ['Riconosci l\'algoritmo', renderRiconosci], ripasso: ['Ripasso', renderRipasso], prova: ['Prova d\'esame', renderProva], contratti: ['Due contratti', () => renderTopic(CONTRATTI)], formulario: ['Formulario', renderFormulario] };
+const PAGES = { home: ['Home', renderHome], esame: ['Come è fatto l\'esame', renderExam], calendario: ['Calendario di studio', renderCal], guida: ['Fallo tu', renderGuida], progressi: ['A che punto sono', renderProgressi], esercizi: ['Archivio esercizi', renderEsercizi], riconosci: ['Riconosci l\'algoritmo', renderRiconosci], ripasso: ['Ripasso', renderRipasso], prova: ['Prova d\'esame', renderProva], contratti: ['Due contratti', () => renderTopic(CONTRATTI)], formulario: ['Formulario', renderFormulario] };
 pick.innerHTML = Object.entries(PAGES).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')
   + `<optgroup label="Algoritmi di scheduling">${ALGOS.map((a) => `<option value="${a.slug}">${a.num} · ${a.name} — ${strip(a.nota)}</option>`).join('')}</optgroup>`
   + `<optgroup label="Teoria del corso">${TOPICS.map((t) => `<option value="${t.slug}">${t.num} · ${strip(t.name)}</option>`).join('')}</optgroup>`;
@@ -5069,7 +5922,7 @@ pick.onchange = () => { location.hash = pick.value; };
 function drawSide(cur) {
   const l = (s, k, n) => `<a href="#${s}"${s === cur ? ' aria-current="page"' : ''}>${k ? `<span class="sk">${k}</span>` : ''}<span>${n}</span>${DONE.has(s) ? '<span class="ck" title="studiata">✓</span>' : ''}</a>`;
   const side = document.getElementById('side'), y = side.scrollTop;
-  side.innerHTML = `<a class="brand" href="#home">Dispense SPIL</a>${l('home', '', 'Home')}${l('calendario', '', 'Calendario di studio')}${l('esame', '', 'Come è fatto l\'esame')}<h2>Allenati</h2>${['esercizi', 'riconosci', 'ripasso', 'prova', 'contratti', 'formulario'].map((s) => l(s, '', PAGES[s][0])).join('')}<h2>Algoritmi</h2>${ALGOS.map((a) => l(a.slug, a.num, a.name)).join('')}<h2>Teoria</h2>${TOPICS.map((t) => l(t.slug, t.num, t.name)).join('')}`;
+  side.innerHTML = `<a class="brand" href="#home">Dispense SPIL</a>${l('home', '', 'Home')}${l('calendario', '', 'Calendario di studio')}${l('esame', '', 'Come è fatto l\'esame')}${l('progressi', '', 'A che punto sono')}<h2>Allenati</h2>${['guida', 'esercizi', 'riconosci', 'ripasso', 'prova', 'contratti', 'formulario'].map((s) => l(s, '', PAGES[s][0])).join('')}<h2>Algoritmi</h2>${ALGOS.map((a) => l(a.slug, a.num, a.name)).join('')}<h2>Teoria</h2>${TOPICS.map((t) => l(t.slug, t.num, t.name)).join('')}`;
   side.scrollTop = y;
   document.querySelectorAll('.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + (cur.startsWith('es-') ? 'esercizi' : cur)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
@@ -5079,7 +5932,7 @@ function drawToc() {
   if (hs.length < 4) return;
   const nav = document.createElement('nav');
   nav.className = 'toc'; nav.setAttribute('aria-label', 'Sezioni della scheda');
-  hs.forEach((h) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = { 'Controlla il tuo risultato': 'Risultato', 'Teoria: risposte pronte': 'Teoria', 'Prova con i numeri': 'Esercizio', 'Diagramma di flusso': 'Flusso' }[h.textContent] || h.textContent; b.onclick = () => (h.closest('.card')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); nav.append(b); });
+  hs.forEach((h) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = { 'Controlla il tuo risultato': 'Risultato', 'Teoria: risposte pronte': 'Teoria', 'Prova con i numeri': 'Esercizio', 'Diagramma di flusso': 'Flusso', 'La lezione': 'Lezione', 'Esercizi dell\'archivio': 'Archivio' }[h.textContent] || h.textContent; b.onclick = () => (h.closest('.card')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); nav.append(b); });
   app.firstElementChild.after(nav);
 }
 let lastSlug = null;
@@ -5110,7 +5963,7 @@ document.addEventListener('keydown', (e) => {
 });
 route();
 setInterval(tickCountdown, 1000);
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 </script>
 </body>
