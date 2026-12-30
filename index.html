@@ -5532,7 +5532,7 @@ function renderHome() {
   ${countdownHTML()}
   <section class="card"><h2>Allenati</h2><div class="tiles">
     <a class="tile" href="#guida"><b>Fallo tu</b><span>Esercizi nuovi, corretti a ogni passaggio</span></a>
-    <a class="tile" href="#progressi"><b>A che punto sono</b><span>${readyPct(readiness(), (x) => 1 + 2 * x.f)}% dello scheduling, e cosa fare adesso</span></a>
+    <a class="tile" href="#progressi"><b>A che punto sono</b><span>${readyPct(readiness(), wOf)}% dello scheduling, e cosa fare adesso</span></a>
     <a class="tile" href="#esercizi"><b>Archivio esercizi</b><span>${ok} giusti su ${EX.length}</span></a>
     <a class="tile" href="#riconosci"><b>Riconosci l'algoritmo</b><span>Leggi il testo, scegli il metodo</span></a>
     <a class="tile" href="#ripasso"><b>Ripasso</b><span>${CARDS.length} domande, quelle sbagliate tornano prima</span></a>
@@ -5855,9 +5855,12 @@ function renderGuida() {
 // ---------- a che punto sono ----------
 // peso = in quanti compiti è uscito; punteggio = scheda + guida + esercizi + riconoscerlo + domande
 // i problemi con due contratti contano anche per gli algoritmi che servono a risolverli
-const FREQ = {}, INC = new Set();
+const FREQ = {}, INC = new Set(), FQ = {};
+PROVE.forEach((p) => p.q.forEach((s) => { FQ[s] = (FQ[s] || 0) + 1; }));
 PROVE.forEach((p) => new Set(p.ex.flatMap((x) => { const e = EXBY.get(x); if (e.a !== 'contratti') return [e.a]; const q = PAIR(e); q.forEach((s) => INC.add(s)); return ['contratti', ...q]; })).forEach((s) => { FREQ[s] = (FREQ[s] || 0) + 1; }));
-const freqTxt = (x) => (x.f ? `${INC.has(x.s) ? 'serve in' : 'uscito in'} ${pl(x.f, 'compito', 'compiti')} su ${PROVE.length}` : SCHED().includes(x.s) ? 'mai uscito nei compiti raccolti' : '');
+const freqTxt = (x) => [x.f ? `${INC.has(x.s) ? 'serve in' : 'uscito in'} ${pl(x.f, 'compito', 'compiti')} su ${PROVE.length}` : '', FQ[x.s] ? `teoria chiesta ${pl(FQ[x.s], 'volta', 'volte')}` : ''].filter(Boolean).join(' · ') || (SCHED().includes(x.s) ? 'mai uscito nei compiti raccolti' : '');
+// quanto pesa un argomento: un problema conta 1, una domanda di teoria mezzo
+const wOf = (x) => 1 + 2 * (x.f + (FQ[x.s] || 0) / 2);
 function scoreOf(s) {
   const ex = EX.filter((e) => e.a === s), ok = ex.filter((e) => EXS[e.id] === 'ok').length, qs = CARDS.filter((c) => c.slug === s), kn = qs.filter((c) => FC[c.id] && FC[c.id].b >= 2).length, r = RIC[s];
   const p = [];
@@ -5871,19 +5874,19 @@ function scoreOf(s) {
   return { s, v, p, next, f: FREQ[s] || 0 };
 }
 const SCHED = () => ALGOS.map((a) => a.slug).concat('contratti');
-const readiness = () => SCHED().map(scoreOf).sort((a, b) => (1 - b.v) * (1 + 2 * b.f) - (1 - a.v) * (1 + 2 * a.f));
+const readiness = () => SCHED().map(scoreOf).sort((a, b) => (1 - b.v) * wOf(b) - (1 - a.v) * wOf(a));
 const readyPct = (l, w) => Math.round((l.reduce((a, x) => a + x.v * w(x), 0) / l.reduce((a, x) => a + w(x), 0)) * 100);
 const meter = (v) => `<span class="mt" role="img" aria-label="${Math.round(v * 100)}%"><i style="width:${Math.round(v * 100)}%"></i></span>`;
 function renderProgressi() {
   app.onclick = null;
-  const l = readiness(), t = TOPICS.map((x) => scoreOf(x.slug)), A = readyPct(l, (x) => 1 + 2 * x.f), B = readyPct(t, () => 1);
+  const l = readiness(), t = TOPICS.map((x) => scoreOf(x.slug)), A = readyPct(l, wOf), B = readyPct(t, () => 1);
   const errs = Object.entries(GD).flatMap(([s, g]) => Object.entries(g.e || {}).map(([k, n]) => ({ s, k, n }))).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 6);
   const go = (x) => (x.next ? `<a class="btn" href="${x.next[4]}"${x.next[0] === 'guida' ? ` data-gw="${x.s}"` : ''}>${x.next[3]}</a>` : '<span class="st ok">✓ ci sei</span>');
   const row = (x) => `<div class="pr"><b><a href="#${x.s}">${nameOf(x.s)}</a></b>${meter(x.v)}<span class="pv">${Math.round(x.v * 100)}%</span><span class="small muted">${freqTxt(x)}</span></div>`;
   app.innerHTML = `<article class="card"><h1>A che punto sono</h1><div class="two"><div><p class="gscore"><b>${A}%</b></p><p>Scheduling, pesato su quello che esce nei compiti</p></div><div><p class="gscore"><b>${B}%</b></p><p>Teoria del corso, T1–T15</p></div></div><p class="small muted">Non è un voto: misura quello che hai fatto qui. Contano la scheda studiata, l'esercizio guidato, gli esercizi dell'archivio, riconoscere l'algoritmo dal testo e le domande di ripasso.</p></article>
-  <section class="card"><h2>Da dove ripartire</h2><ul class="todo">${l.slice(0, 4).map((x) => `<li><span><b>${nameOf(x.s)}</b><br><span class="small muted">${Math.round(x.v * 100)}%${x.f ? ' · ' + freqTxt(x) : ''}</span></span>${go(x)}</li>`).join('')}</ul></section>
+  <section class="card"><h2>Da dove ripartire</h2><ul class="todo">${l.slice(0, 4).map((x) => `<li><span><b>${nameOf(x.s)}</b><br><span class="small muted">${Math.round(x.v * 100)}%${x.f || FQ[x.s] ? ' · ' + freqTxt(x) : ''}</span></span>${go(x)}</li>`).join('')}</ul></section>
   ${errs.length ? `<section class="card"><h2>Dove inciampi</h2><p class="small muted">Passaggi sbagliati, o fatti con l'aiuto, più di una volta negli esercizi guidati.</p>${tbl(['algoritmo', 'passaggio', 'volte'], errs.map((e) => [{ h: `<a href="#${e.s}">${nameOf(e.s)}</a>` }, { h: esc(e.k) }, e.n])).replace('class="dt"', 'class="dt wrap"')}</section>` : ''}
-  <section class="card"><h2>Tutti gli algoritmi</h2><div class="prs">${l.slice().sort((a, b) => b.f - a.f).map(row).join('')}</div></section>
+  <section class="card"><h2>Tutti gli algoritmi</h2><div class="prs">${l.slice().sort((a, b) => wOf(b) - wOf(a)).map(row).join('')}</div></section>
   <section class="card"><h2>Teoria del corso</h2><div class="prs">${t.map(row).join('')}</div></section>`;
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-gw]'); if (b) GP = b.dataset.gw; });
